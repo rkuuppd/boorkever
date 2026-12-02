@@ -8,7 +8,7 @@ Werkt op pc (toetsenbord), telefoon en iPad (aanraakknoppen).
 
 ## Opslaan
 
-Je voortgang wordt in je eigen browser bewaard. Wil je verder spelen op een ander apparaat, gebruik dan in het spel *Opslag → Bewaar als bestand* en laad dat bestand op het andere apparaat.
+Je voortgang wordt in je eigen browser bewaard. Wil je verder spelen op een ander apparaat, bewaar je opslag dan in het spel als bestand (menu, *Opslag als bestand*) en laad dat bestand op het andere apparaat.
 
 ## Nieuwe versie zetten
 
