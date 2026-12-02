@@ -226,6 +226,16 @@ body.touch #buildUI span{display:none}
 body.touch #buildUI{top:6px;left:50%;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;width:204px;gap:4px}body.touch #buildUI button{min-height:36px;padding:4px 7px}body.touch #buildUI .bt{width:100%;justify-content:center}
 </style>
 
+<div id="bkLoad" style="position:fixed;inset:0;z-index:99;background:#100b08;color:#fbf1e3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 16px system-ui,sans-serif;text-align:center;padding:24px">
+<div style="font:900 clamp(40px,12vw,72px)/.9 'Black Ops One',Impact,sans-serif;color:#ffc94a;letter-spacing:.03em;text-shadow:0 3px 0 #6a2d0c">BOOR<br>KEVER</div>
+<div style="width:180px;height:10px;border-radius:5px;background:#0a0705;border:1px solid #3a2c21;overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:5px;background:linear-gradient(180deg,#ffd27a,#f5a01c);animation:bkl 1.6s ease-in-out infinite alternate"></i></div>
+<div id="bkLoadMsg" style="color:#cdb8a0">De wereld wordt gegraven&hellip;</div>
+<style>@keyframes bkl{from{transform:translateX(-10%)}to{transform:translateX(160%)}}</style>
+</div>
+<script>
+window.__bkErr=function(m){var e=document.getElementById('bkLoadMsg');if(e){e.style.color='#ff8a7a';e.textContent='Het spel kon niet starten: '+m}};
+window.addEventListener('error',function(ev){if(document.getElementById('bkLoad'))window.__bkErr(ev.message||'onbekende fout')});
+</script>
 <div id="game">
   <canvas id="cv"></canvas>
   <div id="warn"></div>
@@ -257,7 +267,7 @@ body.touch #buildUI{top:6px;left:50%;transform:translateX(-50%);flex-direction:r
   <div id="overlay" class="overlay" hidden><div class="card" id="card"></div></div>
 </div>
 
-<script>var HD=1;
+<script type="text/bk-game" id="bkGame">var HD=1;
 'use strict';
 // ================= constants =================
 let CURPL=0;const VB0=10;let TB0=99;const PLN=['Aarde','Veyra','Thalassa'];
@@ -7321,4 +7331,11 @@ window.hdMiniCol=function(){const k=.5+.5*Math.sin(G.time*2.2);const m=(a,b)=>Ma
 
 
 
+<script>
+(function(){var src=document.getElementById('bkGame');
+ function go(){var s=document.createElement('script');s.text=src.textContent;document.body.appendChild(s);
+  var t=setInterval(function(){var f=document.getElementById('fuelTxt'),l=document.getElementById('bkLoad');
+   if(!l){clearInterval(t);return}if(f&&f.textContent){clearInterval(t);l.remove()}},150)}
+ requestAnimationFrame(function(){setTimeout(go,30)});})();
+</script>
 </body></html>

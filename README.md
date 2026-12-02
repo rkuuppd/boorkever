@@ -12,7 +12,7 @@ Je voortgang wordt in je eigen browser bewaard. Wil je verder spelen op een ande
 
 ## Nieuwe versie zetten
 
-`index.html` is het hele spel. Een nieuwe versie zet je erop met:
+`bron/boorkever.html` is het spel zoals het op claude.ai staat. `index.html` wordt daaruit gebouwd door `tools/build.py`, met een laadscherm ervoor (het opbouwen van de wereld duurt op een telefoon even). Een nieuwe versie zet je erop met:
 
 ```sh
 sh tools/update.sh /pad/naar/boorkever.html "Wat er nieuw is"
