@@ -1540,12 +1540,12 @@ function drawTiles(){if(HD)hdBack();{const m=new DOMMatrix([1,0,0,1,cam.x*.45,ca
 const c0=Math.floor(cam.x/T)-1,c1=Math.ceil((cam.x+view.w)/T)+1,r0=Math.max(0,Math.floor(cam.y/T)-1),r1=Math.min(H-1,Math.ceil((cam.y+view.h)/T)+1);const tl=TX,lf=Math.floor(G.time*3)%3,E=T+.6,deco=[];
  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const x=c*T,y=r*T;
   if(c<0||c>=W){if(r>=S)ctx.drawImage(tl.bedrock,x,y,E,E);continue}
-  const t=G.tiles[r*W+c];if(t===AIR&&r<S&&r<=SURF[c])continue;const b=biomeOf(c,r),v=(hash(c,r,3)*4)|0,dv=dirtV(c,r);
+  const t=G.tiles[r*W+c];if(t===AIR&&r<S&&r<=SURF[c]){if(WL_ON)wallCell(c,r,x,y,t);continue}const b=biomeOf(c,r),v=(hash(c,r,3)*4)|0,dv=dirtV(c,r);
   let img;switch(t){case AIR:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null}else img=tl.tun[b][v&1];break;case DIRT:img=r===SURF[c]?(tl.grass[b]||tl.grass[0]):tl.dirt[b][dv];break;case SKYDIRT:img=tl.dirt[SKYB][dv];break;case SKYGRASS:img=tl.grass[6];break;case ROCK:img=HD?hdBare("r",b,0,dv):tl.rock[b][(hash(c,r,29)*3)|0];break;case LOOSE:img=HD?hdLoose(b,!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1)),dv):tl.loose[b];break;case GAS:img=tl.gas[b];break;case LAVA:img=(CURPL&&CURPL<3?tl.acid:tl.lava)[(lf+v)%3];break;
    case CONCRETE:img=tl.concrete;break;case BEDROCK:img=tl.bedrock;break;case RELIC:img=HD?hdBare("l",b,0,dv):tl.relic[b];break;case CHEST:img=HD&&b!==SKYB?hdBare("c",b,0,dv):tl.chest[b];break;case CORE:img=tl.core;break;case BRICK:img=tl.brick;break;case RUIN:img=tl.ruin[hash(c,r,13)<.12?1:0];break;case GATE:img=tl.gate;break;case PLATE:img=tl.plate;break;case GCHEST:img=tl.gchest;break;case TABLET:img=tl.tablet;deco.push([t,c,r]);break;
    case LEVER:case LEVERON:case BRAZ:case BRAZON:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null;deco.push([t,c,r]);break;
-   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
-  const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
+   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
+  if(WL_ON&&(t===AIR||PASS[t]||t===WATER))wallCell(c,r,x,y,t);const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
   if(t===LOOSE&&shaking.has(r*W+c)){ctx.drawImage(img,x+(Math.random()*4-2),y,E,E)}else if(img){if((t===ROCK||isOre(t))&&hash(c,r,61)<.5){ctx.save();ctx.translate(x+jx+E,y+jy);ctx.scale(-1,1);ctx.drawImage(img,0,0,E,E);ctx.restore()}else ctx.drawImage(img,x+jx,y+jy,E,E)}
   if(isDig){const k=dig.el/dig.dur;ctx.drawImage(TX.crack[Math.min(3,Math.floor(k*4))],x+jx,y+jy,E,E);ctx.fillStyle=`rgba(0,0,0,${k*.18})`;ctx.fillRect(x,y,T,T)}
   if(t===AIR||PASS[t]){if(r>S&&!HD){const g=TX.ao;if(solid(c,r-1))ctx.drawImage(g,x,y,T,16);if(solid(c,r+1)){ctx.save();ctx.translate(x+T,y+T);ctx.rotate(Math.PI);ctx.globalAlpha=.6;ctx.drawImage(g,0,0,T,16);ctx.restore()}
@@ -7432,6 +7432,113 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-act^="v42:"]')
  try{updateHUD()}catch(x){}renderPanel()},true);
 // als je geborgen wordt, blijft je spaargeld staan (het staat niet in G.cash); en de maaltijd verloopt vanzelf
 
+// ===== uitleg-blok begin =====
+// Eerste dienst: korte uitleg voor nieuwe spelers (zes stappen, per apparaat, overslaanbaar, ook als gast in coop)
+(function(){
+const TK='boorkever-uitleg';
+function lsGet(){try{return localStorage.getItem(TK)}catch(e){return null}}
+function lsSet(v){try{localStorage.setItem(TK,v)}catch(e){}}
+const isTouch=()=>document.body.classList.contains('touch');
+const guest=()=>{try{return typeof C!=='undefined'&&C&&C.role==='guest'}catch(e){return false}};
+const kb=t=>'<kbd>'+t+'</kbd>',tb=t=>'<kbd class="tb">'+t+'</kbd>';
+const bx=id=>{const B=BLD.find(b=>b.id===id);return B?{x:(B.c0+B.c1)/2*T,n:B.n}:null};
+const surf=()=>depthRows()<=0.2;
+const STEPS=[
+ {id:'boor',t:'Boor omlaag',m:()=>isTouch()?'Houd '+tb('▼ BOOR')+' ingedrukt. Alles onder het dorp is van jou.':'Houd '+kb('↓')+' of '+kb('S')+' ingedrukt. Alles onder het dorp is van jou.',btn:['tD'],done:()=>depthRows()>=3},
+ {id:'erts',t:'Zoek erts',m:()=>{const n=Math.min(3,G.cargo.length);return(isTouch()?'Boor opzij met '+tb('◀')+' '+tb('▶'):'Boor opzij met '+kb('←')+' '+kb('→'))+' naar de glimmende brokjes. Ze gaan vanzelf in je vrachtruim. <b class="tutN">'+n+' / 3</b>'},btn:['tL','tR'],hud:'cargoBar',done:()=>G.cargo.length>=3||G.cargo.length>=maxCargo(),jump:()=>G.p.fuel<maxFuel()*.5&&depthRows()>2},
+ {id:'terug',t:'Terug naar boven',m:()=>(G.p.fuel<maxFuel()*.5?'Je tank is al half leeg. ':'Onder de grond is geen pomp. ')+(isTouch()?'Houd '+tb('▲ VLIEG')+' ingedrukt en vlieg terug naar het dorp.':'Vlieg terug naar het dorp met '+kb('↑')+' of '+kb('W')+'.'),btn:['tU'],hud:'fuelBar',done:()=>surf()},
+ {id:'verkoop',t:'Verkoop je buit',m:()=>'Rij naar de Ertshandel en '+(isTouch()?'tik op '+tb('Ertshandel openen')+'.':'druk op '+kb('E')+'.')+' Een volle lading levert 10% extra op.',mk:'handel',skip:()=>surf()&&!G.cargo.length},
+ {id:'tank',t:'Tank bij',m:()=>'Het Tankstation staat ernaast. Een volle tank is je terugweg, dus tank voor je weer naar beneden gaat.',mk:'pomp',hud:'fuelBar',skip:()=>G.p.fuel>=maxFuel()*.97},
+ {id:'werk',t:'Word sterker',m:()=>'In de Werkplaats koop je een betere boor, een grotere tank en een stevigere romp. Kijk even binnen.',mk:'garage'},
+];
+let st=null,shownSt=-1,lastG=null,finT=0,hl=[],mkEl=null,el=null;
+function save(){if(st!=null)lsSet(String(st))}
+function decide(){const f=lsGet();if(f==='klaar'||f==='over'||f==='ervaren'){st=null;return}
+ const n=f!=null&&/^\d+$/.test(f)?+f:0,s=G.stats||{};
+ if(guest()){st=Math.min(n,STEPS.length-1);return}
+ const fresh=(s.earned||0)===0&&(s.upgrades||0)===0&&(s.maxDepthM||0)<60;
+ if(fresh||(n>0&&(s.earned||0)<3000&&(s.upgrades||0)===0))st=Math.min(n,STEPS.length-1);
+ else{st=null;lsSet('ervaren')}}
+function css(){if(document.getElementById('tutCss'))return;const s=document.createElement('style');s.id='tutCss';s.textContent=`
+#tut{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);width:min(440px,calc(100vw - 24px));padding:11px 14px 12px;z-index:3;pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+#tut.off{opacity:0;transform:translateX(-50%) translateY(-8px)}
+#tut .tTop{display:flex;align-items:center;gap:8px;font:700 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#8fe0b0}
+#tut .tTop canvas{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);flex:none}
+#tut .tDots{display:flex;gap:4px;margin-left:4px}#tut .tDots i{width:12px;height:5px;border-radius:2px;background:#3a2b1f;transform:skewX(-20deg);transition:background .4s}#tut .tDots i.on{background:linear-gradient(180deg,#ffd27a,#f5a01c)}
+#tut .tSkip{pointer-events:auto;margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:600 12px var(--fb);letter-spacing:.02em;text-transform:none;padding:4px 9px}
+#tut .tSkip:hover{color:var(--text);border-color:var(--amber)}
+#tut .tT{font:400 21px/1.15 var(--fd);letter-spacing:.04em;text-transform:uppercase;color:#ffc94a;text-shadow:0 2px 0 #4a2206;margin:7px 0 3px}
+#tut .tM{font:500 15px/1.45 var(--fb);color:var(--text)}
+#tut kbd{display:inline-block;min-width:1.6em;text-align:center;font:700 13px var(--fp);background:#33271e;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;margin:0 1px;color:#ffe2a0}
+#tut kbd.tb{background:rgba(255,180,50,.16);border-color:rgba(255,180,50,.55);color:var(--text);font-size:12px;letter-spacing:.06em}
+#tut .tutN{font:700 14px var(--fp);color:var(--amber);margin-left:4px;white-space:nowrap}
+#tut.fin .tSkip{visibility:hidden}
+#tut.fin .tT{color:var(--ok);text-shadow:0 2px 0 #12361f}
+body.tut-on #toast{top:calc(env(safe-area-inset-top,0px) + 132px)}
+body.on-title #tut,body.on-title #tutMk{visibility:hidden}
+@keyframes tutGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,200,90,.28),0 0 10px rgba(255,180,50,.18)}50%{box-shadow:0 0 0 2px rgba(255,210,110,.6),0 0 22px rgba(255,180,50,.42)}}
+.tutHl{animation:tutGlow 2.4s ease-in-out infinite}
+#tutMk{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .35s;will-change:transform}
+#tutMk.off{opacity:0}
+#tutMk b{font:700 13px var(--fp);letter-spacing:.08em;text-transform:uppercase;color:#1a0f06;background:linear-gradient(180deg,#ffdc8e,#f5a01c);border-radius:6px;padding:3px 9px;box-shadow:0 2px 0 #7a4006,0 6px 14px rgba(0,0,0,.45);white-space:nowrap}
+#tutMk i{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:13px solid #f5a01c;filter:drop-shadow(0 0 6px rgba(255,180,50,.55));animation:tutBob 1.8s ease-in-out infinite}
+#tutMk.side i{display:none}
+@keyframes tutBob{50%{transform:translateY(5px)}}
+@media (max-width:900px){#tut{top:calc(env(safe-area-inset-top,0px) + 112px)}body.tut-on #missions{display:none}body.touch.radio-on #tut{opacity:0}body.tut-on #toast{top:calc(env(safe-area-inset-top,0px) + 250px)}}
+@media (max-width:560px){#tut{top:calc(env(safe-area-inset-top,0px) + 100px);padding:9px 12px 10px}#tut .tT{font-size:18px}#tut .tM{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.tutHl,#tutMk i{animation:none}}`;document.head.appendChild(s)}
+function mount(){if(el)return;css();const g=document.getElementById('game');
+ el=document.createElement('div');el.id='tut';el.className='plate off';el.setAttribute('role','status');
+ el.innerHTML='<div class="tTop"><canvas width="28" height="28"></canvas><span>Eerste dienst</span><span class="tDots">'+STEPS.map(()=>'<i></i>').join('')+'</span><button class="tSkip" type="button">Overslaan</button></div><div class="tT"></div><div class="tM"></div>';
+ g.appendChild(el);try{el.querySelector('canvas').getContext('2d').drawImage($('radioFace'),0,0)}catch(e){}
+ const sk=el.querySelector('.tSkip');['pointerdown','touchstart','mousedown'].forEach(k=>sk.addEventListener(k,e=>e.stopPropagation()));
+ sk.addEventListener('click',e=>{e.stopPropagation();try{sfx('ui')}catch(_){}stop('over');toast('Uitleg overgeslagen. Je vindt hem terug in het menu.')});
+ mkEl=document.createElement('div');mkEl.id='tutMk';mkEl.className='off';mkEl.innerHTML='<b></b><i></i>';g.appendChild(mkEl)}
+function setHl(ids){const want=ids.map(i=>{const e=document.getElementById(i);return e&&(i.endsWith('Bar')?e.parentElement:e)}).filter(Boolean);
+ hl.forEach(e=>{if(!want.includes(e))e.classList.remove('tutHl')});want.forEach(e=>e.classList.add('tutHl'));hl=want}
+function show(){const S0=STEPS[st];el.classList.remove('fin');el.querySelector('.tT').textContent=S0.t;el.querySelector('.tM').innerHTML=S0.m();
+ el.querySelectorAll('.tDots i').forEach((d,i)=>d.classList.toggle('on',i<st));shownSt=st}
+function stop(flag){st=null;lsSet(flag);if(el){el.classList.add('off')}if(mkEl)mkEl.classList.add('off');setHl([]);document.body.classList.remove('tut-on')}
+function next(){st++;try{sfx('ui')}catch(e){}if(st>=STEPS.length){finish();return}save()}
+function finish(){st=null;lsSet('klaar');finT=3.2;el.classList.add('fin');el.querySelector('.tT').textContent='Dienst voltooid';el.querySelector('.tM').textContent='Verkopen, tanken, sterker worden en dan weer dieper. Zo gaat het vanaf nu.';el.querySelectorAll('.tDots i').forEach(d=>d.classList.add('on'));
+ mkEl.classList.add('off');setHl([]);try{sfx('mission')}catch(e){}
+ const pay=guest()?0:50;if(pay)G.cash+=pay;radioQ.push({id:'tut',txt:'Je kent het vak nu. Elke keer een stukje dieper, en kom heelhuids terug. Ik reken op je.',pay})}
+let lastT=performance.now(),txtT=0;
+function tick(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+ if(!G||!G.p||panel==='start')return;mount();
+ if(finT>0){finT-=dt;document.body.classList.add('tut-on');const hide=finT<=0||overlayOpen();el.classList.toggle('off',hide);if(finT<=0)document.body.classList.remove('tut-on');return}
+ if(G!==lastG){lastG=G;decide()}
+ if(st==null||CURPL!==0){if(!el.classList.contains('off')){el.classList.add('off');mkEl.classList.add('off');setHl([]);document.body.classList.remove('tut-on')}return}
+ let S0=STEPS[st],guard=0;
+ while(S0&&guard++<6){if(S0.jump&&S0.jump()){next();S0=STEPS[st];continue}if(S0.skip&&S0.skip()){next();S0=STEPS[st];continue}if(S0.done&&S0.done()){next();S0=STEPS[st];continue}break}
+ if(st==null)return;
+ const hide=overlayOpen()||!!launch;
+ document.body.classList.toggle('tut-on',!hide);el.classList.toggle('off',hide);
+ if(shownSt!==st)show();else{txtT-=dt;if(txtT<=0){txtT=.25;const h=S0.m();if(el.querySelector('.tM').innerHTML!==h)el.querySelector('.tM').innerHTML=h}}
+ setHl(hide?[]:[...(isTouch()&&S0.btn?S0.btn:[]),...(S0.hud?[S0.hud]:[])]);
+ const b=S0.mk&&!hide&&bx(S0.mk);
+ if(!b){mkEl.classList.add('off');return}
+ const vw=innerWidth,sx=(b.x-cam.x)*Z,sy=(S*T-2.6*T-cam.y)*Z,lab=mkEl.querySelector('b');
+ const side=sx<56?-1:sx>vw-56?1:0,x=Math.max(70,Math.min(vw-70,sx)),y=side?innerHeight*.42:Math.max(170,Math.min(innerHeight-260,sy));
+ const txt=(side<0?'◀ ':'')+b.n+(side>0?' ▶':'');if(lab.textContent!==txt)lab.textContent=txt;
+ mkEl.classList.toggle('side',!!side);mkEl.classList.remove('off');
+ mkEl.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'}
+// haakjes in het spel
+const _uh=updateHUD;updateHUD=function(){const r=_uh.apply(this,arguments);try{tick()}catch(e){}return r};
+const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);const f=lsGet();if(f!=='klaar'&&f!=='over'&&f!=='ervaren')lsSet('0');lastG=null;return r};
+const _op=openPanel;openPanel=function(kind){const r=_op.apply(this,arguments);try{if(st!=null&&STEPS[st]&&STEPS[st].id==='werk'&&kind==='garage')next()}catch(e){}return r};
+const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(panel==='menu'&&!card.querySelector('[data-act="uitleg"]')){const a=card.querySelector('.actions');if(a){const b=document.createElement('button');b.className='btn alt';b.dataset.act='uitleg';b.textContent='Uitleg';a.appendChild(b)}}}catch(e){}return r};
+// op smalle telefoons viel de knop 'Ertshandel openen' achter VUUR: zet hem boven de bovenste rij knoppen
+function fixOb(){try{const ob=$('openBtn');if(!ob||!isTouch()||innerWidth>=600)return;let top=innerHeight;for(const id of ['tU','tF']){const e=document.getElementById(id);if(e&&e.offsetParent)top=Math.min(top,e.getBoundingClientRect().top)}if(top<innerHeight){const v=Math.round(innerHeight-top+10)+'px';if(ob.style.bottom!==v)ob.style.bottom=v}}catch(e){}}
+setInterval(fixOb,400);
+card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ if(a==='uitleg'){e.stopImmediatePropagation();try{audio();sfx('ui')}catch(_){}lsSet('0');lastG=null;finT=0;shownSt=-1;closePanel();if(CURPL!==0)toast('De uitleg begint zodra je weer op Aarde bent.');return}
+ if(st==null||!STEPS[st])return;const id=STEPS[st].id;
+ if(id==='verkoop'&&(a==='sell'||a==='sellsel')&&G.cargo.length)setTimeout(()=>{if(st!=null&&STEPS[st].id==='verkoop')next()},0);
+ if(id==='tank'&&(a==='fill'||a==='fill10'))setTimeout(()=>{if(st!=null&&STEPS[st].id==='tank')next()},0)},true);
+})();
+
+// ===== uitleg-blok einde =====
 // ===== bouw-blok begin =====
 // ===== bouw1: grote bouwupdate deel 1+2 — bouwen vanaf het begin, basisniveaus, smeltoven, bed, kaarttafel, baksteen en metaal =====
 // Tegels 200-204 (vrij gebied >=105). Alle staat in G.bw (wordt in coop gedeeld via de algemene G-sync).
@@ -7553,7 +7660,7 @@ function bwMapHTML(f){if(!f||!f.h.mapt)return'';const B=bwS(),k=bwKey(CURPL,f.c,
 {const _fz=findZone;findZone=function(){let z=_fz();if(!G)return z;
  if(z&&z.id==='basis'&&z.post){const f=bwFind(z.post.c,z.post.r);if(f){z.post={c:f.c,r:f.r,bw:f,bwLv:f.h.lv}}return z}
  if(z||!G.build||!bldPl())return z;const p=G.p;if(Math.abs(p.vy)>5||p.lad)return null;const cc=Math.floor((p.x+PW/2)/T),rr=Math.floor((p.y+PH-2)/T),t=tileAt(cc,rr);
- if(BK5F.has(t)||(CURPL>1&&(t===BK_BENCH||t===BK_STORE||t===BK_TANK))){const f=bwFind(cc,rr);return{id:'basis',n:BNAME[t],key:'basis'+cc+'_'+rr,post:f?{c:f.c,r:f.r,bw:f,bwLv:f.h.lv}:{c:cc,r:rr}}}
+ if(t===BK_OVEN||t===BK_BED||t===BK_MAPT||(CURPL>1&&(t===BK_BENCH||t===BK_STORE||t===BK_TANK))){const f=bwFind(cc,rr);return{id:'basis',n:BNAME[t],key:'basis'+cc+'_'+rr,post:f?{c:f.c,r:f.r,bw:f,bwLv:f.h.lv}:{c:cc,r:rr}}}
  return null}}
 
 // ---------- plaatsen: meubels op de grond ----------
@@ -7674,9 +7781,9 @@ function dpTick(dt){dpT-=dt;if(dpT>0)return;dpT=1;const D=dpS();try{dpSurf()}cat
  // plein: melding in de ochtend
  if(dpDone('plein')&&CURPL===0){const k=dayN();if(D.plein.tip!==k&&D.plein.gift!==k){D.plein.tip=k;toast('Op het dorpsplein ligt een pakketje bouwspullen voor je klaar.','good')}}}
 const DP_UP0=UPCOST.slice();
-function dpBuilt(P,ph){if(ph===1&&CURPL===0){for(let c=P.c0;c<P.c0+P.cols;c++){if(tileAt(c,S)!==CONCRETE)setTile(c,S,CONCRETE);for(let r=S-16;r<S;r++)if(tileAt(c,r)!==AIR)setTile(c,r,AIR)}}try{dpSurf()}catch(e){}
+function dpBuilt(P,ph){let dpRefund=false;if(ph===1&&CURPL===0){for(let c=P.c0;c<P.c0+P.cols;c++){if(tileAt(c,S)!==CONCRETE)setTile(c,S,CONCRETE);for(let r=S-16;r<S;r++){if(typeof wallAt==='function'){const v=wallAt(c,r);if(v&&WLC[v]){blkInv()[WLC[v].k]=(blkInv()[WLC[v].k]||0)+1;wlSet(c,r,0);dpRefund=true}}const t=tileAt(c,r);if(t===AIR)continue;const k=BK_OF[t];if(k&&typeof ownBlk==='function'&&ownBlk(t)){blkInv()[k]=(blkInv()[k]||0)+1;dpRefund=true}setTile(c,r,AIR)}}}try{dpSurf()}catch(e){}
  if(CURPL!==0)return;const x=(P.c0+P.cols/2)*T,y=(S-2)*T;dpFx.push({x,y,t:0});sfx('mission');for(let i=0;i<24;i++)P_dust(x+(Math.random()-.5)*P.cols*T,S*T-4);
- toast(ph>=3?P.n+' is af! '+P.perk:P.n+': '+P.ph[ph-1].n.toLowerCase()+' staat er. Breng materiaal voor de volgende fase.','good')}
+ toast((ph>=3?P.n+' is af! '+P.perk:P.n+': '+P.ph[ph-1].n.toLowerCase()+' staat er. Breng materiaal voor de volgende fase.')+(dpRefund?' Wat je zelf op de bouwplaats had gebouwd, ligt weer in je Bouwkist.':''),'good')}
 function P_dust(x,y){try{P({x,y,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,life:1+Math.random(),col:'rgba(210,190,160,.45)',s:3+Math.random()*4,g:false,k:'fly'})}catch(e){}}
 {const _ub=updateBuild;updateBuild=function(dt){_ub(dt);if(!G||!G.build)return;try{dpTick(dt)}catch(e){}}}
 
@@ -7821,14 +7928,14 @@ function townLv(){const n=townPts();let l=0;TOWN.forEach(([k],i)=>{if(n>=k)l=i})
 const BK_RAAM=205,BK_DAK=206,BK_LANT=207,BK_BOOM=208;
 const BK6=new Set([BK_RAAM,BK_DAK,BK_LANT,BK_BOOM]);for(const t of [BK_LANT,BK_BOOM])PASS[t]=1;for(const t of BK6){FTH_SKIP.add(t);BK5.add(t)}BK5F.add(BK_BOOM);
 const BK6L=[['raam','Raam',BK_RAAM,0],['dak','Dakpannen',BK_DAK,0],['lant','Straatlantaarn',BK_LANT,1],['boom','Boompje',BK_BOOM,1]];
-for(const b of BK6L){BKS.push(b.slice(0,3));BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b.slice(0,3));BPN[b[0]]=b[1]}
+for(const b of BK6L){BKS.push(b.slice(0,3));BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b.slice(0,3));if(b[3]>0)BPN[b[0]]=b[1]}
 for(const C of BCAT){if(C[0]==='blok')C[2].push('raam','dak');if(C[0]==='sier')C[2].push('lant','boom')}
 RCP.push(['raam',2,{glass:1,wood:1}],['dak',4,{brick:2}],['lant',2,{staaf:1,glass:1}],['boom',1,{dirt:4,cash:100}]);
 // verlichting: lantaarns en ramen tellen als licht in een kamer
 {const _ra=roomAt;roomAt=function(c0,r0){const R=_ra(c0,r0);if(!R||R.lit||!R.cells||R.big)return R;for(const i of R.cells){const c=i%W,r=(i/W)|0;for(const [dc,dr] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const t=tileAt(c+dc,r+dr);if(t===BK_LANT||t===BK_RAAM){R.lit=true;R.ok=!R.big&&R.door&&R.cells.size>=6;return R}}}return R}}
 let townT=0;
 function townTick(dt){townT-=dt;if(townT>0)return;townT=1.5;const D=dpS(),lv=townLv();
- if(lv>(D._tl|0)){D._tl=lv;const nm=TOWN[lv][1];G.bp=G.bp||{};const nw=BK6L.filter(b=>b[3]<=lv&&!G.bp[b[0]]);for(const b of nw)G.bp[b[0]]=1;sfx('mission');
+ if(lv>(D._tl|0)){D._tl=lv;const nm=TOWN[lv][1];G.bp=G.bp||{};const nw=[...BK6L,...WL.filter(w=>w[4]!=null).map(w=>[w[0],w[1],0,w[4]])].filter(b=>b[3]<=lv&&!G.bp[b[0]]);for(const b of nw)G.bp[b[0]]=1;sfx('mission');
   toast('Je dorp is nu een '+nm.toLowerCase()+'!'+(nw.length?' Nieuw om te bouwen: '+nw.map(b=>b[1].toLowerCase()).join(' en ')+'. Maak '+(nw.length>1?'ze':'het')+' aan je werkbank.':''),'good');renderBuildUI()}
  // stadskas en luchtschip in de ochtend
  const day=dayN();if(dpDone('stadhuis')&&D.stadhuis.pay!==day){D.stadhuis.pay=day;const v=600+townPts()*150;G.cash+=v;G.stats.earned+=v;setTimeout(()=>toast('De stadskas betaalt je '+fmt(v)+' uit. Goedemorgen, '+TOWN[townLv()][1].toLowerCase()+'!','good'),1800)}}
@@ -7934,6 +8041,176 @@ function dpShip(){if(!dpOn()||!dpDone('mast'))return;const P=DP.find(x=>x.id==='
  ctx.fillStyle='#8a5a3a';ctx.beginPath();ctx.moveTo(sx-78,sy);ctx.lineTo(sx-104,sy-24);ctx.lineTo(sx-96,sy);ctx.lineTo(sx-104,sy+24);ctx.closePath();ctx.fill();
  ctx.fillStyle='#6a4426';ctx.beginPath();ctx.roundRect(sx+10,sy+30,64,16,5);ctx.fill();ctx.fillStyle='rgba(255,220,150,.8)';for(let k=0;k<4;k++)ctx.fillRect(sx+16+k*14,sy+34,8,6);ctx.restore()}
 {const _db=drawBuildings;drawBuildings=function(nt){_db(nt);try{dpShip()}catch(e){}}}
+
+// ===== bouw4: achtergrondmuren (deel A) + herstel werkbank-recepten =====
+// Muren staan achter de tegels, in een eigen laag G.wl[planeet][index]=code (0 = weg; in coop gedeeld via de G-sync).
+// Je maakt ze aan de werkbank (1 blok = 4 muren), legt ze met de bouwknop en haalt ze weg met Oppak.
+
+// herstel: 'bx:mk:<recept>' van de werkbank werd door de erts-recepten afgevangen, waardoor ladders, deuren en meubels niet meer te maken waren
+function rcpMake(k){const R=RCP.find(x=>x[0]===k);if(!R)return false;if(!rcpOk(R)){hint('Je hebt niet genoeg materiaal.');sfx('stall');return true}const inv=blkInv();
+ for(const m in R[2]){if(m==='cash')G.cash-=R[2][m];else inv[m]-=R[2][m]}inv[R[0]]=(inv[R[0]]||0)+R[1];sfx('buy');
+ const B=BKS.find(b=>b[0]===k);toast('+'+R[1]+' '+(B?B[1].toLowerCase():k),'good');renderBuildUI();return true}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]==='bx'&&q[1]==='mk'&&!(typeof BK3R!=='undefined'&&BK3R[q[2]])&&RCP.some(R=>R[0]===q[2])){rcpMake(q[2]);try{renderPanel()}catch(e){}return}return _bx(a)}}
+
+// ---------- muursoorten ----------
+// [sleutel, naam, code, kosten voor 4 muren, stadsniveau waarop de tekening vrijkomt (leeg = meteen)]
+const WL=[['mw_aarde','Aardewand','a',{dirt:1}],['mw_steen','Steenwand','s',{stone:1}],['mw_hout','Houten wand','h',{wood:1}],
+ ['mw_bak','Bakstenen wand','b',{brick:1}],['mw_metaal','Metalen wand','m',{metal:1}],['mw_glas','Glaswand','g',{glass:1}],
+ ['mw_behang','Behang','p',{wood:1,cash:40},1],['mw_tegel','Tegelwand','t',{stone:1,glass:1},2]];
+const WLK={},WLC={};
+WL.forEach((w,i)=>{const o={k:w[0],n:w[1],code:w[2],cost:w[3],lv:w[4],id:1000+i};WLK[w[0]]=o;WLC[w[2]]=o;
+ BKS.push([w[0],w[1],o.id]);BK2KEYS.add(w[0]);RCP.push([w[0],4,w[3]]);if(w[4]!=null)BPN[w[0]]=w[1]});
+{const keys=WL.map(w=>w[0]);const i=BCAT.findIndex(C=>C[0]==='blok');BCAT.splice(i<0?BCAT.length:i+1,0,['muur','Muren',keys])}
+const wlKey=k=>!!WLK[k];
+
+// ---------- staat ----------
+function wlS(){if(!G.wl||typeof G.wl!=='object')G.wl={};const k=String(CURPL);if(!G.wl[k]||typeof G.wl[k]!=='object')G.wl[k]={};return G.wl[k]}
+function wallAt(c,r){const m=G&&G.wl&&G.wl[CURPL];const v=m&&m[r*W+c];return v||''}
+function wlSet(c,r,v){wlS()[r*W+c]=v||0}
+
+// ---------- texturen ----------
+const WLT={};
+function wlTex(code,v){const key=code+v;if(WLT[key])return WLT[key];const c=mkc(T),g=c.getContext('2d'),R=(a,b)=>hash(a+v*7,b+code.charCodeAt(0),77);
+ const fill=(col)=>{g.fillStyle=col;g.fillRect(0,0,T,T)};
+ if(code==='a'){fill('#4a3222');for(let i=0;i<18;i++){g.fillStyle=R(i,1)<.5?'rgba(0,0,0,.18)':'rgba(255,220,180,.07)';g.beginPath();g.arc(R(i,2)*T,R(i,3)*T,1+R(i,4)*2.4,0,6.283);g.fill()}}
+ else if(code==='s'){fill('#3c3d44');g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.2;const rows=[0,13,27,40];for(let k=0;k<3;k++){const off=(k+v)%2?0:T/2;g.beginPath();g.moveTo(0,rows[k+1]);g.lineTo(T,rows[k+1]);for(let x=off;x<=T;x+=T/2){g.moveTo(x,rows[k]);g.lineTo(x,rows[k+1])}g.stroke()}
+  for(let i=0;i<10;i++){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(R(i,5)*T,R(i,6)*T,3,2)}}
+ else if(code==='h'){fill('#5a3a22');for(let k=0;k<4;k++){const y=k*10;g.fillStyle=k%2?'rgba(0,0,0,.08)':'rgba(255,220,170,.05)';g.fillRect(0,y,T,10);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,y+9,T,1.2);
+  const nx=((k*13+v*17)%30)+4;g.fillRect(nx,y,1,9);g.fillStyle='rgba(30,16,8,.5)';g.fillRect(nx-5,y+4,1.6,1.6)}
+  g.strokeStyle='rgba(30,16,8,.25)';g.lineWidth=.8;for(let i=0;i<5;i++){const y=R(i,7)*T;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(T*.3,y+2,T*.6,y-2,T,y+1);g.stroke()}}
+ else if(code==='b'){fill('#5a2c20');g.fillStyle='#4a2218';for(let k=0;k<4;k++){const y=k*10,off=(k+v)%2?0:-10;for(let x=off;x<T;x+=20){g.fillStyle=R(x,k)<.5?'#6a3424':'#5e2e20';g.fillRect(x+1,y+1,18,8)}}
+  g.fillStyle='rgba(255,220,190,.06)';for(let k=0;k<4;k++)g.fillRect(0,k*10+1,T,1.5)}
+ else if(code==='m'){fill('#3a4048');g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,0,T,2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,T/2-1,T,2);g.fillRect(T/2-1,0,2,T);
+  g.fillStyle='#5a626c';for(const [x,y] of [[4,4],[T-6,4],[4,T-6],[T-6,T-6],[T/2-6,T/2-6],[T/2+4,T/2+4]]){g.beginPath();g.arc(x+1,y+1,1.6,0,6.283);g.fill()}
+  g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.moveTo(0,8+i*12+v);g.lineTo(T,4+i*12+v);g.stroke()}}
+ else if(code==='g'){g.fillStyle='rgba(150,210,235,.16)';g.fillRect(0,0,T,T);g.strokeStyle='rgba(80,60,40,.85)';g.lineWidth=2;g.strokeRect(1,1,T-2,T-2);g.lineWidth=1.2;g.beginPath();g.moveTo(T/2,0);g.lineTo(T/2,T);g.moveTo(0,T/2);g.lineTo(T,T/2);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1.4;g.beginPath();g.moveTo(5,14);g.lineTo(14,5);g.moveTo(T/2+5,T/2+12);g.lineTo(T/2+12,T/2+5);g.stroke()}
+ else if(code==='p'){fill('#6a4a5a');g.fillStyle='rgba(255,230,200,.07)';for(let x=0;x<T;x+=10)g.fillRect(x,0,5,T);
+  g.fillStyle='rgba(255,214,150,.28)';for(const [x,y] of [[10,10],[30,30],[30,10+((v&1)?0:0)],[10,30]]){if((x+y)%40===0){g.beginPath();g.moveTo(x,y-4);g.lineTo(x+3,y);g.lineTo(x,y+4);g.lineTo(x-3,y);g.closePath();g.fill()}}
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,T-6,T,6);g.fillStyle='rgba(255,220,180,.12)';g.fillRect(0,T-7,T,1)}
+ else if(code==='t'){fill('#8a9096');g.fillStyle='#9aa2a8';for(let y=0;y<T;y+=10)for(let x=0;x<T;x+=10){g.fillStyle=R(x,y)<.15?'#7e9aa6':'#a2aab0';g.fillRect(x+1,y+1,8,8)}
+  g.fillStyle='rgba(255,255,255,.12)';for(let y=0;y<T;y+=10)for(let x=0;x<T;x+=10)g.fillRect(x+1,y+1,8,1.5);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,0,T,T);g.fillStyle='rgba(0,0,0,0)'}
+ // muren staan achter: alles iets donkerder en zachter dan de blokken ervoor
+ if(code!=='g'){g.fillStyle='rgba(8,6,10,.30)';g.fillRect(0,0,T,T)}
+ return WLT[key]=c}
+
+// ---------- tekenen (aangeroepen vanuit drawTiles, per vakje met lucht of een doorloopbaar blok) ----------
+let WL_ON=false,WL_M=null;
+function wallCell(c,r,x,y,t){const v=WL_M[r*W+c];if(!v)return;const E=T+.6;ctx.drawImage(wlTex(v,(hash(c,r,5)*3)|0),x,y,E,E);
+ // zachte schaduw waar de muur ophoudt of onder een blok
+ const m=WL_M,up=!m[(r-1)*W+c],dn=!m[(r+1)*W+c],lf=!m[r*W+c-1],rt=!m[r*W+c+1];ctx.fillStyle='rgba(0,0,0,.28)';
+ if(up)ctx.fillRect(x,y,E,3);if(lf)ctx.fillRect(x,y,3,E);if(rt)ctx.fillRect(x+T-3,y,3,E);if(dn){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x,y+T-2,E,2)}
+ if(solid(c,r-1)){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x,y,E,7)}}
+{const _d=drawTiles;drawTiles=function(){WL_M=G&&G.wl&&G.wl[CURPL];WL_ON=!!WL_M;return _d.apply(this,arguments)}}
+
+// ---------- bouwen: controleren, leggen, oppakken, terugdraaien ----------
+{const _pc=placeCheck;placeCheck=function(c,r,k){
+ if(k==='pick'){const v=_pc(c,r,k);if(v==='none'&&wallAt(c,r)&&Math.hypot((c+.5)*T-(G.p.x+PW/2),(r+.5)*T-(G.p.y+PH/2))<=bwReach()*T&&!ownBlk(tileAt(c,r)))return'';return v}
+ if(!wlKey(k))return _pc(c,r,k);const p=G.p,o=WLK[k];if(c<0||c>=W||r<0||r>=H)return'none';
+ if(Math.hypot((c+.5)*T-(p.x+PW/2),(r+.5)*T-(p.y+PH/2))>bwReach()*T)return'far';if(r<S-bwHigh())return'high';
+ const PZ=(G.puz&&G.puz[CURPL])||[];if(dungAt(c,r)||PZ.some(P=>c>=P.c0&&c<P.c0+P.w&&r>=P.r0&&r<P.r0+P.h))return'ruin';
+ if(!hasBP(k))return'bp';if(wallAt(c,r)===o.code)return'own';if((blkInv()[k]||0)<=0)return'out';return''}}
+const WL_WHY={far:'Te ver weg. Je kunt bouwen tot '+'%r vakken van je kever.',high:'Zo hoog kun je niet bouwen.',ruin:'In een ruïne of puzzelkamer kun je niet bouwen.',bp:'Daar heb je eerst de tekening voor nodig. Die krijg je als je dorp groeit.',out:'Je hebt geen %n meer. Maak er meer aan de werkbank: 1 blok geeft 4 muren.'};
+function wlPlace(c,r){const k=buildSel,o=WLK[k],why=placeCheck(c,r,k);if(why==='own')return false;
+ if(why){const m=WL_WHY[why];if(m)hint(m.replace('%r',bwReach()).replace('%n',o.n.toLowerCase()));return false}
+ const inv=blkInv(),old=wallAt(c,r);if(old&&WLC[old]){const ok=WLC[old].k;inv[ok]=(inv[ok]||0)+1}
+ inv[k]--;wlSet(c,r,o.code);undoPush({a:'wplace',c,r,k,old});recentAdd(k);sfx('click');dust((c+.5)*T,(r+.9)*T,2,'#8a7a6a',30,8);renderBuildUI();return true}
+function wlPick(c,r){const v=wallAt(c,r);if(!v||!WLC[v])return false;if(Math.hypot((c+.5)*T-(G.p.x+PW/2),(r+.5)*T-(G.p.y+PH/2))>bwReach()*T)return false;
+ const k=WLC[v].k,inv=blkInv();wlSet(c,r,0);inv[k]=(inv[k]||0)+1;undoPush({a:'wpick',c,r,k});sfx('click');dust((c+.5)*T,(r+.8)*T,3,'#8a7a6a',40,10);renderBuildUI();return true}
+{const _dpl=doPlace;doPlace=function(c,r){if(wlKey(buildSel))return wlPlace(c,r);return _dpl(c,r)}}
+{const _dpk=doPick;doPick=function(c,r){if(_dpk(c,r))return true;if(ownBlk(tileAt(c,r)))return false;return wlPick(c,r)}}
+{const _du=doUndo;doUndo=function(){const o=UNDO[UNDO.length-1];if(!o||(o.a!=='wplace'&&o.a!=='wpick'))return _du();UNDO.pop();const inv=blkInv(),code=WLK[o.k].code;
+ if(o.a==='wplace'){if(wallAt(o.c,o.r)===code){wlSet(o.c,o.r,o.old||0);inv[o.k]=(inv[o.k]||0)+1;if(o.old&&WLC[o.old]){const ok=WLC[o.old].k;inv[ok]=Math.max(0,(inv[ok]||0)-1)}}}
+ else if(!wallAt(o.c,o.r)&&(inv[o.k]||0)>0){inv[o.k]--;wlSet(o.c,o.r,code)}
+ sfx('click');renderBuildUI()}}
+
+// ---------- spookbeeld en pictogrammen ----------
+{const _gt=drawGhostTile;drawGhostTile=function(k,x,y){if(wlKey(k)){ctx.drawImage(wlTex(WLK[k].code,0),x,y,T,T);return}_gt(k,x,y)}}
+{const _ic=bk2Icon;const cache={};bk2Icon=function(k){const o=WLK[k];if(!o)return _ic(k);if(cache[k])return cache[k];const cv=mkc(80),g=cv.getContext('2d');g.scale(2,2);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(5,5,32,32);g.drawImage(wlTex(o.code,0),3,3,32,32);g.fillStyle='rgba(255,240,220,.10)';g.fillRect(3,3,32,32);
+ g.strokeStyle='rgba(255,230,190,.45)';g.lineWidth=1;g.setLineDash([3,2]);g.strokeRect(3.5,3.5,31,31);return cache[k]=cv.toDataURL()}}
+
+// ---------- tekeningen voor behang en tegels komen vrij als het dorp groeit ----------
+function wlTick(){if(!G||!G.build||typeof townLv!=='function')return;let lv=0;try{lv=townLv()}catch(e){return}G.bp=G.bp||{};
+ for(const w of WL)if(w[4]!=null&&lv>=w[4]&&!G.bp[w[0]])G.bp[w[0]]=1}  // bijwerken voor oude saves; de melding komt van townTick
+{let t=0;const _ub=updateBuild;updateBuild=function(dt){_ub(dt);t-=dt;if(t<=0){t=2;try{wlTick()}catch(e){}}}}
+
+// ---------- kleine uitleg in de Bouwkist ----------
+{const _bp=bkPanel;bkPanel=function(){let h=_bp();const i=h.indexOf('<h3>Muren</h3>');if(i>=0){const j=h.indexOf('<div class="bkgrid">',i);
+  if(j>=0)h=h.slice(0,j)+'<p class="note" style="margin:0 0 6px">Muren komen achter je blokken, zoals de achterwand van een huis of een mijngang. Aan de werkbank maak je er 4 van 1 blok. Haal ze weg met Oppak.</p>'+h.slice(j)}return h}}
+
+// ===== bouw5: meubels, sier en trofeeën (deel C) =====
+// Tegels 209-222. Meubels maak je aan de werkbank; een trofee krijg je als je de eindbaas van een wereld verslaat.
+const BK_TAFEL=209,BK_STOEL=210,BK_KAST=211,BK_SCHILD=212,BK_KLOK=213,BK_KROON=214,BK_VAT=215,BK_HAARD=216,BK_BLOEM=217;
+const TRL=[['worm','tr_worm','Wormtrofee',218,'De kaak van de Grote Worm, op een eiken schild.'],['koningin','tr_koningin','Kroon van de Koningin',219,'Een kristallen kroon uit de Kristalgrotten van Veyra.'],
+ ['inktvis','tr_inktvis','Inktvistrofee',220,'Een gekrulde tentakel uit de diepte van Thalassa.'],['uurwerk','tr_uurwerk','Tandwiel van het Uurwerk',221,'Het grootste tandwiel uit het hart van Ferrum.'],
+ ['stormoog','tr_stormoog','Stormoog in glas',222,'Een stukje storm uit Nimbus, gevangen in een bol.']];
+const BK7L=[['tafel','Tafel',BK_TAFEL],['stoel','Stoel',BK_STOEL],['kast','Boekenkast',BK_KAST],['schild','Schilderij',BK_SCHILD],['klok','Staande klok',BK_KLOK],
+ ['kroon','Kroonluchter',BK_KROON],['vat','Ton',BK_VAT],['haard','Haard',BK_HAARD],['bloem','Bloembak',BK_BLOEM],...TRL.map(x=>[x[1],x[2],x[3]])];
+const BK7=new Set(BK7L.map(b=>b[2])),BK7F=new Set([BK_TAFEL,BK_STOEL,BK_KAST,BK_KLOK,BK_VAT,BK_HAARD,BK_BLOEM]),BK7TR=new Set(TRL.map(x=>x[3]));
+for(const b of BK7L){PASS[b[2]]=1;FTH_SKIP.add(b[2]);BK5.add(b[2]);BKS.push(b);BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b);BNAME[b[2]]=b[1]}
+for(const t of BK7F)BK5F.add(t);
+RCP.push(['tafel',1,{wood:4}],['stoel',2,{wood:3}],['kast',1,{wood:6,cash:120}],['schild',1,{wood:2,cash:300}],['klok',1,{wood:4,staaf:1}],
+ ['kroon',1,{glass:2,staaf:2,cash:250}],['vat',1,{wood:3}],['haard',1,{stone:6,brick:4}],['bloem',1,{wood:1,dirt:3}]);
+BPN.kroon='Kroonluchter';BPN.klok='Staande klok';BPN.schild='Schilderij';
+{const i=BCAT.findIndex(C=>C[0]==='sier');BCAT.splice(i<0?BCAT.length:i,0,['meubel','Meubels',['tafel','stoel','kast','klok','vat','haard','bloem','schild','kroon']]);BCAT.push(['trofee','Trofeeën',TRL.map(x=>x[1])])}
+// trofeeën zie je pas in de Bouwkist als je er een hebt (gehad)
+{const _bp=bkPanel;bkPanel=function(){const C=BCAT.find(c=>c[0]==='trofee'),all=TRL.map(x=>x[1]);if(C)C[2]=all.filter(k=>(blkInv()[k]||0)>0||(G.bw&&G.bw.tr&&G.bw.tr[k.slice(3)]));let h=_bp();if(C)C[2]=all;
+ if(C&&!all.some(k=>(blkInv()[k]||0)>0||(G.bw&&G.bw.tr&&G.bw.tr[k.slice(3)])))h=h.replace('<h3>Trofeeën</h3><div class="bkgrid"></div>','');return h}}
+// tekeningen voor de luxe meubels komen met de stad mee (stadsniveau 1, 2 en 3)
+const BK7LV={schild:1,klok:2,kroon:3};
+{const _ub=updateBuild;let t=0;updateBuild=function(dt){_ub(dt);t-=dt;if(t>0||!G||!G.build)return;t=2;try{bk7Tick()}catch(e){}}}
+function bk7Tick(){const B=bwS();B.tr=B.tr||{};const inv=blkInv();
+ for(const x of TRL)if(G.bosses&&G.bosses[x[0]]&&!B.tr[x[0]]){B.tr[x[0]]=1;inv[x[1]]=(inv[x[1]]||0)+1;sfx('mission');toast('Trofee: '+x[2].toLowerCase()+'! Zet hem in je huis of je stadhuis. Je vindt hem in de Bouwkist.','good');renderBuildUI();break}
+ if(typeof townLv==='function'){const lv=townLv();G.bp=G.bp||{};for(const k in BK7LV)if(lv>=BK7LV[k]&&!G.bp[k])G.bp[k]=1}}
+{const _tt=townTick;townTick=function(dt){const D=dpS(),before=D._tl|0;_tt(dt);const lv=D._tl|0;if(lv>before){G.bp=G.bp||{};const nw=Object.keys(BK7LV).filter(k=>BK7LV[k]<=lv&&!G.bp[k]);
+  if(nw.length){for(const k of nw)G.bp[k]=1;setTimeout(()=>toast('Ook nieuw aan de werkbank: '+nw.map(k=>BPN[k].toLowerCase()).join(' en ')+'.','good'),4200)}}}}
+// plaatsen: schilderij en trofee aan een muur of blok erachter/ernaast, kroonluchter onder een plafond
+function bk7Hang(c,r){return !!(typeof wallAt==='function'&&wallAt(c,r))||solid(c-1,r)||solid(c+1,r)||solid(c,r-1)}
+{const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v)return v;const t=BKEY_T(k);if(t===BK_KROON&&!solid(c,r-1))return'ceil';if((t===BK_SCHILD||BK7TR.has(t))&&!bk7Hang(c,r))return'wall';return v}}
+{const _tp=tryPlace;tryPlace=function(c,r){if(buildMode){const t=BKEY_T(buildSel);if(t===BK_KROON&&!solid(c,r-1)&&tileAt(c,r)===AIR){hint('Een kroonluchter hangt aan een plafond.');return true}
+  if((t===BK_SCHILD||BK7TR.has(t))&&!bk7Hang(c,r)&&tileAt(c,r)===AIR){hint('Hang dit aan een muur: zet er eerst een achterwand of een blok naast.');return true}}return _tp(c,r)}}
+{const _dg=drawGhost;drawGhost=function(){_dg();if(!HOV||!buildMode)return;const why=placeCheck(HOV.c,HOV.r,buildSel);const msg=why==='ceil'?'aan een plafond':why==='wall'?'aan een muur':'';if(!msg)return;
+ const x=HOV.c*T,y=HOV.r*T;ctx.font='700 10px "Chakra Petch",sans-serif';const w=ctx.measureText(msg).width+10;ctx.fillStyle='rgba(20,14,10,.8)';ctx.fillRect(x+T/2-w/2,y+T+3,w,14);ctx.fillStyle='#ffb0a0';ctx.textAlign='center';ctx.fillText(msg,x+T/2,y+T+13.5)}}
+// licht: kroonluchter en haard verlichten een kamer
+{const _ra=roomAt;roomAt=function(c0,r0){const R=_ra(c0,r0);if(!R||R.lit||!R.cells||R.big)return R;for(const i of R.cells){const t=G.tiles[i];if(t===BK_KROON||t===BK_HAARD){R.lit=true;R.ok=!R.big&&R.door&&R.cells.size>=6;break}}return R}}
+{const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(BK7.has(t))return t===BK_KROON||t===BK_HAARD?'#ffd890':BK7TR.has(t)?'#e8c060':'#8a5a32';return _tc(c,r)}}
+
+// ---------- tekenen ----------
+const SCHILD_ART=[['#6a9ad8','#3a6a3a','#e8d8a0'],['#d88a5a','#5a3a6a','#f0c070'],['#3a4a6a','#c8d0e0','#ffd890'],['#8ab070','#4a6a8a','#f0e0c0']];
+function bk7Draw(g,t,x,y,c,r,ic){const tm=ic?0:(G?G.time:0),nt=ic?0:(typeof isNight==='function'&&isNight()?1:0);g.save();g.translate(x,y);
+ const ln='#2a1a10',wd='#8a5a32',wd2='#6a4222',wdL='#b07a48',st=(c2)=>{g.strokeStyle=c2||ln;g.lineWidth=1.2;g.stroke()};
+ const rr=(x0,y0,w,h,col,rad)=>{g.beginPath();g.roundRect(x0,y0,w,h,rad||1.5);g.fillStyle=col;g.fill();st()};
+ if(t===BK_TAFEL){rr(3,17,34,5,wdL);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(4,18,32,1.2);rr(6,22,3,18,wd2);rr(31,22,3,18,wd2);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(9,22,22,2);
+  if(!ic&&hash(c,r,3)<.6){rr(14,11,7,6,'#e8e0d0',1);g.fillStyle='#6a3a1a';g.fillRect(15,12,5,2)}}
+ else if(t===BK_STOEL){const f=(!ic&&hash(c,r,4)<.5)?-1:1;g.translate(20,0);g.scale(f,1);g.translate(-20,0);rr(10,22,20,4,wdL);rr(26,6,4,20,wd);rr(11,26,3,14,wd2);rr(26,26,3,14,wd2);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(27,10,2,4);g.fillRect(27,16,2,4)}
+ else if(t===BK_KAST){rr(4,2,32,38,wd2);g.fillStyle='#3a2414';g.fillRect(7,5,26,32);const cols=['#a83a2a','#3a6a9a','#4a8a4a','#c8a040','#7a4a8a','#d8d0c0'];
+  for(let k=0;k<3;k++){const yb=5+k*11;let xx=8;let i=0;while(xx<31){const w=2+((hash(c+k,r+i,7)*3)|0),h=7+((hash(c+i,r+k,8)*3)|0);g.fillStyle=cols[(hash(c+i,r+k*3,9)*6)|0];g.fillRect(xx,yb+10-h,w,h);xx+=w+.6;i++}g.fillStyle=wd;g.fillRect(7,yb+10,26,1.6)}
+  g.fillStyle='rgba(255,230,190,.12)';g.fillRect(5,3,30,1.5)}
+ else if(t===BK_SCHILD){const A=SCHILD_ART[ic?0:((hash(c,r,11)*SCHILD_ART.length)|0)];rr(5,7,30,24,'#c8a040',1);g.fillStyle=A[0];g.fillRect(8,10,24,18);g.fillStyle=A[1];g.beginPath();g.moveTo(8,28);g.lineTo(15,18);g.lineTo(20,23);g.lineTo(26,15);g.lineTo(32,28);g.closePath();g.fill();
+  g.fillStyle=A[2];g.beginPath();g.arc(26,14,2.6,0,6.283);g.fill();g.strokeStyle='rgba(90,60,10,.8)';g.lineWidth=1;g.strokeRect(8,10,24,18);g.fillStyle='rgba(255,240,200,.25)';g.fillRect(6,8,28,1.4)}
+ else if(t===BK_KLOK){rr(12,1,16,39,wd2,3);g.fillStyle='#f0e6d0';g.beginPath();g.arc(20,10,6,0,6.283);g.fill();st('#5a3a1a');const a=tm*.5,b=tm*.05;g.strokeStyle='#2a1a10';g.lineWidth=1.1;g.beginPath();g.moveTo(20,10);g.lineTo(20+Math.sin(a)*4.5,10-Math.cos(a)*4.5);g.moveTo(20,10);g.lineTo(20+Math.sin(b)*3,10-Math.cos(b)*3);g.stroke();
+  g.fillStyle='#2a1a10';g.fillRect(15,19,10,17);const sw=Math.sin(tm*3)*3;g.strokeStyle='#c8a040';g.lineWidth=1;g.beginPath();g.moveTo(20,20);g.lineTo(20+sw,31);g.stroke();g.fillStyle='#e8c060';g.beginPath();g.arc(20+sw,32,2.2,0,6.283);g.fill()}
+ else if(t===BK_KROON){g.strokeStyle='#5a4a2a';g.lineWidth=1.2;g.beginPath();g.moveTo(20,0);g.lineTo(20,9);g.stroke();rr(9,9,22,4,'#c8a040',2);for(const xx of [10,16,24,30]){g.fillStyle='#e8e0c8';g.fillRect(xx-1,4,2,5);g.fillStyle='#ffd890';g.beginPath();g.ellipse(xx,2.6,1.4,2.2,0,0,6.283);g.fill()}
+  for(const xx of [12,20,28]){g.fillStyle='rgba(200,230,255,.8)';g.beginPath();g.moveTo(xx,13);g.lineTo(xx+1.6,17);g.lineTo(xx,20);g.lineTo(xx-1.6,17);g.closePath();g.fill()}
+  if(!ic){g.globalAlpha=.35+.25*nt;g.drawImage(glow('#ffd890'),-10,-14,60,40);g.globalAlpha=1}}
+ else if(t===BK_VAT){g.fillStyle=wd;g.beginPath();g.moveTo(9,14);g.quadraticCurveTo(7,27,9,40);g.lineTo(31,40);g.quadraticCurveTo(33,27,31,14);g.closePath();g.fill();st();g.fillStyle='#5a5a60';g.fillRect(8,19,24,2);g.fillRect(8,33,24,2);g.fillStyle=wdL;g.beginPath();g.ellipse(20,14,11,3,0,0,6.283);g.fill();st();g.fillStyle='rgba(0,0,0,.18)';g.fillRect(24,15,4,25)}
+ else if(t===BK_HAARD){rr(2,10,36,30,'#7a3a2a',1);g.fillStyle='#5a2a1e';for(let k=0;k<5;k++)for(let j=0;j<6;j++)g.fillRect(3+j*6+(k%2?3:0),11+k*6,5,5);rr(1,7,38,4,'#9a9488',1);g.fillStyle='#1a0e08';g.beginPath();g.moveTo(10,40);g.lineTo(10,24);g.quadraticCurveTo(20,16,30,24);g.lineTo(30,40);g.closePath();g.fill();
+  const fl=ic?0:Math.sin(tm*5)*1.5;g.fillStyle='#e8601a';g.beginPath();g.moveTo(13,40);g.quadraticCurveTo(16,30+fl,20,26);g.quadraticCurveTo(24,30-fl,27,40);g.closePath();g.fill();g.fillStyle='#ffd04a';g.beginPath();g.moveTo(16,40);g.quadraticCurveTo(19,33-fl,21,31);g.quadraticCurveTo(23,35,24,40);g.closePath();g.fill();
+  g.fillStyle='#4a2a14';g.fillRect(12,37,16,3);if(!ic){g.globalAlpha=.45+.15*Math.sin(tm*2.2);g.drawImage(glow('#ffa040'),-6,8,52,44);g.globalAlpha=1}}
+ else if(t===BK_BLOEM){rr(5,28,30,12,wd);g.fillStyle='#4a2a14';g.fillRect(7,28,26,3);for(let k=0;k<5;k++){const xx=9+k*5.5,h=10+((hash(c+k,r,12)*6)|0);g.strokeStyle='#3a7a32';g.lineWidth=1.4;g.beginPath();g.moveTo(xx,29);g.quadraticCurveTo(xx+Math.sin(tm+k)*1,29-h/2,xx,29-h);g.stroke();
+   g.fillStyle=['#e85a7a','#f0c040','#ffffff','#a070e0','#f08040'][(k+(c|0))%5];g.beginPath();g.arc(xx,29-h,2.6,0,6.283);g.fill()}}
+ else if(BK7TR.has(t)){const k=TRL.find(x=>x[3]===t)[0];g.fillStyle=wd2;g.beginPath();g.moveTo(7,6);g.lineTo(33,6);g.lineTo(33,24);g.quadraticCurveTo(33,34,20,38);g.quadraticCurveTo(7,34,7,24);g.closePath();g.fill();st();
+  g.fillStyle=wdL;g.beginPath();g.moveTo(10,9);g.lineTo(30,9);g.lineTo(30,23);g.quadraticCurveTo(30,31,20,34.5);g.quadraticCurveTo(10,31,10,23);g.closePath();g.fill();g.fillStyle='#c8a040';g.fillRect(14,29,12,2.4);
+  if(k==='worm'){g.fillStyle='#d8c8a8';for(let i=0;i<4;i++){g.beginPath();g.moveTo(13+i*4.5,13);g.lineTo(15+i*4.5,21);g.lineTo(17+i*4.5,13);g.closePath();g.fill()}g.strokeStyle='#5a3a1a';g.lineWidth=1.2;g.beginPath();g.arc(20,15,8,.2,Math.PI-.2);g.stroke()}
+  else if(k==='koningin'){g.fillStyle='#b88aff';g.beginPath();g.moveTo(12,24);g.lineTo(12,15);g.lineTo(16,19);g.lineTo(20,11);g.lineTo(24,19);g.lineTo(28,15);g.lineTo(28,24);g.closePath();g.fill();g.strokeStyle='#5a2a8a';g.lineWidth=1;g.stroke();g.fillStyle='#ffffff';g.globalAlpha=.6;g.fillRect(19,15,1.5,6);g.globalAlpha=1}
+  else if(k==='inktvis'){g.strokeStyle='#3aa0a0';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(15,26);g.bezierCurveTo(12,16,26,12,25,19);g.bezierCurveTo(24,23,19,21,21,18);g.stroke();g.fillStyle='#bff0e8';for(const [px,py] of [[14,22],[16,16],[21,13]]){g.beginPath();g.arc(px,py,1,0,6.283);g.fill()}g.lineCap='butt'}
+  else if(k==='uurwerk'){g.fillStyle='#d0a040';g.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283+tm*.2,rad=i%2?8.5:6.5;g.lineTo(20+Math.cos(a)*rad,19+Math.sin(a)*rad)}g.closePath();g.fill();g.strokeStyle='#6a4a10';g.lineWidth=1;g.stroke();g.fillStyle=wdL;g.beginPath();g.arc(20,19,2.6,0,6.283);g.fill()}
+  else if(k==='stormoog'){g.fillStyle='rgba(180,220,255,.5)';g.beginPath();g.arc(20,18,8,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.stroke();g.fillStyle='#3a6ab0';g.beginPath();g.arc(20,18,4,0,6.283);g.fill();g.fillStyle='#e8f4ff';g.beginPath();g.arc(20,18,1.6,0,6.283);g.fill();
+   g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(20,18,6,tm*.6,tm*.6+2);g.stroke()}
+  if(!ic){g.globalAlpha=.18+.06*Math.sin(tm*1.5);g.drawImage(glow('#ffd890'),0,0,40,40);g.globalAlpha=1}}
+ g.restore()}
+{const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(BK7.has(t))return bk7Draw(g,t,x,y,c,r,ic);return _d5(g,t,x,y,c,r,ic)}}
 
 // ===== bouw-blok einde =====
 // ================= boot =================
