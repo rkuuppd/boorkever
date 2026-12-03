@@ -8925,7 +8925,7 @@ window.__snd={grain,crumble,MAT,SND,mkSong,matOf,songs:SONG,get M(){return M},pl
 
 
 
-<script id="sneltoetsen">
+<script type="text/bk-game" id="sneltoetsen">
 (function(){const K_=s=>s.split(' ').map(k=>'<span class="skey">'+k+'</span>').join('');
  const row=(n,k,d)=>`<div class="row"><div><b>${n}</b>${d?`<small>${d}</small>`:''}</div><div class="skeys">${k}</div></div>`;
  const grp=(t,r)=>`<h3>${t}</h3><div class="rows">${r}</div>`;
@@ -9554,8 +9554,9 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
 // ===== einde COOP =====
 </script>
 <script>
-(function(){var src=document.getElementById('bkGame');
- function go(){var s=document.createElement('script');s.text=src.textContent;document.body.appendChild(s);
+(function(){
+ function go(){var parts=document.querySelectorAll('script[type="text/bk-game"]');
+  for(var k=0;k<parts.length;k++){var s=document.createElement('script');if(parts[k].id&&parts[k].id!=='bkGame')s.id=parts[k].id+'-run';s.text=parts[k].textContent;document.body.appendChild(s)}
   var t=setInterval(function(){var f=document.getElementById('fuelTxt'),l=document.getElementById('bkLoad');
    if(!l){clearInterval(t);return}if(f&&f.textContent){clearInterval(t);l.remove()}},150)}
  requestAnimationFrame(function(){setTimeout(go,30)});})();
