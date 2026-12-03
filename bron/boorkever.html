@@ -9094,6 +9094,11 @@ const HERO=()=>`<div class="coopHero"><div class="ic">${PPL}</div><div><b>Samen 
 // ---------- venster ----------
 const inS='width:100%;margin-top:6px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,210,150,.45);background:rgba(0,0,0,.35);color:inherit;font:inherit;font-size:16px';
 const SHARE_ROWS=`<h3>Wat delen jullie?</h3><div class="rows"><div class="row"><div><b>Samen</b><small>De wereld, het geld, de items, de upgrades en de bazen: die verslaan jullie samen.</small></div></div><div class="row"><div><b>Ieder voor zich</b><small>Je eigen vracht, brandstof en romp. Gewone monsters ziet ieder op zijn eigen scherm.</small></div></div></div>`;
+function worldPick(){let h='<small style="margin-top:8px;color:#c8fff4">Met welke wereld nodig je uit?</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">',any=false;
+ for(let n=1;n<=SLOT_N;n++){let I=null;try{I=slotInfo(n)}catch(e){}const cur=n===curSlot;if((!I||I.broken)&&!cur)continue;any=true;
+  const nm=I&&I.name?escH(I.name):'Opslag '+n,sub=I&&!I.broken?fmt(I.cash)+' · '+fmtM(I.depth)+(I.pl?' · '+(PLN[I.pl]||['Aarde','Veyra','Thalassa','Ferrum','Nimbus'][I.pl]||''):''):'nieuw';
+  h+=`<button class="btn sm ${cur?'coopTeal':'alt'}" data-act="coop:slot:${n}" style="text-align:left;line-height:1.2">${cur?'✓ ':''}${nm}<br><span style="font:500 12px var(--fb);opacity:.85">${sub}</span></button>`}
+ return any?h+'</div>':''}
 function coopHTML(){const nm=escH(nameOf());let h=head('Samen spelen','Speel met maximaal vier mensen in dezelfde wereld, ieder op een eigen apparaat.');
  const nameRow=`<div class="row"><div style="flex:1"><b>Jouw naam</b><small>Die zien de anderen boven jouw kever.</small><input id="coopNameIn" maxlength="16" value="${nm}" placeholder="Bijvoorbeeld: Roelant" style="${inS}"></div></div>`;
  const st=C.st;
@@ -9105,6 +9110,7 @@ function coopHTML(){const nm=escH(nameOf());let h=head('Samen spelen','Speel met
    <input readonly id="coopLinkIn" value="${escH(link)}" style="${inS};font-size:14px" onclick="this.select()"></div></div></div>
    <div class="actions" style="margin-top:12px">${navigator.share?'<button class="btn" data-act="coop:share">Delen</button>':''}<button class="btn ${navigator.share?'alt':''}" data-act="coop:copy">${C.copied?'Gekopieerd':'Kopieer link'}</button></div>`;
   else h+=`<p class="note">Jullie zijn met z'n vieren. Meer kan er niet bij.</p>`;
+  if(!n&&st==='wacht')h+=`<div class="rows" style="margin-top:8px"><div class="row"><div style="flex:1"><b>Jullie spelen in</b>${worldPick()}</div></div></div>`;
   if(n)h+=SHARE_ROWS;
   h+=`<p class="note">${!n&&st==='wacht'?'Wachten op je vrienden… Je kunt dit venster sluiten en alvast verder spelen.':''}</p><div class="actions" style="margin-top:10px">${n?'<button class="btn" data-act="close">Verder spelen</button>':''}<button class="btn alt" data-act="coop:stop">${n?'Stop samen spelen':'Stoppen'}</button></div>`;return h}
  if(C.role==='guest'){
@@ -9116,7 +9122,7 @@ function coopHTML(){const nm=escH(nameOf());let h=head('Samen spelen','Speel met
   return h+`<p class="sub" style="color:#ffb0a0">${escH(C.msg||'Er ging iets mis.')}</p><div class="actions"><button class="btn" data-act="coop:retry">Opnieuw verbinden</button><button class="btn alt" data-act="coop:leave">${C.firstSnap?'Terug naar mijn eigen spel':'Annuleren'}</button></div>`}
  // nog niets gekozen
  return h+`<div class="rows">${nameRow}
-  <div class="row"><div><b>Vrienden uitnodigen</b><small>Tot drie vrienden spelen mee in jouw wereld. Alles wat jullie samen graven en verdienen, wordt in jouw opslag bewaard.</small></div><button class="btn" data-act="coop:host">Uitnodigen</button></div>
+  <div class="row"><div style="flex:1"><b>Vrienden uitnodigen</b><small>Tot drie vrienden spelen mee in jouw wereld. Alles wat jullie samen graven en verdienen, wordt in die opslag bewaard.</small>${worldPick()}</div><button class="btn" data-act="coop:host">Uitnodigen</button></div>
   <div class="row"><div style="flex:1"><b>Meedoen met een code</b><small>Vul de code in die je vriend je stuurde. Je eigen opslag blijft veilig.</small><input id="coopCodeIn" maxlength="8" autocapitalize="characters" autocomplete="off" value="${escH(C.joinIn)}" placeholder="Bijvoorbeeld: K7Q2M" style="${inS};text-transform:uppercase;letter-spacing:.12em">${C.err?`<small style="color:#ffb0a0">${escH(C.err)}</small>`:''}</div><button class="btn" data-act="coop:code">Meedoen</button></div></div>
   <p class="note">Jullie apparaten maken rechtstreeks verbinding via internet. Iedereen houdt het spel open tijdens het spelen.</p>`}
 {const _rp=renderPanel;renderPanel=function(){if(panel==='coop'){card.innerHTML=coopHTML();card.parentElement.classList.toggle('titlebg',false);return}const r=_rp.apply(this,arguments);
@@ -9130,6 +9136,7 @@ card.addEventListener('keydown',e=>{const t=e.target;if(t&&(t.id==='coopCodeIn'|
 card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(!a.startsWith('coop:'))return;e.stopPropagation();e.preventDefault();try{audio();sfx('ui')}catch(_){}coopAct(a)},true);
 function coopAct(a){const k=a.slice(5);
  if(k==='open'){if(panel==='start')C.fromStart=true;openPanel('coop');return}
+ if(k.startsWith('slot:')){const n=+k.split(':')[1];if(C.live&&guestsLive())return;try{if(n!==curSlot){save();useSlot(n);if(!load())newGame()}afterSwitch()}catch(e){console.error(e)}openPanel('coop');return}
  if(k==='host'){if(C.peer)try{C.peer.destroy()}catch(e){}C.peer=null;C.links=[];C.copied=false;hostStart();return}
  if(k==='stop'){hostStop();if(C.fromStart){C.fromStart=false;openPanel('start')}return}
  if(k==='code'){const i=document.getElementById('coopCodeIn');guestStart(i?i.value:C.joinIn);return}
