@@ -8100,106 +8100,132 @@ window.__snd={grain,crumble,MAT,SND,mkSong,matOf,songs:SONG,get M(){return M},pl
 })();
 
 // ===== einde GELUID =====
-// ===== COOP-BLOK (bron: coop/coop.js) — samen spelen met z'n tweeën =====
-// Gastheer: speelt zijn eigen opslag en deelt een uitnodiging (code + link).
+// ===== COOP-BLOK (bron: coop/coop.js) — samen spelen met maximaal vier =====
+// Gastheer: speelt zijn eigen opslag en deelt een uitnodiging (code + link). Tot drie gasten (ster: alles loopt via de gastheer).
 // Gast: speelt mee in de wereld van de gastheer. De eigen opslag van de gast wordt nooit aangeraakt;
 // stoppen = pagina opnieuw laden, dan staat het eigen spel er weer.
-// Gedeeld: wereld (tegels), geld, items, upgrades/voertuigen/lakken. Per speler: kever, vracht, brandstof, romp, monsters.
+// Gedeeld: wereld (tegels), geld, items, upgrades/voertuigen/lakken/bazen/perks, dagtijd, bazen (gevecht).
+// Per speler: kever, vracht, brandstof, romp, gewone monsters.
 // Verbinding: WebRTC via PeerJS (gratis openbare server + TURN), bibliotheek staat ingebakken in <script id="coopLib">.
 (function(){
-const PROTO=1,ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='boorkever-',GKEY='boorkever-coop-gast';
-const C={role:null,st:'',code:'',peer:null,conn:null,live:false,mate:null,mateName:'',msg:'',err:'',
+const PROTO=2,MAXG=3,ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='boorkever-',GKEY='boorkever-coop-gast';
+const TAGC=['#ffd38a','#7fd8ff','#a8f0a0','#f4b0e6'];
+// links: gastheer heeft er tot 3 (één per gast), gast heeft er één (naar de gastheer, pid 0)
+const C={role:null,st:'',code:'',peer:null,links:[],me:0,live:false,mates:{},msg:'',err:'',
  applying:false,tq:new Map(),inRender:false,lastCash:null,lastItems:null,lastUp:'',lastLook:'',sG:null,sPl:null,
- rxBuf:null,sentCash:0,rxCash:0,lastRx:0,firstSnap:false,inviteCode:'',joinIn:''};
+ sentCash:0,firstSnap:false,joinIn:''};
 window.COOP=C;
 try{localStorage.removeItem(GKEY)}catch(e){}
 const nameOf=()=>{try{return(localStorage.getItem('boorkever-coop-naam')||'').slice(0,16)}catch(e){return''}};
-const mateN=()=>C.mateName||'je maat';
+const cleanName=s=>String(s||'').slice(0,16).replace(/[<>&"']/g,'');
+const hostN=()=>(C.mates[0]&&C.mates[0].name)||'je vriend';
+const liveMates=()=>Object.keys(C.mates).map(k=>C.mates[k]).filter(m=>m&&m.name!=null);
+const namesTxt=()=>{const n=liveMates().map(m=>m.name);return n.length<=1?(n[0]||'je vriend'):n.slice(0,-1).join(', ')+' en '+n[n.length-1]};
 function genCode(){let s='';const a=new Uint32Array(5);(crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*1e9);for(const x of a)s+=ALPH[x%ALPH.length];return s}
 function cleanCode(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0').slice(0,8)}
 function inviteLink(){let base='https://rkuuppd.github.io/boorkever/';try{if(/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/.test(location.hostname))base=location.origin+location.pathname}catch(e){}return base+'#samen='+C.code}
 function loadLib(){if(window.Peer)return true;try{const el=document.getElementById('coopLib');if(!el)return false;const s=document.createElement('script');s.textContent=el.textContent;document.head.appendChild(s)}catch(e){}return !!window.Peer}
 function peerOpts(){const o={debug:0};try{const x=localStorage.getItem('boorkever-coop-srv');if(x)Object.assign(o,JSON.parse(x))}catch(e){}return o}
-function send(m){try{if(C.conn&&C.conn.open)C.conn.send(m)}catch(e){}}
+function sendTo(L,m){try{if(L&&L.conn&&L.conn.open)L.conn.send(m)}catch(e){}}
+// naar iedereen die de wereld al heeft (gastheer) of naar de gastheer (gast); 'not' = link die je overslaat (doorgeven)
+function send(m,not){for(const L of C.links)if(L!==not&&(C.role==='guest'||L.snap))sendTo(L,m)}
 function rp(){if(panel==='coop')try{renderPanel()}catch(e){}}
 function setSt(st,msg){C.st=st;if(msg!=null)C.msg=msg;rp();coopHud()}
+function guestsLive(){return C.links.filter(L=>L.live).length}
+function newMate(pid,name){return C.mates[pid]=Object.assign(C.mates[pid]||{p:{x:0,y:0,vx:0,vy:0,face:1,dist:0,inv:0,ant:0,lean:0,squash:0}},{pid,name:name!=null?name:(C.mates[pid]&&C.mates[pid].name)})}
 
 // ---------- verbinding ----------
-function hostStart(tries){tries=tries||0;if(!loadLib()){setSt('fout','Samen spelen kan hier niet starten. Open het spel via rkuuppd.github.io/boorkever.');return}
- C.role='host';C.code=genCode();setSt('maken');
- let pr;try{pr=new Peer(PRE+C.code,peerOpts())}catch(e){setSt('fout','Samen spelen kan hier niet starten. Open het spel via rkuuppd.github.io/boorkever.');return}
+const VOLMSG='Er spelen al vier mensen samen in deze wereld. Meer kan niet.';
+const NOSTART='Samen spelen kan hier niet starten. Open het spel via rkuuppd.github.io/boorkever.';
+function hostStart(tries){tries=tries||0;if(!loadLib()){setSt('fout',NOSTART);return}
+ C.role='host';C.me=0;C.code=genCode();setSt('maken');
+ let pr;try{pr=new Peer(PRE+C.code,peerOpts())}catch(e){setSt('fout',NOSTART);return}
  C.peer=pr;
- pr.on('open',()=>{if(C.peer!==pr)return;if(!C.live)setSt('wacht')});
+ pr.on('open',()=>{if(C.peer!==pr)return;setSt('wacht')});
  pr.on('connection',conn=>{if(C.peer!==pr)return;
-  if(C.conn&&C.conn.open&&C.live){conn.on('open',()=>{try{conn.send({t:'vol'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},600)});return}
-  if(C.conn)try{C.conn.close()}catch(e){}attach(conn)});
+  C.links=C.links.filter(L=>L.conn.open||L.fresh);
+  if(C.links.length>=MAXG){conn.on('open',()=>{try{conn.send({t:'vol'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},600)});return}
+  const used=new Set(C.links.map(L=>L.pid));let pid=1;while(used.has(pid))pid++;
+  attach(conn,pid)});
  pr.on('disconnected',()=>{if(C.peer===pr&&C.role==='host')setTimeout(()=>{try{if(C.peer===pr&&!pr.destroyed)pr.reconnect()}catch(e){}},2500)});
  pr.on('error',e=>{if(C.peer!==pr)return;const ty=e&&e.type;
   if(ty==='unavailable-id'&&tries<4){try{pr.destroy()}catch(_){}C.peer=null;hostStart(tries+1);return}
   if(ty==='network'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed'){if(!C.live)setSt('fout','Geen verbinding met de samenspeel-server. Controleer je internet en probeer het opnieuw.');return}
   if(ty==='browser-incompatible'){setSt('fout','Deze browser kan niet samen spelen. Probeer Safari, Chrome of Firefox.');return}})}
 function guestStart(code){code=cleanCode(code);if(code.length<4){C.err='Vul de code van je vriend in (5 tekens).';rp();return}
- if(!loadLib()){setSt('fout','Samen spelen kan hier niet starten. Open het spel via rkuuppd.github.io/boorkever.');return}
+ if(!loadLib()){setSt('fout',NOSTART);return}
  if(C.role!=='guest'){try{if(G&&G.p&&panel!=='start')save()}catch(e){}}
- C.role='guest';C.code=code;C.err='';setSt('verbinden');
- if(C.peer)try{C.peer.destroy()}catch(e){}
- let pr;try{pr=new Peer(peerOpts())}catch(e){setSt('fout','Samen spelen kan hier niet starten.');return}C.peer=pr;
+ C.role='guest';C.code=code;C.err='';C.vol=false;setSt('verbinden');
+ if(C.peer)try{C.peer.destroy()}catch(e){}C.links=[];
+ let pr;try{pr=new Peer(peerOpts())}catch(e){setSt('fout',NOSTART);return}C.peer=pr;
  const to=setTimeout(()=>{if(C.peer===pr&&!C.live&&C.st==='verbinden')setSt('fout','Geen verbinding gelukt. Staat het spel van je vriend nog open, en klopt de code?')},30000);
- pr.on('open',()=>{if(C.peer!==pr)return;attach(pr.connect(PRE+code,{reliable:true,serialization:'json'}))});
+ pr.on('open',()=>{if(C.peer!==pr)return;attach(pr.connect(PRE+code,{reliable:true,serialization:'json'}),0)});
  pr.on('error',e=>{if(C.peer!==pr)return;clearTimeout(to);const ty=e&&e.type;
   if(ty==='peer-unavailable')setSt('fout','Deze uitnodiging is niet (meer) open. Vraag je vriend om in het spel op Uitnodigen te tikken en de nieuwe code te sturen.');
   else if(!C.live)setSt('fout','Geen verbinding gelukt. Controleer je internet en probeer het opnieuw.')})}
-function attach(conn){C.conn=conn;C.rxBuf=null;
- conn.on('open',()=>{if(C.conn!==conn)return;C.lastRx=performance.now();send({t:'hi',v:PROTO,name:nameOf()||(C.role==='host'?'Gastheer':'Gast'),role:C.role})});
- conn.on('data',d=>{if(C.conn!==conn)return;C.lastRx=performance.now();try{onMsg(d)}catch(e){console.error(e)}});
- const gone=()=>{if(C.conn!==conn)return;lost()};
- conn.on('close',gone);conn.on('error',e=>{if(!conn.open)gone()});
- const watchIce=()=>{const pc=conn.peerConnection;if(!pc){setTimeout(watchIce,300);return}pc.addEventListener('iceconnectionstatechange',()=>{const s=pc.iceConnectionState;if(s==='failed'||s==='closed')gone();else if(s==='disconnected')setTimeout(()=>{if(pc.iceConnectionState==='disconnected')gone()},6000)})};watchIce()}
-function lost(why){const was=C.live;C.live=false;C.mate=null;const c=C.conn;C.conn=null;if(c)try{c.close()}catch(e){}
- if(C.role==='host'){if(was)toast(mateN()+' is weg. Je uitnodiging blijft open, dus '+mateN()+' kan opnieuw meedoen.');setSt(C.peer&&!C.peer.destroyed?'wacht':'fout')}
- else if(C.role==='guest'){C.st='kwijt';C.msg=why||('De verbinding met '+mateN()+' is verbroken.');if(G&&G.p)openPanel('coop');else rp()}
+function attach(conn,pid){const L={conn,pid,name:'',live:false,snap:false,rxCash:0,rxBuf:null,lastRx:performance.now(),fresh:true};
+ if(C.role==='guest')C.links=[L];else C.links.push(L);
+ conn.on('open',()=>{L.fresh=false;L.lastRx=performance.now();
+  if(C.role==='host')sendTo(L,{t:'hi',v:PROTO,name:nameOf()||'Gastheer',you:pid,others:C.links.filter(o=>o!==L&&o.live).map(o=>({pid:o.pid,name:o.name}))});
+  else sendTo(L,{t:'hi',v:PROTO,name:nameOf()||'Gast'})});
+ conn.on('data',d=>{if(C.links.indexOf(L)<0)return;L.lastRx=performance.now();try{onMsg(d,L)}catch(e){console.error(e)}});
+ const gone=()=>{if(C.links.indexOf(L)<0)return;lost(L)};
+ conn.on('close',gone);conn.on('error',()=>{if(!conn.open)gone()});
+ const watchIce=()=>{const pc=conn.peerConnection;if(!pc){setTimeout(watchIce,300);return}pc.addEventListener('iceconnectionstatechange',()=>{const s=pc.iceConnectionState;if(s==='failed'||s==='closed')gone();else if(s==='disconnected')setTimeout(()=>{if(pc.iceConnectionState==='disconnected')gone()},6000)})};watchIce();
+ return L}
+function lost(L,why){C.links=C.links.filter(o=>o!==L);try{L.conn.close()}catch(e){}
+ if(C.role==='host'){const was=L.live;delete C.mates[L.pid];if(was){send({t:'gone',pid:L.pid});toast((L.name||'Je vriend')+' is weg. Je uitnodiging blijft open, dus '+(L.name||'je vriend')+' kan opnieuw meedoen.')}
+  C.live=guestsLive()>0;setSt(C.peer&&!C.peer.destroyed?'wacht':'fout')}
+ else if(C.role==='guest'){C.live=false;C.mates={};C.st='kwijt';C.msg=why||(C.vol&&!C.firstSnap?VOLMSG:null)||('De verbinding met '+(L.name||'je vriend')+' is verbroken.');if(G&&G.p)openPanel('coop');else rp()}
  coopHud()}
-function stopAll(){send({t:'bye'});const pr=C.peer,c=C.conn;C.conn=null;C.peer=null;setTimeout(()=>{try{c&&c.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}},300)}
-function hostStop(){stopAll();C.role=null;C.live=false;C.mate=null;C.st='';coopHud();rp()}
+function stopAll(){for(const L of C.links)sendTo(L,{t:'bye'});const pr=C.peer,ls=C.links;C.links=[];C.peer=null;C.mates={};setTimeout(()=>{for(const L of ls)try{L.conn.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}},300)}
+function hostStop(){stopAll();C.role=null;C.live=false;C.st='';coopHud();rp()}
 function guestLeave(){stopAll();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>location.reload(),350)}
 
 // ---------- berichten ----------
-function onMsg(m){if(!m||typeof m!=='object')return;
+function onMsg(m,L){if(!m||typeof m!=='object')return;const H=C.role==='host';
  switch(m.t){
- case'hi':C.mateName=String(m.name||'').slice(0,16).replace(/[<>&"']/g,'');if(m.v!==PROTO){if(C.role==='guest'){C.st='fout';C.msg='Jullie spelen een andere versie van het spel. Laad allebei de pagina opnieuw.';rp()}return}
-  if(C.role==='host'){sendSnap()}else setSt('laden');break;
- case'vol':setSt('fout',mateN()+' speelt al samen met iemand anders. Met z\'n tweeën is het maximum.');break;
- case'sn':if(C.role!=='guest')return;if(m.i===0)C.rxBuf=[];if(!C.rxBuf)return;C.rxBuf[m.i]=m.d;if(m.i===m.n-1){const s=C.rxBuf.join('');C.rxBuf=null;guestApply(s)}break;
- case'ok':if(C.role==='host'){const first=!C.live;C.live=true;resetTrack();if(first){toast(mateN()+' doet mee! Jullie spelen nu samen in jouw wereld.','good');sfx('mission')}if(panel==='coop')closePanel();coopHud()}break;
- case'p':{let mt=C.mate;if(!mt)mt=C.mate={p:{x:m.x,y:m.y,vx:0,vy:0,face:1,dist:0,inv:0,ant:0,lean:0,squash:0}};Object.assign(mt,{x:m.x,y:m.y,vx:m.vx,vy:m.vy,f:m.f,dg:m.dg,th:m.th,pl:m.pl,sq:m.sq,at:performance.now()});break}
- case'lk':if(!C.mate)C.mate={p:{x:0,y:0,vx:0,vy:0,face:1,dist:0,inv:0,ant:0,lean:0,squash:0}};C.mate.look={up:m.up,veh:m.veh,skin:m.skin};break;
- case'tl':if(!C.live||m.pl!==CURPL||!G||!G.tiles)return;applyTiles(m.a);break;
- case'$':if(!C.live)return;G.cash+=m.d;C.lastCash+=m.d;C.rxCash++;break;
- case'cs':if(C.role==='guest'&&C.live&&typeof m.tm==='number'&&Math.abs(G.time-m.tm)>1.5)G.time=m.tm;if(C.role==='guest'&&C.live&&m.n===C.sentCash){G.cash=m.v;C.lastCash=m.v;if(m.it)for(const k in m.it)if(k in G.items){G.items[k]=m.it[k];C.lastItems[k]=m.it[k]}}break;
- case'it':if(!C.live)return;for(const k in m.d)if(k in G.items){G.items[k]=Math.max(0,(G.items[k]||0)+m.d[k]);C.lastItems[k]=G.items[k]}try{updateItemBar()}catch(e){}break;
- case'up':if(!C.live)return;mergeProg(m);break;
+ case'hi':L.name=cleanName(m.name)||(H?'Gast':'Gastheer');
+  if(m.v!==PROTO){if(!H){C.st='fout';C.msg='Jullie spelen een andere versie van het spel. Laad allemaal de pagina opnieuw.';rp()}return}
+  if(H){sendSnap(L)}else{C.me=m.you|0;newMate(0,L.name);for(const o of m.others||[])newMate(o.pid,cleanName(o.name));setSt('laden')}break;
+ case'vol':C.vol=true;setSt('fout',VOLMSG);break;
+ case'sn':if(H)return;if(m.i===0)L.rxBuf=[];if(!L.rxBuf)return;L.rxBuf[m.i]=m.d;if(m.i===m.n-1){const s=L.rxBuf.join('');L.rxBuf=null;guestApply(s)}break;
+ case'ok':if(H){const first=!L.live;L.live=true;C.live=true;newMate(L.pid,L.name);if(first){send({t:'nm',pid:L.pid,name:L.name},L);toast(L.name+' doet mee! '+(guestsLive()>1?'Jullie spelen nu met z\'n '+['','','tweeën','drieën','vieren'][guestsLive()+1]+' in jouw wereld.':'Jullie spelen nu samen in jouw wereld.'),'good');sfx('mission')}
+  if(!C.sG){C.sG=G;C.sPl=CURPL}if(!C.lastItems)resetTrack();if(panel==='coop')rp();coopHud()}break;
+ case'nm':if(!H){newMate(m.pid,cleanName(m.name));toast(cleanName(m.name)+' doet ook mee!','good');coopHud()}break;
+ case'gone':if(!H){const mt=C.mates[m.pid];delete C.mates[m.pid];if(mt)toast((mt.name||'Een speler')+' is gestopt.');coopHud()}break;
+ case'p':{const pid=H?L.pid:m.pid;if(pid==null||pid===C.me)return;const mt=C.mates[pid]||newMate(pid,H?L.name:null);
+  Object.assign(mt,{x:m.x,y:m.y,vx:m.vx,vy:m.vy,f:m.f,dg:m.dg,th:m.th,pl:m.pl,sq:m.sq,at:performance.now()});if(H){m.pid=pid;send(m,L)}break}
+ case'lk':{const pid=H?L.pid:m.pid;if(pid==null||pid===C.me)return;const mt=C.mates[pid]||newMate(pid,H?L.name:null);mt.look={up:m.up,veh:m.veh,skin:m.skin};if(H){m.pid=pid;send(m,L)}break}
+ case'tl':if(!C.live||!G||!G.tiles)return;if(m.pl===CURPL)applyTiles(m.a);if(H)send(m,L);break;
+ case'$':if(!C.live)return;G.cash+=m.d;C.lastCash+=m.d;if(H){L.rxCash++;send(m,L)}break;
+ case'cs':if(!H&&C.live){if(typeof m.tm==='number'&&Math.abs(G.time-m.tm)>1.5)G.time=m.tm;if(m.n===C.sentCash){G.cash=m.v;C.lastCash=m.v;if(m.it)for(const k in m.it)if(k in G.items){G.items[k]=m.it[k];C.lastItems[k]=m.it[k]}}}break;
+ case'it':if(!C.live)return;for(const k in m.d)if(k in G.items){G.items[k]=Math.max(0,(G.items[k]||0)+m.d[k]);C.lastItems[k]=G.items[k]}try{updateItemBar()}catch(e){}if(H)send(m,L);break;
+ case'up':if(!C.live)return;mergeProg(m);if(H)send(m,L);break;
  case'bs':onBossState(m.b);break;
- case'bh':if(C.role==='host'&&C.live&&boss&&boss.type===m.ty){C.fromMate=true;try{damageBoss(m.n,m.x,m.y,m.src)}finally{C.fromMate=false}}break;
+ case'bh':if(H&&C.live&&boss&&boss.type===m.ty)damageBoss(m.n,m.x,m.y,m.src);break;
  case'bk':onBossKilled(m.ty);break;
- case'bye':if(C.role==='guest')lost(mateN()+' is gestopt met samen spelen.');else lost();break;
+ case'bye':if(H)lost(L);else lost(L,(L.name||'Je vriend')+' is gestopt met samen spelen.');break;
  }}
-function resetTrack(){C.lastCash=G.cash;C.lastItems=Object.assign({},G.items);C.lastUp='';C.lastLook='';C.sentCash=0;C.rxCash=0;C.sG=G;C.sPl=CURPL;C.tq.clear()}
+function resetTrack(){C.lastCash=G.cash;C.lastItems=Object.assign({},G.items);C.lastUp='';C.lastLook='';C.sentCash=0;C.sG=G;C.sPl=CURPL;C.tq.clear()}
 function snapStr(){const o=Object.assign({},G,{fmt:2,tiles:undefined,seenMap:undefined,tilesD:encDiff(G.tiles,baseFor(CURPL,G.seed)),seenR:encRLE(G.seenMap),worlds:packWorlds()});return JSON.stringify(o)}
-function sendSnap(){if(!C.conn||!C.conn.open)return;let s;try{s=snapStr()}catch(e){console.error(e);return}
- const N=12000,n=Math.max(1,Math.ceil(s.length/N));for(let i=0;i<n;i++)send({t:'sn',i,n,d:s.slice(i*N,(i+1)*N)});
- C.sG=G;C.sPl=CURPL;C.tq.clear()}
+function sendSnap(L,s){if(!L.conn||!L.conn.open)return;if(s==null)try{s=snapStr()}catch(e){console.error(e);return}
+ const N=12000,n=Math.max(1,Math.ceil(s.length/N));for(let i=0;i<n;i++)sendTo(L,{t:'sn',i,n,d:s.slice(i*N,(i+1)*N)});
+ L.snap=true;L.rxCash=0;
+ if(C.live){C.lastCash=G.cash;C.lastItems=Object.assign({},G.items)}}
+function snapAll(){let s;try{s=snapStr()}catch(e){console.error(e);return}for(const L of C.links)if(L.snap)sendSnap(L,s);C.sG=G;C.sPl=CURPL;C.tq.clear()}
 function guestApply(s){const first=!C.firstSnap;const keep=C.firstSnap&&G&&G.p?{cargo:G.cargo,fuel:G.p.fuel,hull:G.p.hull}:null;
  SAVE_KEY=GKEY;
  COOPSRC=s;let ok=false;try{ok=coopRawLoad()}catch(e){console.error(e)}COOPSRC=null;
- if(!ok){C.live=false;setSt('fout','De wereld van '+mateN()+' kon niet geladen worden. Laad allebei de pagina opnieuw en probeer het nog eens.');return}
+ if(!ok){C.live=false;setSt('fout','De wereld van '+hostN()+' kon niet geladen worden. Laad allebei de pagina opnieuw en probeer het nog eens.');return}
  C.firstSnap=true;
  try{G.cargo=keep?keep.cargo:[];G.p.fuel=keep?Math.min(keep.fuel,maxFuel()):maxFuel();G.p.hull=keep?Math.min(keep.hull,maxHull()):maxHull();G.p.vx=0;G.p.vy=0;G.p.inv=1.5;
-  const p=G.p,r0=Math.floor(p.y/T),r1=Math.floor((p.y+PH-.01)/T);for(const dx of[-2*T,2*T,-T*1.2,T*1.2]){let ok2=true;for(let x=p.x+dx;x<p.x+dx+PW;x+=T/2)for(let r=r0;r<=r1;r++)if(solid(Math.floor(x/T),r))ok2=false;if(ok2&&solid(Math.floor((p.x+dx+PW/2)/T),r1+1)){p.x+=dx;break}}
+  if(first){const p=G.p,r0=Math.floor(p.y/T),r1=Math.floor((p.y+PH-.01)/T),off=[-2,2,-3.5,3.5,-1.2,1.2].map(v=>v*T*(1+((C.me||1)-1)*.6));for(const dx of off){let ok2=true;for(let x=p.x+dx;x<p.x+dx+PW;x+=T/2)for(let r=r0;r<=r1;r++)if(solid(Math.floor(x/T),r))ok2=false;if(ok2&&solid(Math.floor((p.x+dx+PW/2)/T),r1+1)){p.x+=dx;break}}}
   afterSwitch()}catch(e){console.error(e)}
  C.live=true;resetTrack();send({t:'ok'});C.st='samen';coopHud();
- if(first){toast('Je speelt nu samen met '+mateN()+'. Jouw eigen opslag blijft veilig en onaangeroerd.','good');sfx('mission')}else toast(mateN()+' heeft een andere wereld geopend. Jij bent mee.')}
+ if(first){toast('Je speelt nu samen met '+namesTxt()+'. Jouw eigen opslag blijft veilig en onaangeroerd.','good');sfx('mission')}else toast(hostN()+' heeft een andere wereld geopend. Jij bent mee.')}
 function applyTiles(a){C.applying=true;try{for(let k=0;k<a.length;k+=2){const i=a[k],v=a[k+1],c=i%W,r=(i-c)/W;const old=G.tiles[i];if(old===v)continue;
-  rawSet(c,r,v);if(v===AIR&&old!==WATER&&old!==LAVA&&C.mate){try{const x=(c+.5)*T,y=(r+.5)*T;if(Math.abs(x-cam.x-view.w/2)<view.w&&Math.abs(y-cam.y-view.h/2)<view.h){const B=BIOMES[biomeOf(c,r)];dust(x,y+8,4,mix(B.base,'#000000',.15),90,30)}}catch(e){}}}}
+  rawSet(c,r,v);if(v===AIR&&old!==WATER&&old!==LAVA){try{const x=(c+.5)*T,y=(r+.5)*T;if(Math.abs(x-cam.x-view.w/2)<view.w&&Math.abs(y-cam.y-view.h/2)<view.h){const B=BIOMES[biomeOf(c,r)];dust(x,y+8,4,mix(B.base,'#000000',.15),90,30)}}catch(e){}}}}
  finally{C.applying=false}}
 function mergeProg(m){let ch=false;
  if(m.up)for(const k in m.up)if((m.up[k]|0)>(G.up[k]|0)){G.up[k]=m.up[k];ch=true}
@@ -8217,41 +8243,42 @@ setTile=function(c,r,v){if(!C.live||C.applying||!G||!G.tiles)return rawSet(c,r,v
 
 // ---------- vaste ronde: positie, tegels, geld, items, upgrades ----------
 let tickN=0;
-function tick(){if(!C.conn||!C.conn.open||!G||!G.p)return;tickN++;
- if(C.role==='host'&&C.live&&!launch&&(G!==C.sG||CURPL!==C.sPl)){sendSnap();return}
- if(!C.live)return;
- const p=G.p;send({t:'p',x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,vx:Math.round(p.vx),vy:Math.round(p.vy),f:p.face,dg:dig?dig.dir:0,th:thrusting?1:0,pl:launch?-1:CURPL,sq:Math.round((p.squash||0)*100)/100});
- if(C.tq.size){if(C.role==='host'&&C.tq.size>2500){sendSnap();return}let a=[];for(const [i,v] of C.tq){a.push(i,v);if(a.length>=1600){send({t:'tl',pl:CURPL,a});a=[]}}C.tq.clear();if(a.length)send({t:'tl',pl:CURPL,a})}
- if(C.role==='host')sendBoss();
+function tick(){tickN++;const H=C.role==='host';
+ if(C.links.length){const now=performance.now();for(const L of C.links.slice())if(!L.fresh&&(L.live||L.snap||C.role==='guest')&&now-L.lastRx>12000)lost(L)}
+ if(!C.live||!G||!G.p)return;
+ if(H&&!launch&&(G!==C.sG||CURPL!==C.sPl)){snapAll();return}
+ const p=G.p;send({t:'p',pid:C.me,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,vx:Math.round(p.vx),vy:Math.round(p.vy),f:p.face,dg:dig?dig.dir:0,th:thrusting?1:0,pl:launch?-1:CURPL,sq:Math.round((p.squash||0)*100)/100});
+ if(C.tq.size){if(H&&C.tq.size>2500){snapAll();return}let a=[];for(const [i,v] of C.tq){a.push(i,v);if(a.length>=1600){send({t:'tl',pl:CURPL,a});a=[]}}C.tq.clear();if(a.length)send({t:'tl',pl:CURPL,a})}
+ if(H)sendBoss();
  if(G.cash!==C.lastCash){send({t:'$',d:G.cash-C.lastCash});C.lastCash=G.cash;C.sentCash++}
  {let d=null;for(const k in G.items){const df=(G.items[k]||0)-(C.lastItems[k]||0);if(df){(d||(d={}))[k]=df;C.lastItems[k]=G.items[k]}}if(d)send({t:'it',d})}
  if(tickN%4===0){const pk=progKey();if(pk!==C.lastUp){C.lastUp=pk;send({t:'up',up:G.up,veh:G.vehicles,own:G.skin&&G.skin.own,bo:G.bosses,pk:G.perks})}}
- if(tickN%15===0){const lk=JSON.stringify([G.up,G.veh,G.skin]);if(lk!==C.lastLook){C.lastLook=lk;send({t:'lk',up:G.up,veh:G.veh,skin:G.skin})}}
- if(C.role==='host'&&tickN%20===0)send({t:'cs',v:G.cash,n:C.rxCash,it:G.items,tm:G.time});
- if(tickN%10===0)coopHud();
- if(performance.now()-C.lastRx>12000)lost()}
+ if(tickN%15===0){const lk=JSON.stringify([G.up,G.veh,G.skin]);if(lk!==C.lastLook||tickN%90===0){C.lastLook=lk;send({t:'lk',pid:C.me,up:G.up,veh:G.veh,skin:G.skin})}}
+ if(H&&tickN%20===0)for(const L of C.links)if(L.live)sendTo(L,{t:'cs',v:G.cash,n:L.rxCash,it:G.items,tm:G.time});
+ if(tickN%10===0)coopHud()}
 setInterval(tick,66);
 
 // ---------- gast: niets wegschrijven, niet reizen, geen dubbele beloningen ----------
 {const _sv=save;save=function(){if(C.role==='guest'&&C.firstSnap)return;return _sv.apply(this,arguments)}}
-{const _sl=startLaunch;startLaunch=function(){if(C.role==='guest'&&C.live){toast('Alleen '+mateN()+' kan naar een andere planeet reizen. Jij reist vanzelf mee.');return}return _sl.apply(this,arguments)}}
+{const _sl=startLaunch;startLaunch=function(){if(C.role==='guest'&&C.live){toast('Alleen '+hostN()+' kan naar een andere planeet reizen. Jij reist vanzelf mee.');return}return _sl.apply(this,arguments)}}
 {const _cm=checkMissions;checkMissions=function(){if(C.role==='guest'&&C.firstSnap)return;return _cm.apply(this,arguments)}}
 
 // ---------- samen tegen bazen ----------
-// Gastheer: rekent de baas zoals altijd, maar richt hem op wie van de twee het dichtstbij is (met een tijdelijke
-// stand-in voor G.p), en spawnt hem ook als alleen de maat in de arena staat. Stuurt positie en leven 15x per seconde.
+// Gastheer: rekent de baas zoals altijd, maar richt hem op de speler die het dichtstbij is (met een tijdelijke
+// stand-in voor G.p), en spawnt hem ook als alleen een gast in de arena staat. Stuurt positie en leven 15x per seconde.
 // Gast: draait de baas lokaal (aanvallen op de gast zelf), maar positie en leven volgen de gastheer. Schade gaat naar
 // de gastheer; de baas sterft alleen als de gastheer zegt dat hij dood is (beloning komt via het gedeelde geld).
-function bossNear(){const m=C.mate.p,pts=bossPts(),pt=pts[0];if(!pt)return false;const dh=Math.hypot(G.p.x-pt.x,G.p.y-pt.y),dm=Math.hypot(m.x-pt.x,m.y-pt.y);return dm<dh}
-function withProxy(fn){const hp=G.p,m=C.mate.p,px=Object.assign({},hp,{x:m.x,y:m.y,vx:m.vx||0,vy:m.vy||0,face:m.face||1,hull:1e6,fuel:1e6,sh:0,inv:1});C.proxy=true;G.p=px;try{return fn()}finally{G.p=hp;C.proxy=false}}
+function matesHere(){return liveMates().filter(m=>mateHere(m))}
+function nearestMate(){const pts=bossPts(),pt=pts[0];if(!pt)return null;let best=null,bd=Math.hypot(G.p.x-pt.x,G.p.y-pt.y);for(const m of matesHere()){const d=Math.hypot(m.p.x-pt.x,m.p.y-pt.y);if(d<bd){bd=d;best=m}}return best}
+function withProxy(m,fn){const hp=G.p,q=m.p,px=Object.assign({},hp,{x:q.x,y:q.y,vx:q.vx||0,vy:q.vy||0,face:q.face||1,hull:1e6,fuel:1e6,sh:0,inv:1});C.proxy=true;G.p=px;try{return fn()}finally{G.p=hp;C.proxy=false}}
 {const _h=hurt;hurt=function(){if(C.proxy)return;return _h.apply(this,arguments)}}
 {const _rs=rescue;rescue=function(){if(C.proxy)return;return _rs.apply(this,arguments)}}
 {const _ub=updateBoss;updateBoss=function(dt){
- if(C.role==='host'&&mateHere()){if(boss){if(bossNear())return withProxy(()=>_ub(dt));return _ub(dt)}
-  const r=_ub(dt);if(!boss&&bossCooldown<=0)withProxy(()=>_ub(0));return r}
+ if(C.role==='host'&&C.live){const ms=matesHere();if(ms.length){if(boss){const m=nearestMate();if(m)return withProxy(m,()=>_ub(dt));return _ub(dt)}
+  const r=_ub(dt);for(const m of ms){if(boss||bossCooldown>0)break;withProxy(m,()=>_ub(0))}return r}}
  const r=_ub(dt);if(C.role==='guest'&&C.live)try{followBoss(dt)}catch(e){}return r}}
 let lastBossSent=null;
-function sendBoss(){if(!C.live)return;if(!boss||launch){if(lastBossSent!==null){lastBossSent=null;send({t:'bs',b:null})}return}
+function sendBoss(){if(!boss||launch){if(lastBossSent!==null){lastBossSent=null;send({t:'bs',b:null})}return}
  const b=boss,o={ty:b.type,x:r1(b.x),y:r1(b.y),vx:r1(b.vx||0),vy:r1(b.vy||0),hp:Math.round(b.hp*100)/100,max:b.max,pl:CURPL};if(b.ang!=null)o.ang=Math.round(b.ang*1000)/1000;if(Array.isArray(b.segs))o.segs=b.segs.map(s=>[r1(s.x),r1(s.y)]);lastBossSent=o.ty;send({t:'bs',b:o})}
 const r1=v=>typeof v==='number'?Math.round(v*10)/10:v;
 function onBossState(b){if(C.role!=='guest')return;if(!b||b.pl!==CURPL){C.hb=null;C.linked=null;return}b.at=performance.now();C.hb=b}
@@ -8270,67 +8297,69 @@ function followBoss(dt){const h=C.hb;if(!boss||!h||h.ty!==boss.type){C.linked=nu
  return _bd.apply(this,arguments)}}
 function onBossKilled(ty){if(C.role!=='guest'||!C.live)return;
  if(boss&&boss.type===ty){const c=G.cash;C.allowDie=true;try{bossDie()}catch(e){console.error(e)}finally{C.allowDie=false}G.cash=c;C.lastCash=c}
- else{try{toast(mateN()+' heeft '+BOSSES[ty].n+' verslagen!','good')}catch(e){}}
+ else{try{toast('De anderen hebben '+BOSSES[ty].n+' verslagen!','good')}catch(e){}}
  C.hb=null;C.linked=null}
 
-// ---------- de andere kever tekenen ----------
-function stepMate(dt){const m=C.mate;if(!m||m.x==null)return;const q=m.p,age=Math.min(.25,(performance.now()-(m.at||0))/1000),tx=m.x+(m.vx||0)*age,ty=m.y+(m.vy||0)*age;
+// ---------- de andere kevers tekenen ----------
+function stepMates(dt){for(const m of liveMates()){if(m.x==null)continue;const q=m.p,age=Math.min(.25,(performance.now()-(m.at||0))/1000),tx=m.x+(m.vx||0)*age,ty=m.y+(m.vy||0)*age;
  if(Math.hypot(tx-q.x,ty-q.y)>8*T){q.x=tx;q.y=ty}else{const k=Math.min(1,dt*14);q.x+=(tx-q.x)*k;q.y+=(ty-q.y)*k}
- q.vx=m.vx||0;q.vy=m.vy||0;q.face=m.f||1;q.squash=m.sq||0;q.dist=(q.dist||0)+q.vx*dt}
-function mateHere(){const m=C.mate;return C.live&&m&&m.x!=null&&m.pl===CURPL&&!launch&&G&&G.p}
+ q.vx=m.vx||0;q.vy=m.vy||0;q.face=m.f||1;q.squash=m.sq||0;q.dist=(q.dist||0)+q.vx*dt}}
+function mateHere(m){return C.live&&m&&m.x!=null&&m.pl===CURPL&&!launch&&G&&G.p&&performance.now()-(m.at||0)<15000}
 const _dk=drawKever;
-drawKever=function(){_dk.apply(this,arguments);if(!C.inRender||!mateHere())return;const m=C.mate;
- const sp=G.p,sd=dig,sth=thrusting,su=G.up,sv=G.veh,ss=G.skin;
- try{G.p=m.p;dig=m.dg?{dir:m.dg,el:0,dur:1,c:0,r:0,t:0,sx:m.p.x,sy:m.p.y,tx:m.p.x,ty:m.p.y}:null;thrusting=!!m.th;if(m.look){if(m.look.up)G.up=m.look.up;if(m.look.veh&&G.vehicles&&G.vehicles[m.look.veh])G.veh=m.look.veh;if(m.look.skin)G.skin=m.look.skin}_dk.apply(this,arguments)}catch(e){}
+function drawMate(m){const sp=G.p,sd=dig,sth=thrusting,su=G.up,sv=G.veh,ss=G.skin;
+ try{G.p=m.p;dig=m.dg?{dir:m.dg,el:0,dur:1,c:0,r:0,t:0,sx:m.p.x,sy:m.p.y,tx:m.p.x,ty:m.p.y}:null;thrusting=!!m.th;if(m.look){if(m.look.up)G.up=m.look.up;if(m.look.veh&&G.vehicles&&G.vehicles[m.look.veh])G.veh=m.look.veh;if(m.look.skin)G.skin=m.look.skin}_dk()}catch(e){}
  finally{G.p=sp;dig=sd;thrusting=sth;G.up=su;G.veh=sv;G.skin=ss}
- const x=m.p.x+PW/2,y=m.p.y-16,nm=mateN();ctx.save();ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(nm).width+12;
- ctx.globalAlpha=.78;ctx.fillStyle='#1a130e';ctx.beginPath();ctx.roundRect(x-w/2,y-9,w,18,6);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#7fd8ff';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#dff4ff';ctx.fillText(nm,x,y+.5);ctx.restore()};
-if(typeof drawDeco==='function'){const _dd=drawDeco;drawDeco=function(){const r=_dd.apply(this,arguments);try{if(mateHere())litList.push([C.mate.p.x+PW/2,C.mate.p.y+PH/2])}catch(e){}return r}}
+ const x=m.p.x+PW/2,y=m.p.y-16,nm=m.name||'Speler',col=TAGC[m.pid%4];ctx.save();ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(nm).width+12;
+ ctx.globalAlpha=.78;ctx.fillStyle='#1a130e';ctx.beginPath();ctx.roundRect(x-w/2,y-9,w,18,6);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=col;ctx.fillText(nm,x,y+.5);ctx.restore()}
+drawKever=function(){_dk.apply(this,arguments);if(!C.inRender||!C.live)return;for(const m of matesHere())drawMate(m)};
+if(typeof drawDeco==='function'){const _dd=drawDeco;drawDeco=function(){const r=_dd.apply(this,arguments);try{for(const m of matesHere())litList.push([m.p.x+PW/2,m.p.y+PH/2])}catch(e){}return r}}
 let lastR=performance.now();
-{const _r=render;render=function(){const now=performance.now(),dt=Math.min(.05,(now-lastR)/1000);lastR=now;try{stepMate(dt)}catch(e){}C.inRender=true;try{_r.apply(this,arguments)}finally{C.inRender=false}try{if(mateHere())drawPointer()}catch(e){}}}
-function drawPointer(){const m=C.mate.p,sc=dpr*Z;let sx=(m.x+PW/2-cam.x)*sc,sy=(m.y+PH/2-cam.y)*sc;if(CURPL===2)sy=cv.height-sy;const W2=cv.width,H2=cv.height,pad=46*dpr;
+{const _r=render;render=function(){const now=performance.now(),dt=Math.min(.05,(now-lastR)/1000);lastR=now;try{stepMates(dt)}catch(e){}C.inRender=true;try{_r.apply(this,arguments)}finally{C.inRender=false}try{if(C.live)for(const m of matesHere())drawPointer(m)}catch(e){}}}
+function drawPointer(mt){const m=mt.p,sc=dpr*Z;let sx=(m.x+PW/2-cam.x)*sc,sy=(m.y+PH/2-cam.y)*sc;if(CURPL===2)sy=cv.height-sy;const W2=cv.width,H2=cv.height,pad=46*dpr;
  if(sx>-10*dpr&&sx<W2+10*dpr&&sy>-10*dpr&&sy<H2+10*dpr)return;
- const cx=W2/2,cy=H2/2,dx=sx-cx,dy=sy-cy,k=Math.min((W2/2-pad)/Math.abs(dx||1e-6),(H2/2-pad)/Math.abs(dy||1e-6)),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx);
+ const cx=W2/2,cy=H2/2,dx=sx-cx,dy=sy-cy,k=Math.min((W2/2-pad)/Math.abs(dx||1e-6),(H2/2-pad)/Math.abs(dy||1e-6)),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx),col=TAGC[mt.pid%4];
  const dm=Math.round(Math.hypot(m.x-G.p.x,m.y-G.p.y)/T*M_PER);
- ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);const X=px/dpr,Y=py/dpr;ctx.translate(X,Y);ctx.save();ctx.rotate(a);ctx.fillStyle='rgba(26,19,14,.85)';ctx.strokeStyle='#7fd8ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=mateN()+' · '+dm+' m',ty=Math.sin(a)>0?-20:20,w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(26,19,14,.8)';ctx.beginPath();ctx.roundRect(-w/2,ty-8,w,16,5);ctx.fill();ctx.fillStyle='#dff4ff';ctx.fillText(t,0,ty+.5);ctx.restore()}
+ ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);const X=px/dpr,Y=py/dpr;ctx.translate(X,Y);ctx.save();ctx.rotate(a);ctx.fillStyle='rgba(26,19,14,.85)';ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const t=(mt.name||'Speler')+' · '+dm+' m',ty=Math.sin(a)>0?-20:20,w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(26,19,14,.8)';ctx.beginPath();ctx.roundRect(-w/2,ty-8,w,16,5);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,0,ty+.5);ctx.restore()}
 
 // ---------- HUD-regel ----------
 let hudEl=null;{const st=document.createElement('style');st.textContent='body.coopOn #missions{transform:translateY(24px)}';document.head.appendChild(st)}
 function coopHud(){try{if(!hudEl){const g=document.querySelector('.plate.gauges');if(!g)return;hudEl=document.createElement('span');hudEl.className='lbl';hudEl.textContent='Samen';const v=document.createElement('span');v.id='coopTxt';v.style.cssText='grid-column:2 / 4;font:600 12px var(--fb);color:#bfe8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px';g.appendChild(hudEl);g.appendChild(v)}
  const v=document.getElementById('coopTxt');let t='';
- if(C.live){const m=C.mate;t=mateN();if(m&&m.x!=null&&G&&G.p){if(m.pl!==CURPL&&m.pl!==-1)t+=' · andere planeet';else{const dy=Math.round((m.y-G.p.y)/T*M_PER),dx=Math.round((m.x-G.p.x)/T*M_PER),d=Math.round(Math.hypot(dx,dy));t+=' · '+(d<4?'bij jou':d+' m')}}}
+ const ms=liveMates();
+ if(C.live&&ms.length){t=ms.map(m=>{let s=m.name||'Speler';if(m.x!=null&&G&&G.p){if(m.pl!==CURPL&&m.pl!==-1)s+=' (andere planeet)';else{const d=Math.round(Math.hypot(m.x-G.p.x,m.y-G.p.y)/T*M_PER);s+=' '+(d<4?'bij jou':d+' m')}}return s}).join(' · ')}
  else if(C.role==='host'&&C.st==='wacht')t='Code '+C.code;
- else if(C.role==='guest'&&C.st!=='samen')t='Verbinding kwijt';
+ else if(C.role==='guest'&&C.st!=='samen'&&C.firstSnap)t='Verbinding kwijt';
  const on=!!t;document.body.classList.toggle('coopOn',on);hudEl.style.display=on?'':'none';v.style.display=on?'':'none';v.textContent=t}catch(e){}}
 
 // ---------- venster ----------
 const inS='width:100%;margin-top:6px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,210,150,.45);background:rgba(0,0,0,.35);color:inherit;font:inherit;font-size:16px';
-function coopHTML(){const nm=escH(nameOf());let h=head('Samen spelen','Speel met z\'n tweeën in dezelfde wereld, ieder op een eigen apparaat.');
- const nameRow=`<div class="row"><div style="flex:1"><b>Jouw naam</b><small>Die ziet je maat boven jouw kever.</small><input id="coopNameIn" maxlength="16" value="${nm}" placeholder="Bijvoorbeeld: Roelant" style="${inS}"></div></div>`;
+const SHARE_ROWS=`<h3>Wat delen jullie?</h3><div class="rows"><div class="row"><div><b>Samen</b><small>De wereld, het geld, de items, de upgrades en de bazen: die verslaan jullie samen.</small></div></div><div class="row"><div><b>Ieder voor zich</b><small>Je eigen vracht, brandstof en romp. Gewone monsters ziet ieder op zijn eigen scherm.</small></div></div></div>`;
+function coopHTML(){const nm=escH(nameOf());let h=head('Samen spelen','Speel met maximaal vier mensen in dezelfde wereld, ieder op een eigen apparaat.');
+ const nameRow=`<div class="row"><div style="flex:1"><b>Jouw naam</b><small>Die zien de anderen boven jouw kever.</small><input id="coopNameIn" maxlength="16" value="${nm}" placeholder="Bijvoorbeeld: Roelant" style="${inS}"></div></div>`;
  const st=C.st;
- if(C.role==='host'&&C.live){h+=`<div class="rows"><div class="row"><div><b>Je speelt samen met ${escH(mateN())}</b><small>${escH(mateN())} speelt mee in jouw wereld. Alles wat jullie graven, verdienen en kopen, wordt in jouw opslag bewaard.</small></div></div></div>
-  <h3>Wat delen jullie?</h3><div class="rows"><div class="row"><div><b>Samen</b><small>De wereld, het geld, de items en de upgrades.</small></div></div><div class="row"><div><b>Ieder voor zich</b><small>Je eigen vracht, brandstof en romp. Monsters en bazen ziet ieder op zijn eigen scherm.</small></div></div></div>
-  <div class="actions" style="margin-top:14px"><button class="btn" data-act="close">Verder spelen</button><button class="btn alt" data-act="coop:stop">Stop samen spelen</button></div>`;return h}
- if(C.role==='host'){const link=inviteLink();
-  if(st==='fout')return h+`<p class="sub" style="color:#ffb0a0">${escH(C.msg)}</p><div class="actions"><button class="btn" data-act="coop:host">Opnieuw proberen</button><button class="btn alt" data-act="coop:stop">Terug</button></div>`;
-  h+=`<div class="rows"><div class="row"><div style="flex:1"><b>Stuur deze uitnodiging naar je vriend</b><small>${st==='maken'?'Uitnodiging maken…':'Je vriend opent de link, of vult de code in bij Samen spelen.'}</small>
+ if(C.role==='host'){const link=inviteLink(),n=guestsLive(),room=MAXG-n;
+  if(st==='fout'&&!n)return h+`<p class="sub" style="color:#ffb0a0">${escH(C.msg)}</p><div class="actions"><button class="btn" data-act="coop:host">Opnieuw proberen</button><button class="btn alt" data-act="coop:stop">Terug</button></div>`;
+  if(n)h+=`<div class="rows"><div class="row"><div><b>Je speelt samen met ${escH(namesTxt())}</b><small>Ze spelen mee in jouw wereld. Alles wat jullie graven, verdienen en kopen, wordt in jouw opslag bewaard.</small></div></div></div>`;
+  if(room>0)h+=`<div class="rows" style="margin-top:8px"><div class="row"><div style="flex:1"><b>${n?'Nog iemand uitnodigen? Er '+(room===1?'is nog 1 plek':'zijn nog '+room+' plekken')+'.':'Stuur deze uitnodiging naar je vrienden'}</b><small>${st==='maken'?'Uitnodiging maken…':'Open de link, of vul de code in bij Samen spelen. Met maximaal vier tegelijk.'}</small>
    <div style="font:700 34px var(--fp,monospace);letter-spacing:.18em;margin:10px 0 4px;color:#ffd38a">${st==='maken'?'· · · · ·':C.code}</div>
    <input readonly id="coopLinkIn" value="${escH(link)}" style="${inS};font-size:14px" onclick="this.select()"></div></div></div>
-   <div class="actions" style="margin-top:12px">${navigator.share?'<button class="btn" data-act="coop:share">Delen</button>':''}<button class="btn ${navigator.share?'alt':''}" data-act="coop:copy">${C.copied?'Gekopieerd':'Kopieer link'}</button><button class="btn alt" data-act="coop:stop">Stoppen</button></div>
-   <p class="note">${st==='wacht'?'Wachten op je vriend… Je kunt dit venster sluiten en alvast verder spelen.':''}</p>`;return h}
+   <div class="actions" style="margin-top:12px">${navigator.share?'<button class="btn" data-act="coop:share">Delen</button>':''}<button class="btn ${navigator.share?'alt':''}" data-act="coop:copy">${C.copied?'Gekopieerd':'Kopieer link'}</button></div>`;
+  else h+=`<p class="note">Jullie zijn met z'n vieren. Meer kan er niet bij.</p>`;
+  if(n)h+=SHARE_ROWS;
+  h+=`<p class="note">${!n&&st==='wacht'?'Wachten op je vrienden… Je kunt dit venster sluiten en alvast verder spelen.':''}</p><div class="actions" style="margin-top:10px">${n?'<button class="btn" data-act="close">Verder spelen</button>':''}<button class="btn alt" data-act="coop:stop">${n?'Stop samen spelen':'Stoppen'}</button></div>`;return h}
  if(C.role==='guest'){
   if(st==='uitnodiging')return h+`<div class="rows"><div class="row"><div><b>Je bent uitgenodigd</b><small>Je speelt mee in de wereld van je vriend (code ${escH(C.code)}). Jouw eigen opslag blijft veilig en wordt niet veranderd.</small></div></div>${nameRow}</div><div class="actions" style="margin-top:14px"><button class="btn" data-act="coop:join">Meedoen</button><button class="btn alt" data-act="coop:solo">Nee, alleen spelen</button></div>`;
-  if(st==='verbinden'||st==='laden')return h+`<p class="sub">${st==='laden'?'De wereld van '+escH(mateN())+' wordt geladen…':'Verbinden met '+escH(C.code)+'…'}</p><div class="actions"><button class="btn alt" data-act="coop:leave">Annuleren</button></div>`;
-  if(st==='samen')return h+`<div class="rows"><div class="row"><div><b>Je speelt samen met ${escH(mateN())}</b><small>Je bent te gast in de wereld van ${escH(mateN())}. Wat jullie verdienen en graven, wordt bij ${escH(mateN())} bewaard. Jouw eigen opslag blijft onaangeroerd.</small></div></div>
-   <div class="row"><div><b>Ieder voor zich</b><small>Je eigen vracht, brandstof en romp. Monsters en bazen ziet ieder op zijn eigen scherm. Reizen naar een andere planeet doet ${escH(mateN())}; jij reist vanzelf mee.</small></div></div></div>
+  if(st==='verbinden'||st==='laden')return h+`<p class="sub">${st==='laden'?'De wereld van '+escH(hostN())+' wordt geladen…':'Verbinden met '+escH(C.code)+'…'}</p><div class="actions"><button class="btn alt" data-act="coop:leave">Annuleren</button></div>`;
+  if(st==='samen')return h+`<div class="rows"><div class="row"><div><b>Je speelt samen met ${escH(namesTxt())}</b><small>Je bent te gast in de wereld van ${escH(hostN())}. Wat jullie verdienen en graven, wordt bij ${escH(hostN())} bewaard. Jouw eigen opslag blijft onaangeroerd. Reizen naar een andere planeet doet ${escH(hostN())}; jij reist vanzelf mee.</small></div></div></div>
+   ${SHARE_ROWS}<p class="note">Nog iemand erbij? Die kan meedoen met code ${escH(C.code)}.</p>
    <div class="actions" style="margin-top:14px"><button class="btn" data-act="close">Verder spelen</button><button class="btn alt" data-act="coop:leave">Terug naar mijn eigen spel</button></div>`;
   return h+`<p class="sub" style="color:#ffb0a0">${escH(C.msg||'Er ging iets mis.')}</p><div class="actions"><button class="btn" data-act="coop:retry">Opnieuw verbinden</button><button class="btn alt" data-act="coop:leave">${C.firstSnap?'Terug naar mijn eigen spel':'Annuleren'}</button></div>`}
  // nog niets gekozen
  return h+`<div class="rows">${nameRow}
-  <div class="row"><div><b>Vriend uitnodigen</b><small>Je vriend speelt mee in jouw wereld. Alles wat jullie samen graven en verdienen, wordt in jouw opslag bewaard.</small></div><button class="btn" data-act="coop:host">Uitnodigen</button></div>
+  <div class="row"><div><b>Vrienden uitnodigen</b><small>Tot drie vrienden spelen mee in jouw wereld. Alles wat jullie samen graven en verdienen, wordt in jouw opslag bewaard.</small></div><button class="btn" data-act="coop:host">Uitnodigen</button></div>
   <div class="row"><div style="flex:1"><b>Meedoen met een code</b><small>Vul de code in die je vriend je stuurde. Je eigen opslag blijft veilig.</small><input id="coopCodeIn" maxlength="8" autocapitalize="characters" autocomplete="off" value="${escH(C.joinIn)}" placeholder="Bijvoorbeeld: K7Q2M" style="${inS};text-transform:uppercase;letter-spacing:.12em">${C.err?`<small style="color:#ffb0a0">${escH(C.err)}</small>`:''}</div><button class="btn" data-act="coop:code">Meedoen</button></div></div>
-  <p class="note">Jullie apparaten maken rechtstreeks verbinding via internet. Allebei het spel openhouden tijdens het spelen.</p>`}
+  <p class="note">Jullie apparaten maken rechtstreeks verbinding via internet. Iedereen houdt het spel open tijdens het spelen.</p>`}
 {const _rp=renderPanel;renderPanel=function(){if(panel==='coop'){card.innerHTML=coopHTML();card.parentElement.classList.toggle('titlebg',false);return}const r=_rp.apply(this,arguments);
  try{if(panel==='menu'){const a=card.querySelector('.actions');if(a&&!a.querySelector('[data-act="coop:open"]')){const b=document.createElement('button');b.className='btn alt';b.dataset.act='coop:open';b.textContent=C.live?'Samen spelen ●':'Samen spelen';a.appendChild(b)}
    if(C.role==='guest'&&C.firstSnap)card.querySelectorAll('[data-act="slots"],[data-act="newask"],[data-act="new"]').forEach(b=>b.remove())}
@@ -8342,7 +8371,7 @@ card.addEventListener('keydown',e=>{const t=e.target;if(t&&(t.id==='coopCodeIn'|
 card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(!a.startsWith('coop:'))return;e.stopPropagation();e.preventDefault();try{audio();sfx('ui')}catch(_){}coopAct(a)},true);
 function coopAct(a){const k=a.slice(5);
  if(k==='open'){if(panel==='start')C.fromStart=true;openPanel('coop');return}
- if(k==='host'){if(C.peer)try{C.peer.destroy()}catch(e){}C.peer=null;C.copied=false;hostStart();return}
+ if(k==='host'){if(C.peer)try{C.peer.destroy()}catch(e){}C.peer=null;C.links=[];C.copied=false;hostStart();return}
  if(k==='stop'){hostStop();if(C.fromStart){C.fromStart=false;openPanel('start')}return}
  if(k==='code'){const i=document.getElementById('coopCodeIn');guestStart(i?i.value:C.joinIn);return}
  if(k==='join'||k==='retry'){guestStart(C.code);return}
@@ -8353,7 +8382,7 @@ function coopAct(a){const k=a.slice(5);
 
 // ---------- uitnodigingslink openen ----------
 try{const m=/[#&]samen=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){C.role='guest';C.code=cleanCode(m[1]);C.st='uitnodiging';setTimeout(()=>openPanel('coop'),50)}}catch(e){}
-addEventListener('pagehide',()=>{try{if(C.conn)C.conn.send({t:'bye'})}catch(e){}});
+addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'})}catch(e){}});
 })();
 // ===== einde COOP =====
 </script>
