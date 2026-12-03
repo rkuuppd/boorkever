@@ -25,19 +25,27 @@ window.addEventListener('error',function(ev){if(document.getElementById('bkLoad'
 """
 
 RUNNER = """<script>
-(function(){var src=document.getElementById('bkGame');
- function go(){var s=document.createElement('script');s.text=src.textContent;document.body.appendChild(s);
+(function(){
+ function go(){var parts=document.querySelectorAll('script[type="text/bk-game"]');
+  for(var k=0;k<parts.length;k++){var s=document.createElement('script');if(parts[k].id&&parts[k].id!=='bkGame')s.id=parts[k].id+'-run';s.text=parts[k].textContent;document.body.appendChild(s)}
   var t=setInterval(function(){var f=document.getElementById('fuelTxt'),l=document.getElementById('bkLoad');
    if(!l){clearInterval(t);return}if(f&&f.textContent){clearInterval(t);l.remove()}},150)}
  requestAnimationFrame(function(){setTimeout(go,30)});})();
 </script>
 """
 
-open_tag = "<script>"
-n = s.count(open_tag)
-if n != 1:
-    sys.exit("Verwacht precies 1 spelscript, gevonden: %d" % n)
-s = s.replace(open_tag, '<script type="text/bk-game" id="bkGame">', 1)
+import re
+# Alle uitvoerbare scripts (zonder type) wachten op het laadscherm en draaien daarna in hun
+# oorspronkelijke volgorde. Een later script (sneltoetsen, coop) gebruikt functies uit het
+# spelscript, dus het mag niet eerder draaien dan het spelscript zelf.
+tags = list(re.finditer(r"(?m)^<script(\s[^>]*)?>", s))
+run = [m for m in tags if "type=" not in (m.group(1) or "") and "src=" not in (m.group(1) or "")]
+if not run:
+    sys.exit("Geen spelscript gevonden")
+for k, m in reversed(list(enumerate(run))):
+    attrs = (m.group(1) or "")
+    new = '<script type="text/bk-game" id="bkGame">' if k == 0 else '<script type="text/bk-game"%s>' % attrs
+    s = s[:m.start()] + new + s[m.end():]
 
 i = s.find('<div id="game">')
 if i < 0:
