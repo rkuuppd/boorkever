@@ -1619,7 +1619,7 @@ function drawKever(){if(launch)return;const p=G.p;const digging=!!dig;const sh=d
  ctx.strokeStyle='#2a2522';ctx.lineWidth=1;ctx.beginPath();const aa=(p.ant||0)*p.face,ca=Math.cos(aa),sa=Math.sin(aa),atx=1-5*ca+9*sa,aty=-28-5*sa-9*ca;ctx.moveTo(1,-28);ctx.quadraticCurveTo(1-1.5*ca+4*sa,-28-1.5*sa-5*ca,atx,aty);ctx.stroke();const lit=HD?.5+.5*Math.sin(G.time*2.4):Math.floor(G.time*2)%2;ctx.fillStyle=HD?'#d8392a':lit?'#ff4d2e':'#7a1a10';ctx.fillRect(atx-1.5,aty-1.5,3,3);if(lit){ctx.globalAlpha=.35*(HD?lit:1);ctx.drawImage(glow('#ff4d2e'),atx-7,aty-7,14,14);ctx.globalAlpha=1}drawTopper(atx,aty);
  {const ll=G.up.lamp||0,ls=4+ll*.7;if(ll>=2){ctx.fillStyle='#2a2c30';ctx.fillRect(14,-16-(ls-4)/2,ls+1.5,ls+1.5)}ctx.fillStyle='#fff6c0';ctx.beginPath();ctx.roundRect(15,-15-(ls-4)/2,ls,ls,1);ctx.fill();if(ll>=3){ctx.globalAlpha=.2+ll*.05;ctx.drawImage(glow('#fff2b0'),11,-21-(ls-4)/2,ls+14,ls+14);ctx.globalAlpha=1}}
  // damage smoke cue drawn via particles; thrusters
- if(HD&&!GFXLO&&window.hdFlame)hdFlame();else if(thrusting){for(const ox of[-9,8]){const fl=10+Math.random()*9;const gf=ctx.createLinearGradient(0,0,0,fl);gf.addColorStop(0,'#ffffff');const blu=(G.up.motor||0)>=4;gf.addColorStop(.25,blu?'#c8ecff':'#ffe07a');gf.addColorStop(.6,blu?'#3a8aff':'#ff7a1a');gf.addColorStop(1,'rgba(200,40,10,0)');
+ if(HD&&(!GFXLO||LITEFX)&&window.hdFlame)hdFlame();else if(thrusting){for(const ox of[-9,8]){const fl=10+Math.random()*9;const gf=ctx.createLinearGradient(0,0,0,fl);gf.addColorStop(0,'#ffffff');const blu=(G.up.motor||0)>=4;gf.addColorStop(.25,blu?'#c8ecff':'#ffe07a');gf.addColorStop(.6,blu?'#3a8aff':'#ff7a1a');gf.addColorStop(1,'rgba(200,40,10,0)');
    ctx.fillStyle='#4a4e54';ctx.fillRect(ox-3,-1,6,3);ctx.fillStyle=gf;ctx.beginPath();ctx.moveTo(ox-3,2);ctx.quadraticCurveTo(ox,2+fl*1.3,ox+3,2);ctx.fill()}}
  ctx.restore();ctx.globalAlpha=1}
 function drawProjectiles(){for(const b of bolts){ctx.fillStyle='#fff3c0';ctx.fillRect(b.x-3,b.y-3,6,6);ctx.fillStyle='#ffb22e';ctx.fillRect(b.x-b.vx*.012-2,b.y-b.vy*.012-2,4,4)}
@@ -2382,7 +2382,7 @@ function renderPanel(){let h='';const p=G.p;
  case'station':h=stationPanel(-1);break;
  case'kavel':h=lotPanel(panelArg);break;
  case'gilde':h=gildePanel();break;
- case'duiker':h=duikerPanel();break;case'lak':h=lakPanel();break;case'luchtsmid':h=thalShopPanel();break;case'thalintro':h=thalStoryPanel(0);break;case'thalred':h=thalStoryPanel(1);break;case'thalintro':h=thalStoryPanel(0);break;case'vintro':h=veyStoryPanel(0);break;case'logboek':h=logPanel();break;case'vred':h=veyStoryPanel(1);break;case'thalred':h=thalStoryPanel(1);break;case'basis':h=basisPanel();break;case'bewoner':h=resPanel();break;case'bouwmarkt':h=bmPanel();break;case'bouwkist':h=bkPanel();break;
+ case'duiker':h=duikerPanel();break;case'lak':h=lakPanel();break;case'luchtsmid':h=thalShopPanel();break;case'thalintro':h=thalStoryPanel(0);break;case'thalred':h=thalStoryPanel(1);break;case'thalintro':h=thalStoryPanel(0);break;case'vintro':h=veyStoryPanel(0);break;case'logboek':h=logPanel();break;case'keys':h=keysPanel();break;case'vred':h=veyStoryPanel(1);break;case'thalred':h=thalStoryPanel(1);break;case'basis':h=basisPanel();break;case'bewoner':h=resPanel();break;case'bouwmarkt':h=bmPanel();break;case'bouwkist':h=bkPanel();break;
  case'nimintro':h=nimStoryPanel(0);break;case'nimred':h=nimStoryPanel(1);break;case'zeilmakerij':h=nimShopPanel();break;case'ferintro':h=ferStoryPanel(0);break;case'ferred':h=ferStoryPanel(1);break;case'magsmid':h=ferShopPanel();break;case'roep':h=summPanel();break;
  case'herberg':case'kas':case'bank':case'uitkijk':h=lotBuiltPanel(panel);break;
  case'buiten':h=stationPanel(panelArg&&panelArg.i!=null?panelArg.i:-1);break;
@@ -2441,7 +2441,7 @@ function renderPanel(){let h='';const p=G.p;
  case'win':{const s2=G.stats;const lines=['Het Kernhart raakt het daglicht. Even is het doodstil in het dorp.','Dan klinkt de stem die je alleen van de radio kende, maar nu overal tegelijk: "Dank je, graver."','M. was Mira, de eerste mijnwerker van dit dorp. Honderd jaar geleden verdween ze in de diepte. Haar stem bleef achter in het hart van de aarde.','Nu is ze vrij. En de grond onder het dorp is eindelijk stil.'];
   h=`<div class="title" style="font-size:clamp(30px,7vw,48px)">HET KERNHART</div><div class="story">${lines.map((l,i)=>`<p style="animation-delay:${.4+i*2.2}s">${l}</p>`).join('')}</div>
   <h3>Jouw reis</h3>${statsTable(s2)}<p class="note">Verkoop het Kernhart bij de Ertshandel. Daarna kun je gewoon verder spelen.</p><div class="actions"><button class="btn" data-act="close">Verder spelen</button></div>`;break}
- case'menu':{h=head('Menu')+`<div class="actions"><button class="btn" data-act="close">Verder</button><button class="btn alt" data-act="map">Kaart</button><button class="btn alt" data-act="mute">${muted?'Geluid aan':'Geluid uit'}</button><button class="btn alt" data-act="gfxq">${gfxLabel()}</button><button class="btn alt" data-act="music">${musicOn?'Muziek uit':'Muziek aan'}</button><button class="btn alt" data-act="savenow">Opslaan</button><button class="btn alt" data-act="slots" title="Je spel wordt eerst opgeslagen">Opslaan en naar startscherm</button><button class="btn alt" data-act="logboek">Logboek</button></div>
+ case'menu':{h=head('Menu')+`<div class="actions"><button class="btn" data-act="close">Verder</button><button class="btn alt" data-act="map">Kaart</button><button class="btn alt" data-act="mute">${muted?'Geluid aan':'Geluid uit'}</button><button class="btn alt" data-act="gfxq">${gfxLabel()}</button><button class="btn alt" data-act="music">${musicOn?'Muziek uit':'Muziek aan'}</button><button class="btn alt" data-act="savenow">Opslaan</button><button class="btn alt" data-act="slots" title="Je spel wordt eerst opgeslagen">Opslaan en naar startscherm</button><button class="btn alt" data-act="logboek">Logboek</button><button class="btn alt" data-act="keys">Sneltoetsen</button></div>
   <h3>Statistieken</h3>${statsTable(G.stats)}
   <h3>Besturing</h3><div class="keys hint-keys" style="margin:0"><kbd>← → / A D</kbd><span>Rijden en opzij boren</span><kbd>↑ / W</kbd><span>Vliegen</span><kbd>↓ / S</kbd><span>Omlaag boren</span><kbd>F</kbd><span>Schieten</span><kbd>1 – 9</kbd><span>Verbruiksitems</span><kbd>G</kbd><span>Enterhaak</span><kbd>E</kbd><span>Gebouw openen</span><kbd>K</kbd><span>Kaart</span><kbd>Esc</kbd><span>Venster sluiten</span></div>
   <p class="note hint-touch">Gebruik de knoppen onderin. Tik op een item om het te gebruiken.</p>
@@ -3438,7 +3438,7 @@ function lakAct(a){const st=skinSt(),id=a.split(':')[1],s=SKINS.find(k=>k.id===i
  save()}
 function takeOre(id,n){for(;n>0&&(G.store[id]||0)>0;n--)G.store[id]--;for(let i=G.cargo.length-1;i>=0&&n>0;i--)if(G.cargo[i].id===id){G.cargo.splice(i,1);n--}}
 
-let GFXLO=(()=>{try{return localStorage.getItem('boorkever-gfxlo')==='1'}catch(e){return false}})();
+let LITEFX=true;let GFXLO=(()=>{try{return localStorage.getItem('boorkever-gfxlo')==='1'}catch(e){return false}})();
 // ===== v20: soft transitions between different blocks (materials, biomes, lava) =====
 let fthC={};
 function fthMask(dir,v){const key='m|'+dir+'|'+v;if(fthC[key])return fthC[key];const D=14,hz=dir==='l'||dir==='r',c=hz?mkc(D*2,T*2):mkc(T*2,D*2),g=c.getContext('2d');g.scale(2,2);const R=rng(v*131+dir.charCodeAt(0));
@@ -3503,7 +3503,7 @@ function v17View(){return[Math.max(0,Math.floor(cam.x/T)-2),Math.min(W-1,Math.ce
 {const _eg=drawEventGlows;drawEventGlows=function(){_eg();const t=G.time;
  for(const [x0,y0,k,c,r] of V17T){if(!V17GEM.has(k))continue;const p=.6+.4*Math.sin(t*2+c*1.7+r);ctx.globalAlpha=.2*p;ctx.drawImage(glow(ORES[k].c),c*T-14,r*T-14,T+28,T+28)}
  for(const [x,y,col,R] of V17LIT){ctx.globalAlpha=.32+.08*Math.sin(t*2.4+x);ctx.drawImage(glow(col),x-R,y-R,R*2,R*2)}
- const d=depthRows();if(d>3&&!GFXLO){const p=G.p,face=p.face||1,lx=p.x+PW/2+face*18,ly=p.y+PH/2-4,RL=lampV()*T*1.35,k=clamp((d-3)/10,0,1);
+ const d=depthRows();if(d>3&&(!GFXLO||LITEFX)){const p=G.p,face=p.face||1,lx=p.x+PW/2+face*18,ly=p.y+PH/2-4,RL=lampV()*T*1.35,k=clamp((d-3)/10,0,1);
   ctx.fillStyle='#ffe6b8';for(let i=0;i<16;i++){const h1=hash(i,3,201),h2=hash(i,4,202),h3=hash(i,5,203);const dist=24+((h1*RL+t*(8+h3*10))%(RL-24));const ang=(h2-.5)*.72+Math.sin(t*.6+i)*.05;
    const x=lx+Math.cos(ang)*dist*face,y=ly+Math.sin(ang)*dist+Math.sin(t*.9+i*2.1)*5;if(solidAt(x,y))continue;const f=1-dist/RL;ctx.globalAlpha=k*f*(.25+.2*Math.sin(t*3+i));const s=1+h3*1.4;ctx.fillRect(x-s/2,y-s/2,s,s)}}
  ctx.globalAlpha=1}}
@@ -7733,9 +7733,9 @@ let HLP={n:-1};window.hdLight=function(sc,a,shx,shy){const p=G.p,M=9,c0=Math.flo
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  const x0=((c0+.5)*T-cam.x+shx)*sc-.5*T*sc,y0=((r0+.5)*T-cam.y+shy)*sc-.5*T*sc,w=nc*T*sc,h=nr*T*sc;
  hdMist(sc,shx,shy);ctx.globalCompositeOperation='multiply';ctx.drawImage(lc,x0,y0,w,h);
- if(!GFXLO){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2;if(bx1>=0){const q0=Math.max(0,bx0-2),q1=Math.max(0,by0-2),q2=Math.min(nc,bx1+3),q3=Math.min(nr,by1+3),kx=(w+T*sc)/nc,ky=(h+T*sc)/nr;ctx.drawImage(bc,q0,q1,q2-q0,q3-q1,x0-T*sc*.5+q0*kx,y0-T*sc*.5+q1*ky,(q2-q0)*kx,(q3-q1)*ky)}}ctx.globalCompositeOperation='lighter';
+ if(!GFXLO||LITEFX){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2;if(bx1>=0){const q0=Math.max(0,bx0-2),q1=Math.max(0,by0-2),q2=Math.min(nc,bx1+3),q3=Math.min(nr,by1+3),kx=(w+T*sc)/nc,ky=(h+T*sc)/nr;ctx.drawImage(bc,q0,q1,q2-q0,q3-q1,x0-T*sc*.5+q0*kx,y0-T*sc*.5+q1*ky,(q2-q0)*kx,(q3-q1)*ky)}}ctx.globalCompositeOperation='lighter';
  // lamp beam haze
- if(pcy>S&&!GFXLO){const sx=(p.x+PW/2+p.face*18-cam.x)*sc,sy=(p.y+PH/2-4-cam.y)*sc,RC=LR*1.5*T*sc;ctx.globalAlpha=.10;const g=ctx.createRadialGradient(sx,sy,0,sx,sy,RC);g.addColorStop(0,'#fff0c8');g.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx,sy);ctx.arc(sx,sy,RC,fa-.36,fa+.36);ctx.closePath();ctx.fill()}
+ if(pcy>S&&(!GFXLO||LITEFX)){const sx=(p.x+PW/2+p.face*18-cam.x)*sc,sy=(p.y+PH/2-4-cam.y)*sc,RC=LR*1.5*T*sc;ctx.globalAlpha=.10;const g=ctx.createRadialGradient(sx,sy,0,sx,sy,RC);g.addColorStop(0,'#fff0c8');g.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx,sy);ctx.arc(sx,sy,RC,fa-.36,fa+.36);ctx.closePath();ctx.fill()}
 
  hdShafts(sc,shx,shy,nt);if(!GFXLO)hdFore(sc,pcy);ctx.restore()};
 // --- foreground silhouettes (parallax 1.35) only in open natural caves, only at the screen edges ---
@@ -7841,7 +7841,7 @@ function hdMist(sc,shx,shy){if(GFXLO)return;const p=G.p,deep=p.y/T>S+5,dt=Math.m
  mg3.globalCompositeOperation='source-in';mg3.fillStyle=mix(mix(B.tun,B.base,.6),CURPL===3?'#f0dcc4':CURPL===2?'#d4f0ff':CURPL?'#e6d8ff':'#e8e2d8',.55);mg3.fillRect(0,0,hw,hh);
  mg3.globalCompositeOperation='destination-in';mg3.imageSmoothingEnabled=true;const x0=((c0+.5)*T-cam.x+shx)*s3-.5*T*s3,y0=((r0+.5)*T-cam.y+shy)*s3-.5*T*s3;mg3.drawImage(mm,x0,y0,nc*T*s3,nr*T*s3);
  ctx.globalAlpha=.5*mistA;ctx.drawImage(mc2,0,0,cw,ch);ctx.globalAlpha=1}
-function hdShafts(sc,shx,shy,nt){if(GFXLO||CURPL===2)return;const day=1-Math.min(1,nt*1.6);if(day<.05)return;const c0=Math.floor(cam.x/T)-4,c1=Math.ceil((cam.x+view.w)/T)+1;
+function hdShafts(sc,shx,shy,nt){if((GFXLO&&!LITEFX)||CURPL===2)return;const day=1-Math.min(1,nt*1.6);if(day<.05)return;const c0=Math.floor(cam.x/T)-4,c1=Math.ceil((cam.x+view.w)/T)+1;
  const top0=c=>(c<0||c>=W)?S:(CURPL!==2&&CURPL!==4&&SURF[c]<S?SURF[c]:S),run=c=>{if(c<0||c>=W)return 0;const sr=top0(c);if(solid(c,sr-1))return 0;let n=0;for(let r=sr;r<sr+40&&r<H;r++){if(solid(c,r)||G.tiles[r*W+c]===WATER)break;n++}return n};
  let c=c0;ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
  while(c<=c1){const L=run(c);if(L<3){c++;continue}let e=c,mn=L;while(e+1<=c1+3&&run(e+1)>=3&&top0(e+1)===top0(c)){e++;mn=Math.min(mn,run(e))}
@@ -8647,7 +8647,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
 // --- HD kever in actie: stof per grondsoort, gloeiende boorkop, zachte motorvlam
 {let heat=0,heatT=0,flm=0,inK=false,lt=0;
  const hardT=t=>t===ROCK||t===BRICK||t===BEDROCK||t===CONCRETE||t===CORE||(typeof OBSID!=='undefined'&&t===OBSID);
- window.hdDigFx=function(hx,hy,t,B,back,down,big){if(GFXLO)return;const n=big?3:1,R=Math.random,ca=Math.cos(back),sa=Math.sin(back);
+ window.hdDigFx=function(hx,hy,t,B,back,down,big){if(GFXLO&&!LITEFX)return;const n=big?3:1,R=Math.random,ca=Math.cos(back),sa=Math.sin(back);
   if(t===LAVA){for(let i=0;i<2*n;i++)P({x:hx+(R()-.5)*8,y:hy+(R()-.5)*6,vx:ca*40+(R()-.5)*50,vy:-30-R()*50,life:.5+R()*.5,col:R()<.5?'#ff9a2a':'#ffcf5a',s:2.5+R()*2,g:false,k:'fire'});smoke(hx,hy,n,'#3a2a24');return}
   if(isOre(t)){const O=ORES[t];if(R()<.6||big)for(let i=0;i<n;i++)P({x:hx+(R()-.5)*10,y:hy+(R()-.5)*8,vx:ca*30+(R()-.5)*60,vy:sa*30-20-R()*40,life:.45+R()*.4,col:O.h||O.c,s:1.6+R()*1.4,g:false,k:'fire'});
    dust(hx,hy,n,mix(O.c,B.base,.55),60,18);return}
@@ -8659,7 +8659,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
  {const _dk=drawKever;drawKever=function(){const now=G.time,dt=clamp(now-lt,0,.1);lt=now;
    if(dig){const tg=hardT(dig.t)||isOre(dig.t)?1:dig.t===LAVA?1:.55;heatT=tg;heat=Math.min(heatT,heat+dt*1.4)}else heat=Math.max(0,heat-dt*.8);
    flm=thrusting?Math.min(1,flm+dt*7):Math.max(0,flm-dt*4.5);inK=true;try{_dk()}finally{inK=false}}}
- {const _dd=drawDrill;drawDrill=function(len,half,phase,down){_dd(len,half,phase,down);if(!inK||!HD||GFXLO||heat<.02)return;
+ {const _dd=drawDrill;drawDrill=function(len,half,phase,down){_dd(len,half,phase,down);if(!inK||!HD||(GFXLO&&!LITEFX)||heat<.02)return;
    ctx.save();if(down)ctx.rotate(Math.PI/2);const bl=(G.up&&G.up.boor)||0;len*=1+bl*.07;half*=1+bl*.05;const h=heat;
    ctx.beginPath();ctx.moveTo(0,-half);ctx.lineTo(len,0);ctx.lineTo(0,half);ctx.closePath();ctx.save();ctx.clip();
    const g=ctx.createLinearGradient(len,0,len*.25,0);g.addColorStop(0,`rgba(255,${Math.round(150+80*h)},${Math.round(60+60*h)},${.85*h})`);g.addColorStop(.45,`rgba(255,90,30,${.45*h})`);g.addColorStop(1,'rgba(200,40,10,0)');
@@ -8904,6 +8904,32 @@ window.__snd={grain,crumble,MAT,SND,mkSong,matOf,songs:SONG,get M(){return M},pl
 })();
 
 // ===== einde GELUID =====
+</script>
+
+
+
+
+
+
+
+
+
+
+<script id="sneltoetsen">
+(function(){const K_=s=>s.split(' ').map(k=>'<span class="skey">'+k+'</span>').join('');
+ const row=(n,k,d)=>`<div class="row"><div><b>${n}</b>${d?`<small>${d}</small>`:''}</div><div class="skeys">${k}</div></div>`;
+ const grp=(t,r)=>`<h3>${t}</h3><div class="rows">${r}</div>`;
+ window.keysPanel=function(){const tch=document.body.classList.contains('touch');
+  return head('Sneltoetsen',tch?'Voor als je een toetsenbord gebruikt. Met aanraken werkt alles via de knoppen op het scherm.':'Alle toetsen op een rij.')+
+  grp('Rijden en boren',row('Rijden en boren',K_('← →')+'<i>of</i>'+K_('A D'))+row('Vliegen',K_('↑')+'<i>of</i>'+K_('W Spatie'))+row('Omlaag boren',K_('↓')+'<i>of</i>'+K_('S'))+row('Schieten',K_('F')+'<i>of</i>'+K_('J'),'Als je kever een kanon heeft.'))+
+  grp('Spullen',row('Item gebruiken',K_('1')+'<i>t/m</i>'+K_('9'),'Het item op die plek in je balk.')+row('Fakkel',K_('T'))+row('Grijphaak',K_('G')+'<i>of</i>'+K_('Q'),'Als je hem hebt gekocht.')+row('Maatbaken',K_('0'),'Bij samen spelen.'))+
+  grp('Spel',row('Gebouw openen',K_('E')+'<i>of</i>'+K_('Enter'),'Als je bij een gebouw staat.')+row('Menu',K_('Esc'),'In een venster sluit Esc het venster.')+row('Kaart',K_('K')+'<i>of</i>'+K_('Tab'))+row('Geluid aan of uit',K_('M')))+
+  (G&&G.build?grp('Bouwen',row('Bouwmodus aan of uit',K_('B'))+row('Ongedaan maken',K_('Ctrl Z'),'In de bouwmodus.')):'')+
+  grp('Samen spelen',row('Snelchat',K_('C'),'Daarna kies je een bericht met 1 t/m 8.'))+
+  `<div class="actions"><button class="btn" data-act="keysmenu">Terug naar menu</button><button class="btn alt" data-act="close">Verder spelen</button></div>`};
+ const st=document.createElement('style');st.textContent='#card .skeys{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:flex-end;flex:none;max-width:60%}#card .skeys i{font-style:normal;opacity:.6;font-size:12px;margin:0 2px}#card .skey{display:inline-block;min-width:24px;padding:3px 7px;border-radius:6px;background:linear-gradient(180deg,#5a4634,#3a2c20);border:1px solid #7a5f44;border-bottom-width:3px;color:#ffe9c4;font-weight:700;font-size:13px;line-height:1.2;text-align:center;white-space:nowrap}#card .row small{display:block;opacity:.75;font-size:12px;margin-top:2px}';document.head.appendChild(st);
+ document.getElementById('card').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keys'){e.stopImmediatePropagation();sfx('ui');openPanel('keys')}else if(a==='keysmenu'){e.stopImmediatePropagation();sfx('ui');openPanel('menu')}},true);
+})();
 // ===== COOP-BLOK (bron: coop/coop.js) — samen spelen met maximaal vier =====
 // Gastheer: speelt zijn eigen opslag en deelt een uitnodiging (code + link). Tot drie gasten (ster: alles loopt via de gastheer).
 // Gast: speelt mee in de wereld van de gastheer. De eigen opslag van de gast wordt nooit aangeraakt;
@@ -8912,7 +8938,7 @@ window.__snd={grain,crumble,MAT,SND,mkSong,matOf,songs:SONG,get M(){return M},pl
 // Per speler: kever, vracht, brandstof, romp, gewone monsters.
 // Verbinding: WebRTC via PeerJS (gratis openbare server + TURN), bibliotheek staat ingebakken in <script id="coopLib">.
 (function(){
-const PROTO=2,MAXG=3,ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='boorkever-',GKEY='boorkever-coop-gast';
+const PROTO=3,MK=['up','spec','mods','slots','veh','vehicles','skin','hook'],MAXG=3,ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='boorkever-',GKEY='boorkever-coop-gast';
 const TAGC=['#ffd38a','#7fd8ff','#a8f0a0','#f4b0e6'];
 // links: gastheer heeft er tot 3 (één per gast), gast heeft er één (naar de gastheer, pid 0)
 const C={role:null,st:'',code:'',peer:null,links:[],me:0,live:false,mates:{},msg:'',err:'',
@@ -8959,6 +8985,7 @@ function hostStart(tries){tries=tries||0;if(!loadLib()){setSt('fout',NOSTART);re
 function guestStart(code){code=cleanCode(code);if(code.length<4){C.err='Vul de code van je vriend in (5 tekens).';rp();return}
  if(!loadLib()){setSt('fout',NOSTART);return}
  if(C.role!=='guest'){try{if(G&&G.p&&panel!=='start')save()}catch(e){}}
+ if(SAVE_KEY!==GKEY){C.ownKey=SAVE_KEY;C.kit=null;try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o&&typeof o==='object')C.kit=kitOf(o)}catch(e){}}
  C.role='guest';C.code=code;C.err='';C.vol=false;setSt('verbinden');
  if(C.peer)try{C.peer.destroy()}catch(e){}C.links=[];
  let pr;try{pr=new Peer(peerOpts())}catch(e){setSt('fout',NOSTART);return}C.peer=pr;
@@ -9022,11 +9049,14 @@ function sendSnap(L,s){if(!L.conn||!L.conn.open)return;if(s==null)try{s=snapStr(
  L.snap=true;L.rxCash=0;
  if(C.live){C.lastCash=G.cash;C.lastItems=Object.assign({},G.items)}}
 function snapAll(){let s;try{s=snapStr()}catch(e){console.error(e);return}for(const L of C.links)if(L.snap)sendSnap(L,s);C.sG=G;C.sPl=CURPL;C.tq.clear()}
-function guestApply(s){const first=!C.firstSnap;const keep=C.firstSnap&&G&&G.p?{cargo:G.cargo,fuel:G.p.fuel,hull:G.p.hull}:null;
+function kitOf(o){const k={};for(const x of MK)if(o[x]!==undefined)k[x]=JSON.parse(JSON.stringify(o[x]));return k}
+function guestApply(s){const first=!C.firstSnap;if(C.firstSnap&&G)try{C.kit=kitOf(G)}catch(e){}const keep=C.firstSnap&&G&&G.p?{cargo:G.cargo,fuel:G.p.fuel,hull:G.p.hull}:null;
  SAVE_KEY=GKEY;
  COOPSRC=s;let ok=false;try{ok=coopRawLoad()}catch(e){console.error(e)}COOPSRC=null;
  if(!ok){C.live=false;setSt('fout','De wereld van '+hostN()+' kon niet geladen worden. Laad allebei de pagina opnieuw en probeer het nog eens.');return}
  C.firstSnap=true;
+ try{if(C.kit)for(const x of MK)if(x in C.kit)G[x]=JSON.parse(JSON.stringify(C.kit[x]));if(G.vehicles&&G.veh&&!G.vehicles[G.veh])G.veh='kever'}catch(e){console.error(e)}
+ C.kitSaved=JSON.stringify(kitOf(G));
  try{G.cargo=keep?keep.cargo:[];G.p.fuel=keep?Math.min(keep.fuel,maxFuel()):maxFuel();G.p.hull=keep?Math.min(keep.hull,maxHull()):maxHull();G.p.vx=0;G.p.vy=0;G.p.inv=1.5;
   if(first){const p=G.p,r0=Math.floor(p.y/T),r1=Math.floor((p.y+PH-.01)/T),off=[-2,2,-3.5,3.5,-1.2,1.2].map(v=>v*T*(1+((C.me||1)-1)*.6));for(const dx of off){let ok2=true;for(let x=p.x+dx;x<p.x+dx+PW;x+=T/2)for(let r=r0;r<=r1;r++)if(solid(Math.floor(x/T),r))ok2=false;if(ok2&&solid(Math.floor((p.x+dx+PW/2)/T),r1+1)){p.x+=dx;break}}}
   afterSwitch()}catch(e){console.error(e)}
@@ -9042,11 +9072,11 @@ function mergeProg(m){let ch=false;
  if(m.bo&&G.bosses)for(const k in m.bo)if(m.bo[k]&&!G.bosses[k]){G.bosses[k]=m.bo[k];ch=true}
  if(m.pk&&G.perks)for(const k in m.pk)if(m.pk[k]&&!G.perks[k]){G.perks[k]=m.pk[k];ch=true}
  if(ch){C.lastUp=progKey();try{buildGauge();updateItemBar()}catch(e){}}}
-function progKey(){return JSON.stringify([G.up,G.vehicles,G.skin&&G.skin.own,G.bosses,G.perks])}
+function progKey(){return JSON.stringify([G.bosses,G.perks])}
 
 // ---------- de rest van de wereld delen (kaart, tankposten, liften, gebouwen, modules, puzzels, schatten…) ----------
 // Elke sleutel van G die niet per speler is, wordt gedeeld. Nieuwe sleutels van latere updates gaan vanzelf mee.
-const GSKIP=new Set(['v','genV','seed','tiles','p','cash','up','vehicles','skin','bosses','perks','items','cargo','stats','st2','playTime','time','wasNight','seenMap','worlds','prof','planet','veh','metMark','dive','pace','done','story','seen','seenBiome','arenas','dung','name','won','sealPos','liqV','bossV','extV','fresh']);
+const GSKIP=new Set(['spec','mods','slots','hook','v','genV','seed','tiles','p','cash','up','vehicles','skin','bosses','perks','items','cargo','stats','st2','playTime','time','wasNight','seenMap','worlds','prof','planet','veh','metMark','dive','pace','done','story','seen','seenBiome','arenas','dung','name','won','sealPos','liqV','bossV','extV','fresh']);
 const GHOST=new Set(['wx','season','contracts','ev']);
 let gLast={};
 function gKeys(){return Object.keys(G).filter(k=>!GSKIP.has(k)&&typeof G[k]!=='function'&&!(G[k]instanceof Uint8Array)&&(C.role==='host'||!GHOST.has(k)))}
@@ -9085,10 +9115,13 @@ function tick(){tickN++;const H=C.role==='host';
  if(tickN%8===0)syncG();if(tickN%15===7)syncSeen();
  if(G.cash!==C.lastCash){send({t:'$',d:G.cash-C.lastCash});C.lastCash=G.cash;C.sentCash++}
  {let d=null;for(const k in G.items){const df=(G.items[k]||0)-(C.lastItems[k]||0);if(df){(d||(d={}))[k]=df;C.lastItems[k]=G.items[k]}}if(d)send({t:'it',d})}
- if(tickN%4===0){const pk=progKey();if(pk!==C.lastUp){C.lastUp=pk;send({t:'up',up:G.up,veh:G.vehicles,own:G.skin&&G.skin.own,bo:G.bosses,pk:G.perks})}}
+ if(tickN%4===0){const pk=progKey();if(pk!==C.lastUp){C.lastUp=pk;send({t:'up',bo:G.bosses,pk:G.perks})}}
  if(tickN%15===0){const lk=JSON.stringify([G.up,G.veh,G.skin]);if(lk!==C.lastLook||tickN%90===0){C.lastLook=lk;send({t:'lk',pid:C.me,up:G.up,veh:G.veh,skin:G.skin})}}
  if(H&&tickN%20===0)for(const L of C.links)if(L.live)sendTo(L,{t:'cs',v:G.cash,n:L.rxCash,it:G.items,tm:G.time});
- if(tickN%10===0)coopHud()}
+ if(tickN%10===0)coopHud();
+ if(C.role==='guest'&&tickN%30===11)try{saveKit()}catch(e){}}
+// gast: wat je aan je eigen kever koopt, gaat mee naar je eigen opslag (alleen de kever, verder niets)
+function saveKit(){if(!C.ownKey||!C.firstSnap||!G)return;const k=kitOf(G),ks=JSON.stringify(k);if(ks===C.kitSaved)return;const raw=localStorage.getItem(C.ownKey);if(!raw)return;const o=JSON.parse(raw);if(!o||typeof o!=='object')return;Object.assign(o,k);localStorage.setItem(C.ownKey,JSON.stringify(o));C.kitSaved=ks}
 setInterval(tick,66);
 
 // ---------- gast: niets wegschrijven, niet reizen, geen dubbele beloningen ----------
@@ -9210,7 +9243,7 @@ const HERO=()=>`<div class="coopHero"><div class="ic">${PPL}</div><div><b>Samen 
 
 // ---------- venster ----------
 const inS='width:100%;margin-top:6px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,210,150,.45);background:rgba(0,0,0,.35);color:inherit;font:inherit;font-size:16px';
-const SHARE_ROWS=`<h3>Wat delen jullie?</h3><div class="rows"><div class="row"><div><b>Samen</b><small>De wereld, het geld, de items, de upgrades en de bazen: die verslaan jullie samen.</small></div></div><div class="row"><div><b>Ieder voor zich</b><small>Je eigen vracht, brandstof en romp. Gewone monsters ziet ieder op zijn eigen scherm.</small></div></div><div class="row"><div><b>Alleen samen</b><small>Snelchat (knop of toets C), Maatbakens om naar elkaar te teleporteren, een maat met een lege tank wegslepen, extra beloning bij bazen, en de Samenkluis met Dag en Nacht.</small></div></div></div>`;
+const SHARE_ROWS=`<h3>Wat delen jullie?</h3><div class="rows"><div class="row"><div><b>Samen</b><small>De wereld, het geld, de items en de bazen: die verslaan jullie samen.</small></div></div><div class="row"><div><b>Ieder voor zich</b><small>Je eigen kever: upgrades, voertuig, modules en lak neem je mee uit je eigen spel, en wat je eraan koopt blijft van jou. Ook je vracht, brandstof en romp. Gewone monsters ziet ieder op zijn eigen scherm.</small></div></div><div class="row"><div><b>Alleen samen</b><small>Snelchat (knop of toets C), Maatbakens om naar elkaar te teleporteren, een maat met een lege tank wegslepen, extra beloning bij bazen, en de Samenkluis met Dag en Nacht.</small></div></div></div>`;
 function worldPick(){let h='<small style="margin-top:8px;color:#c8fff4">Met welke wereld nodig je uit?</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">',any=false;
  for(let n=1;n<=SLOT_N;n++){let I=null;try{I=slotInfo(n)}catch(e){}const cur=n===curSlot;if((!I||I.broken)&&!cur)continue;any=true;
   const nm=I&&I.name?escH(I.name):'Opslag '+n,sub=I&&!I.broken?fmt(I.cash)+' · '+fmtM(I.depth)+(I.pl?' · '+(PLN[I.pl]||['Aarde','Veyra','Thalassa','Ferrum','Nimbus'][I.pl]||''):''):'nieuw';
@@ -9510,14 +9543,4 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
 })();
 // ===== einde COOP =====
 </script>
-
-
-
-
-
-
-
-
-
-
 </body></html>
