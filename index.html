@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 
 
@@ -6744,6 +6745,8 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-act="kk:buy"]'
 // tip: vertel over het kompas zodra puzzels ertoe gaan doen
 {const _u=update;update=function(dt){_u(dt);try{if(!G.kkKomp&&!G.stats.kkTip&&(kkSolved()>=1||(G.stats.maxDepthM||0)>=150)&&depthRows()<1&&!launch){G.stats.kkTip=1;toast('Nieuw in de Winkel: het Kerkerkompas. Daarmee vind je de kerkers van de oude bouwers. Daar liggen schatten die je kever voorgoed beter maken.','good')}}catch(e){}}}
 
+// ===== v40: Gloeimot milder (Roelant 3 dec: vuurvlinders te sterk) =====
+{const E=ENEMY.find(x=>x.n==='Gloeimot');if(E){E.dmg=5;E.sp=65}}
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -8371,6 +8374,7 @@ addEventListener('pagehide',()=>{try{if(C.conn)C.conn.send({t:'bye'})}catch(e){}
 
 
 
+
 <script>
 (function(){var src=document.getElementById('bkGame');
  function go(){var s=document.createElement('script');s.text=src.textContent;document.body.appendChild(s);
@@ -8378,3 +8382,4 @@ addEventListener('pagehide',()=>{try{if(C.conn)C.conn.send({t:'bye'})}catch(e){}
    if(!l){clearInterval(t);return}if(f&&f.textContent){clearInterval(t);l.remove()}},150)}
  requestAnimationFrame(function(){setTimeout(go,30)});})();
 </script>
+</body></html>
