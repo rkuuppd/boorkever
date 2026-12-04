@@ -8498,6 +8498,41 @@ window.borFrozen=function(g,x,y,R){const k=R();g.save();g.translate(x+(R()-.5)*1
   g.globalAlpha=.4;const gr=g.createRadialGradient(-3,-3,1,0,0,12);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(160,210,250,0)');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,14,8,R()*.6-.3,0,6.283);g.fill()}
  g.restore()};
 
+// ===== vijvers met ronde oevers: de hoeken van het water worden bedekt door een glooiende oever in de kleur van de grond ernaast =====
+const BPC=new Map();
+function borPonds(){const c0=Math.max(1,Math.floor(cam.x/T)-2),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+2),r0=Math.max(1,Math.floor(cam.y/T)-2),r1=Math.min(H-2,Math.ceil((cam.y+view.h)/T)+2),seen=new Set(),out=[];
+ const isL=(c,r)=>{const t=G.tiles[r*W+c];return t===IJSKORST||t===WATER};
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*W+c;if(seen.has(i)||!isL(c,r))continue;
+  const st=[i];seen.add(i);let a=c,b=c,top=r,bot=r,n=0;while(st.length&&n<400){const j=st.pop();n++;const cc=j%W,rr=(j/W)|0;a=Math.min(a,cc);b=Math.max(b,cc);top=Math.min(top,rr);bot=Math.max(bot,rr);
+   for(const d of[1,-1,W,-W]){const k=j+d,kc=k%W,kr=(k/W)|0;if(!seen.has(k)&&kr>=0&&kr<H&&isL(kc,kr)){seen.add(k);st.push(k)}}}
+  // alleen echte vijvers: aan beide kanten vaste grond
+  if(b-a>=2&&solid(a-1,bot)&&solid(b+1,bot))out.push({a,b,top,bot})}
+ return out}
+function borSample(x,y){try{const m=ctx.getTransform(),sx=Math.round(m.a*x+m.c*y+m.e),sy=Math.round(m.b*x+m.d*y+m.f);if(sx<0||sy<0||sx>=cv.width||sy>=cv.height)return null;const d=ctx.getImageData(sx,sy,1,1).data;return [d[0],d[1],d[2]]}catch(e){return null}}
+function borBankCol(P){const key=P.a+','+P.top,now=performance.now(),e=BPC.get(key);if(e&&now-e.t<2500)return e.c;
+ const S3=[];for(const dy of[.3,.7,1.1])for(const [x,dir] of[[(P.a-1.5)*T,-1],[(P.b+2.5)*T,1]])for(const dx of[0,.8]){const s=borSample(x+dir*dx*T,P.top*T+(P.bot+1-P.top)*T*dy);if(s)S3.push(s)}
+ let c=e?e.c:null;if(S3.length){S3.sort((u,v)=>(u[0]+u[1]+u[2])-(v[0]+v[1]+v[2]));c=S3[Math.floor(S3.length/2)]}BPC.set(key,{t:now,c});if(BPC.size>60)BPC.delete(BPC.keys().next().value);return c}
+function borBanks(){const L=borPonds();if(!L.length)return;ctx.save();
+ for(const P of L){const col=borBankCol(P);if(!col)continue;const x0=P.a*T,x1=(P.b+1)*T,y0=P.top*T,y1=(P.bot+1)*T,dep=y1-y0,wd=x1-x0,run=Math.min(wd*.32,dep*1.15+T*.4);
+  const rgb='rgb('+col.join(',')+')',dk='rgba('+col.map(v=>Math.round(v*.72)).join(',')+',1)';
+  // oever = rechthoek min een kom; links en rechts een glooiende rand, onderin afgerond
+  const p=new Path2D();p.moveTo(x0-1,y0+2);p.bezierCurveTo(x0+run*.35,y0+dep*.15,x0+run*.55,y1-dep*.1,x0+run,y1+1);p.lineTo(x1-run,y1+1);p.bezierCurveTo(x1-run*.55,y1-dep*.1,x1-run*.35,y0+dep*.15,x1+1,y0+2);p.lineTo(x1+1,y1+2);p.lineTo(x0-1,y1+2);p.closePath();
+  // zachte overgang naar de grond ernaast, zodat er geen naad te zien is
+  for(const [xa,dir] of[[x0,-1],[x1,1]]){const g=ctx.createLinearGradient(xa,0,xa+dir*T*1.2,0);g.addColorStop(0,rgb);g.addColorStop(1,'rgba('+col.join(',')+',0)');ctx.fillStyle=g;ctx.fillRect(Math.min(xa,xa+dir*T*1.2),y0+6,T*1.2,dep-4)}
+  {const g=ctx.createLinearGradient(0,y1,0,y1+T*.8);g.addColorStop(0,rgb);g.addColorStop(1,'rgba('+col.join(',')+',0)');ctx.fillStyle=g;ctx.fillRect(x0-T*.6,y1,wd+T*1.2,T*.8)}
+  ctx.fillStyle=rgb;ctx.fill(p);if(typeof GFX!=='undefined'&&GFX&&GFX.pa){ctx.save();ctx.clip(p);ctx.globalAlpha=.5;ctx.fillStyle=GFX.pa;ctx.fillRect(x0-T,y0,wd+2*T,dep+T);ctx.globalAlpha=.4;ctx.fillStyle=GFX.pb;ctx.fillRect(x0-T,y0,wd+2*T,dep+T);ctx.restore()}
+  // zachte schaduwrand langs de kom en wat korrels, zodat het aansluit op de grond
+  const rim=new Path2D();rim.moveTo(x0-1,y0+2);rim.bezierCurveTo(x0+run*.35,y0+dep*.15,x0+run*.55,y1-dep*.1,x0+run,y1+1);rim.lineTo(x1-run,y1+1);rim.bezierCurveTo(x1-run*.55,y1-dep*.1,x1-run*.35,y0+dep*.15,x1+1,y0+2);
+  ctx.strokeStyle=dk;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.stroke(rim);ctx.globalAlpha=.35;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.translate(0,-2);ctx.stroke(rim);ctx.translate(0,2);ctx.globalAlpha=1;
+  const R=rng(P.a*31+P.top*7);ctx.fillStyle=dk;ctx.globalAlpha=.35;for(let k=0;k<10;k++){const side=k%2,x=side?x1-R()*run*.8:x0+R()*run*.8,y=y0+dep*(.45+R()*.5),ok=side?x>x1-run*((y-y0)/dep):x<x0+run*((y-y0)/dep);if(ok){ctx.beginPath();ctx.arc(x,y,1+R()*1.6,0,6.283);ctx.fill()}}ctx.globalAlpha=1;
+  // wakken: open water waar het ijs gebroken is, met drijvende schotsjes
+  for(let c=P.a;c<=P.b;c++){if(tileAt(c,P.top)!==AIR||tileAt(c,P.top+1)!==WATER)continue;const x=c*T,y=P.top*T,g=ctx.createLinearGradient(0,y,0,y+T);g.addColorStop(0,'rgba(120,175,215,.92)');g.addColorStop(1,'rgba(50,105,160,.85)');ctx.fillStyle=g;ctx.fillRect(x,y+2,T+.5,T-1);
+   const R2=rng(c*17+P.top);ctx.fillStyle='rgba(235,248,255,.85)';for(let k=0;k<2;k++){const fx=x+4+R2()*(T-14),fw=6+R2()*8,bob=Math.sin(G.time*1.2+c+k)*1.2;ctx.beginPath();ctx.ellipse(fx+fw/2,y+5+bob,fw/2,2.2,0,0,6.283);ctx.fill()}}
+  // aan de oppervlakte: een sneeuwrandje over de oever heen
+  if(P.top<=SURF[P.a]){ctx.fillStyle='#f6fbff';for(const [xa,dir] of[[x0,1],[x1,-1]]){ctx.beginPath();ctx.moveTo(xa-dir*8,y0+3);ctx.quadraticCurveTo(xa+dir*run*.2,y0-2,xa+dir*run*.45,y0+5);ctx.lineTo(xa-dir*8,y0+6);ctx.closePath();ctx.fill()}}}
+ ctx.restore()}
+{const _wf=drawWaterFront;drawWaterFront=function(){_wf.apply(this,arguments);if(CURPL!==5||!G)return;try{borBanks()}catch(e){}}}
+
 // ===== einde BOREA =====
 // ===== bouw-blok begin =====
 // ===== bouw1: grote bouwupdate deel 1+2 — bouwen vanaf het begin, basisniveaus, smeltoven, bed, kaarttafel, baksteen en metaal =====
