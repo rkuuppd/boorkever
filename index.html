@@ -10993,6 +10993,86 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
    ctx.globalAlpha=.85*f;ctx.fillStyle=blu?'#f4fbff':'#fffbe6';ctx.beginPath();ctx.moveTo(ox-1.3,2);ctx.quadraticCurveTo(ox,2+fl*.6,ox+1.3,2);ctx.fill();ctx.globalAlpha=1}};
 }
 
+// --- HD zwevende eilanden: natuurlijke vorm (ronde bovenhoeken, rotsige taps toelopende onderkant, wortels) op alle planeten
+{const RS=T*.45;let ipat=null;
+ const isI=(c,r)=>c>=0&&c<W&&r>=0&&r<S-8&&r<(SURF[c]??S)-2&&G.tiles[r*W+c]!==AIR&&solid(c,r);
+ function islands(){const c0=Math.max(1,Math.floor(cam.x/T)-3),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+3),r0=Math.max(0,Math.floor(cam.y/T)-6),r1=Math.min(S-9,Math.ceil((cam.y+view.h)/T)+2);if(r0>r1)return[];
+  const seen=new Set(),out=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*W+c;if(seen.has(i)||!isI(c,r))continue;const st=[i];seen.add(i);const top={},bot={};let n=0;
+   while(st.length&&n<900){const j=st.pop();n++;const cc=j%W,rr=(j/W)|0;top[cc]=Math.min(top[cc]??1e9,rr);bot[cc]=Math.max(bot[cc]??-1,rr+1);for(const d of[1,-1,W,-W]){const k=j+d;if(!seen.has(k)&&isI(k%W,(k/W)|0)){seen.add(k);st.push(k)}}}
+   const cs=Object.keys(top).map(Number).sort((a,b)=>a-b);if(cs.length<3||n>=900)continue;
+   // splits in aaneengesloten stukken
+   let s=0;for(let k=1;k<=cs.length;k++)if(k===cs.length||cs[k]!==cs[k-1]+1){const a=cs[s],b=cs[k-1];if(b-a>=2)out.push({a,b,top,bot});s=k}}
+  return out}
+ function curve(I){const {a,b,top,bot}=I,P=[],B=c=>bot[Math.max(a,Math.min(b,c))];
+  const tipY=c=>top[c]*T+Math.min(T*.75,(bot[c]-top[c])*T*.55);P.push([a*T-1,tipY(a)]);
+  const yy=c=>Math.max((B(c-1)+2*B(c)+B(c+1))/4*T-T*.28+(hash(c,top[a],771)-.5)*9,top[Math.max(a,Math.min(b,c))]*T+T*.8);
+  for(let c=a;c<=b;c++){P.push([(c+.5)*T,yy(c)]);if(c<b){const h=hash(c,top[a],774);P.push([(c+1)*T+(h-.5)*8,(yy(c)+yy(c+1))/2+(h<.5?-1:1)*(3+h*6)])}}
+  P.push([(b+1)*T+1,tipY(b)]);return P}
+ function trace(p,P){p.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;p.quadraticCurveTo(P[i][0],P[i][1],mx,my)}p.lineTo(P[P.length-1][0],P[P.length-1][1])}
+ const on=()=>HD&&CURPL!==2&&typeof SURF!=='undefined'&&cam.y<S*T;
+ const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=islands()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
+  const C=L.map(curve);ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
+  L.forEach((I,k)=>{const P=C[k],yM=Math.max(...Object.values(I.bot))*T+T*2;trace(ctx,P);ctx.lineTo((I.b+1)*T+1,yM);ctx.lineTo(I.a*T-1,yM);ctx.closePath();
+   for(const [c,d] of[[I.a,-1],[I.b,1]]){const px=d>0?(c+1)*T:c*T,py=I.top[c]*T,cx=px-d*RS,cy=py+RS;ctx.moveTo(px+d,py-1);ctx.lineTo(cx,py-1);ctx.arc(cx,cy,RS,-Math.PI/2,d>0?0:Math.PI,d<0);ctx.lineTo(px+d,cy);ctx.closePath()}});
+  ctx.clip('evenodd');let res;try{res=_dt.apply(this,arguments)}finally{ctx.restore()}
+  try{if(!ipat){ipat=ctx.createPattern(TX.dirt[SKYB][0],'repeat')}
+   L.forEach((I,k)=>{const P=C[k];
+    // gaten onder de treden opvullen tot de lijn
+    ctx.save();const m=new Path2D();for(let c=I.a;c<=I.b;c++)m.rect(c*T-.5,I.bot[c]*T-.5,T+1,T*3);ctx.clip(m);
+    const f=new Path2D();trace(f,P);f.lineTo((I.b+1)*T+1,(Math.min(...Object.values(I.top)))*T);f.lineTo(I.a*T-1,(Math.min(...Object.values(I.top)))*T);f.closePath();
+    ctx.fillStyle=ipat;ctx.fill(f);ctx.restore();
+    // volume: onderkant wat donkerder, naar de lijn toe
+    ctx.save();const body=new Path2D();trace(body,P);for(let c=I.b;c>=I.a;c--){body.lineTo((c+1)*T,I.top[c]*T+T*.5);body.lineTo(c*T,I.top[c]*T+T*.5)}body.closePath();ctx.clip(body);
+    {const y0=Math.min(...Object.values(I.top))*T+T*.6,y1=Math.max(...P.map(q=>q[1]));if(y1-y0>4){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(20,10,5,0)');g.addColorStop(1,'rgba(20,10,5,.42)');ctx.fillStyle=g;ctx.fillRect(I.a*T-2,y0,(I.b-I.a+1)*T+4,y1-y0+2)}}ctx.restore();
+    // rotsrand langs de onderkant, met wortels en kleine steenpunten
+    const e=new Path2D();trace(e,P);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(40,24,14,.7)';ctx.lineWidth=3;ctx.stroke(e);ctx.strokeStyle='rgba(255,236,200,.12)';ctx.lineWidth=1;ctx.translate(0,-2.5);ctx.stroke(e);ctx.restore();
+    ctx.save();for(let i=1;i<P.length-1;i++){const [x,y]=P[i],h=hash(I.a+i,I.top[I.a],772),h2=hash(I.a+i,I.top[I.a],773);
+     if(h<.45){ctx.fillStyle='rgba(70,48,32,.95)';const w=3+h2*4,l=4+h*16;ctx.beginPath();ctx.moveTo(x-w,y-1);ctx.lineTo(x+(h2-.5)*2,y+l);ctx.lineTo(x+w,y-1);ctx.closePath();ctx.fill()}
+     if(h2<.5){ctx.strokeStyle='rgba(60,40,26,.8)';ctx.lineWidth=1.2;const l=8+h2*22,sw=Math.sin(G.time*.8+i)*1.5;ctx.beginPath();ctx.moveTo(x+6,y);ctx.quadraticCurveTo(x+6+sw,y+l*.6,x+4+sw*1.5,y+l);ctx.stroke()}}ctx.restore()})}catch(e){}
+  return res}}
+
+// --- HD lava/zuur: ronde overgang naar steen, geen vierkante hoeken of blokjes meer (alle planeten)
+{const _hr=window.hdRim;window.hdRim=function(c0,c1,r0,r1){const res=_hr.apply(this,arguments);try{if(CURPL===2)return res;const tiles=G.tiles,isL=(c,r)=>c>=0&&c<W&&r>=0&&r<H&&tiles[r*W+c]===LAVA,RS=T*.46,t=G.time;
+  const lv=new Path2D(),rk=[],arcsL=[],arcsR=[];let nl=0;
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const L=isL(c,r),So=!L&&solid(c,r);
+   if(!L&&!So){const nL=[isL(c-1,r),isL(c+1,r),isL(c,r-1),isL(c,r+1)],nS=[solid(c-1,r),solid(c+1,r),solid(c,r-1),solid(c,r+1)];if(nL.filter(Boolean).length>=3&&nL.every((v,k)=>v||nS[k])){const e=6;lv.rect(c*T-(nL[0]?e:0),r*T-(nL[2]?e:0),T+(nL[0]?e:0)+(nL[1]?e:0),T+(nL[2]?e:0)+(nL[3]?e:0));nl++}continue}
+   for(const [dx,dy] of[[-1,-1],[1,-1],[1,1],[-1,1]]){const h=isL(c+dx,r),v=isL(c,r+dy),hs=solid(c+dx,r)&&!isL(c+dx,r),vs=solid(c,r+dy)&&!isL(c,r+dy),dg=isL(c+dx,r+dy),dgs=solid(c+dx,r+dy)&&!dg;
+    const px=dx>0?(c+1)*T:c*T,py=dy>0?(r+1)*T:r*T,cx=px-dx*RS,cy=py-dy*RS,a1=dx>0?0:Math.PI,a2=dy>0?Math.PI/2:-Math.PI/2,ccw=dx*dy<0;
+    const wedge=p=>{p.moveTo(px,py);p.lineTo(px,cy);p.arc(cx,cy,RS,a1,a2,ccw);p.closePath()};
+    if(So&&h&&v&&dg){wedge(lv);nl++;arcsR.push([cx,cy,a1,a2,ccw])}
+    else if(L&&hs&&vs&&dgs){const p=new Path2D();wedge(p);rk.push([p,biomeOf(c,r)]);arcsL.push([cx,cy,a1,a2,ccw])}}}
+  if(!nl&&!rk.length)return res;const LT=lavaTex(CURPL===1);
+  if(nl){ctx.save();ctx.clip(lv);LT.p1.setTransform(new DOMMatrix([1.2,0,0,1.2,t*6,t*3]));ctx.fillStyle=LT.p1;ctx.fill(lv);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4;LT.p2.setTransform(new DOMMatrix([.8,0,0,.8,-t*9,t*5]));ctx.fillStyle=LT.p2;ctx.fill(lv);ctx.restore()}
+  for(const [p,b] of rk){const pt=solidPat(b);pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));ctx.fillStyle=pt;ctx.fill(p);ctx.fillStyle='rgba(10,4,2,.35)';ctx.fill(p)}
+  // gloeiende rand langs elke nieuwe ronding
+  ctx.save();ctx.lineCap='round';const all=[...arcsR,...arcsL];const ed=new Path2D();for(const [cx,cy,a1,a2,ccw] of all){ed.moveTo(cx+Math.cos(a1)*RS,cy+Math.sin(a1)*RS);ed.arc(cx,cy,RS,a1,a2,ccw)}
+  ctx.strokeStyle=CURPL===1?'#1c2a08':'#2a0d06';ctx.lineWidth=3;ctx.stroke(ed);ctx.globalCompositeOperation='lighter';ctx.strokeStyle=CURPL===1?'rgba(160,255,60,.35)':'rgba(255,120,30,.4)';ctx.lineWidth=6;ctx.stroke(ed);ctx.restore()}catch(e){}return res}}
+
+// --- HD glooiende treden: een stap van één tegel aan de oppervlakte wordt een zachte helling (alle planeten behalve Thalassa)
+{const natT=(c,r)=>c>=0&&c<W&&r>=0&&r<H&&NAT(G.tiles[r*W+c]);
+ function steps(){const c0=Math.max(1,Math.floor(cam.x/T)-2),c1=Math.min(W-3,Math.ceil((cam.x+view.w)/T)+2),out=[];
+  for(let c=c0;c<=c1;c++){const a=SURF[c],b=SURF[c+1];if(a==null||b==null||Math.abs(a-b)!==1)continue;const d=a<b?1:-1,cu=d>0?c:c+1,cl=d>0?c+1:c,ru=Math.min(a,b);
+   if(!natT(cu,ru)||!natT(cl,ru+1)||solid(cu,ru-1)||solid(cl,ru)||solid(cl,ru-1))continue;if(typeof inLot==='function'&&(inLot(cu)||inLot(cl))&&ru+1>=S)continue;
+   // de bovenste kolom moet ook aan zijn andere kant niet meteen weer zakken (anders wordt het een punt)
+   const w=T*(SURF[cu-d]===ru?.9:.55);out.push({x0:(c+1)*T,d,ru,cl,w})}
+  return out}
+ const curveP=(p,s,move)=>{const {x0,d,ru,w}=s,y0=ru*T,y1=(ru+1)*T;if(move)p.moveTo(x0-d*w,y0);p.bezierCurveTo(x0-d*w*.15,y0,x0+d*w*.15,y1,x0+d*w,y1)};
+ const on=()=>HD&&CURPL!==2&&typeof SURF!=='undefined'&&cam.y<S*T+T*4;
+ const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:['#5f9a2e','#2e4a14']};
+ const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=steps()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
+  ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
+  for(const s of L){const {x0,d,ru,w}=s,y0=ru*T;curveP(ctx,s,true);ctx.lineTo(x0+d*w,y0-T*1.5);ctx.lineTo(x0-d*w,y0-T*1.5);ctx.closePath()}
+  ctx.clip('evenodd');let res;try{res=_dt.apply(this,arguments)}finally{ctx.restore()}
+  try{for(const s of L){const {x0,d,ru,w,cl}=s,y0=ru*T,y1=(ru+1)*T,b=biomeOf(cl,ru+1);
+    ctx.save();ctx.beginPath();ctx.rect(d>0?x0:x0-w-1,y0-2,w+1,T+4);ctx.clip();
+    const f=new Path2D();curveP(f,s,true);f.lineTo(x0+d*w,y1+T*.6);f.lineTo(x0-d*w,y1+T*.6);f.closePath();
+    const pt=solidPat(b);pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));ctx.fillStyle=pt;ctx.fill(f);ctx.fillStyle='rgba(0,0,0,.08)';ctx.fill(f);ctx.restore();
+    // grasrand over de hele helling, met een paar sprietjes
+    const [gc,gd]=grassC(b),e=new Path2D();curveP(e,s,true);ctx.save();ctx.lineCap='round';ctx.strokeStyle=gd;ctx.globalAlpha=.4;ctx.lineWidth=6;ctx.translate(0,2.5);ctx.stroke(e);ctx.translate(0,-2.5);ctx.globalAlpha=.9;ctx.strokeStyle=gc;ctx.lineWidth=3.2;ctx.stroke(e);ctx.globalAlpha=1;
+    if(CURPL!==3){ctx.fillStyle=gc;const t=G.time;for(let k=1;k<6;k++){const u=k/6,x=x0-d*w+(2*d*w)*u,yb=y0+(y1-y0)*(u*u*(3-2*u)),h=3+hash(Math.round(x),ru,775)*5,sw=Math.sin(t*1.6+x*.05)*1.2;ctx.beginPath();ctx.moveTo(x-1.6,yb+1);ctx.quadraticCurveTo(x+sw*.5,yb-h*.5,x+sw,yb-h);ctx.quadraticCurveTo(x+.8,yb-h*.3,x+1.6,yb+1);ctx.fill()}}
+    ctx.restore()}}catch(e){}
+  return res}}
+
 // ===== einde HD =====
 })();
 
