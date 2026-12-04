@@ -10813,15 +10813,15 @@ function topsoilPaint(g,c0,c1){const t=0;for(let c=c0;c<=c1;c++){const sr=SURF[c
  const b=biomeOf(c,sr),B=BIOMES[b],x=c*T,y=sr*T,R=rng(c*977+13);
  // humus band with wavy lower edge
  const d1=26+jd(x,y)*8,d2=26+jd(x+T,y)*8,gr=g.createLinearGradient(0,y,0,y+40);gr.addColorStop(0,shade(B.dark,-.35));gr.addColorStop(1,'rgba(0,0,0,0)');
- g.fillStyle=gr;g.globalAlpha=.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+T,y);g.lineTo(x+T,y+d2);for(let k=4;k>=0;k--){const xx=x+k*T/5;g.lineTo(xx,y+(d1+(d2-d1)*k/5)+jd(xx,y+3)*5)}g.closePath();g.fill();g.globalAlpha=1;
+ const BENT=window.hdSurfBent&&hdSurfBent(c),YF=BENT?(xx=>hdSurfY(xx,c)):(()=>y);if(BENT)hdBentHumus(g,c,x,y,d1,d2,shade(B.dark,-.35));else{g.fillStyle=gr;g.globalAlpha=.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+T,y);g.lineTo(x+T,y+d2);for(let k=4;k>=0;k--){const xx=x+k*T/5;g.lineTo(xx,y+(d1+(d2-d1)*k/5)+jd(xx,y+3)*5)}g.closePath();g.fill();g.globalAlpha=1;}
  // roots
  if(CURPL!==3&&CURPL!==5)hdRoots(g,c,x,y,R);
 
  // pebbles in topsoil
- if(R()<.35){const px=x+R()*T,py=y+14+R()*20,rr=2+R()*3;g.fillStyle=mix(B.rock,B.dark,.3);g.beginPath();g.ellipse(px,py,rr*1.3,rr,R()*3,0,6.283);g.fill();g.fillStyle='rgba(255,245,225,.3)';g.beginPath();g.arc(px-rr*.4,py-rr*.4,rr*.4,0,6.283);g.fill()}
+ if(R()<.35){const px=x+R()*T,py=YF(px)+14+R()*20,rr=2+R()*3;g.fillStyle=mix(B.rock,B.dark,.3);g.beginPath();g.ellipse(px,py,rr*1.3,rr,R()*3,0,6.283);g.fill();g.fillStyle='rgba(255,245,225,.3)';g.beginPath();g.arc(px-rr*.4,py-rr*.4,rr*.4,0,6.283);g.fill()}
  // grass lip breaking the straight line
- if(CURPL===3){ferLip(g,x,y,R)}else if(CURPL===5&&window.borLip){borLip(g,x,y,R)}else if(c<SPAWN_X/T-3||c>SPAWN_X/T+3||true){g.fillStyle=mix(B.n==='Toendra'||CURPL===5?'#e8f4ff':CURPL===6?'#6a5aa8':'#5a8a2a','#000',.1);for(let k=0;k<7;k++){const gx=x+k*6+R()*3,h=4+R()*6,sw=Math.sin(t*1.6+gx*.05)*1.5;g.beginPath();g.moveTo(gx-2,y+2);g.quadraticCurveTo(gx+sw*.5,y-h*.4,gx+sw,y-h);g.quadraticCurveTo(gx+1+sw*.3,y-h*.3,gx+2,y+2);g.fill()}
-  g.fillStyle='rgba(30,50,10,.5)';g.beginPath();g.moveTo(x,y+1);for(let k=0;k<=8;k++)g.lineTo(x+k*5,y+3+((k+c)%2)*3+R()*2);g.lineTo(x+T,y+1);g.closePath();g.fill()}}};
+ if(CURPL===3){ferLip(g,x,y,R)}else if(CURPL===5&&window.borLip){borLip(g,x,y,R)}else if(c<SPAWN_X/T-3||c>SPAWN_X/T+3||true){g.fillStyle=mix(B.n==='Toendra'||CURPL===5?'#e8f4ff':CURPL===6?'#6a5aa8':'#5a8a2a','#000',.1);for(let k=0;k<7;k++){const gx=x+k*6+R()*3,h=4+R()*6,sw=Math.sin(t*1.6+gx*.05)*1.5,gy=YF(gx);g.beginPath();g.moveTo(gx-2,gy+2);g.quadraticCurveTo(gx+sw*.5,gy-h*.4,gx+sw,gy-h);g.quadraticCurveTo(gx+1+sw*.3,gy-h*.3,gx+2,gy+2);g.fill()}
+  g.fillStyle='rgba(30,50,10,.5)';g.beginPath();g.moveTo(x,YF(x)+1);for(let k=0;k<=8;k++)g.lineTo(x+k*5,YF(x+k*5)+3+((k+c)%2)*3+R()*2);g.lineTo(x+T,YF(x+T)+1);g.closePath();g.fill()}}};
 const TOPC=new Map();
 window.hdTopsoil=function(c0,c1){for(let cx=Math.floor(c0/CH);cx<=Math.floor(c1/CH);cx++){const a=cx*CH,b=a+CH-1;let mn=1e9,mx=-1,h=2166136261^(CURPL*31);
   for(let c=Math.max(0,a);c<=Math.min(W-1,b);c++){const sr=SURF[c];if(sr==null)continue;mn=Math.min(mn,sr);mx=Math.max(mx,sr);h=Math.imul(h^sr,16777619);for(let r=sr-1;r<=sr+6;r++)h=Math.imul(h^(G.tiles[r*W+c]+1),16777619)}
@@ -11922,15 +11922,15 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   return out}
  const curveP=(p,s,move)=>{const {x0,d,ru,w}=s,y0=ru*T,y1=(ru+1)*T;if(move)p.moveTo(x0-d*w,y0);p.bezierCurveTo(x0-d*w*.15,y0,x0+d*w*.15,y1,x0+d*w,y1)};
  const on=()=>HD&&CURPL!==2&&typeof SURF!=='undefined'&&cam.y<S*T+T*4;
- const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:['#5f9a2e','#2e4a14']};
+ const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:['#5f9a2e','#2e4a14']};
  const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=steps()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
   ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
-  for(const s of L){const {x0,d,ru,w}=s,y0=ru*T;curveP(ctx,s,true);ctx.lineTo(x0+d*w,y0-T*1.5);ctx.lineTo(x0-d*w,y0-T*1.5);ctx.closePath()}
+  if(window.hdSlopeHoles)hdSlopeHoles(ctx,L);else for(const s of L){const {x0,d,ru,w}=s,y0=ru*T;curveP(ctx,s,true);ctx.lineTo(x0+d*w,y0-T*1.5);ctx.lineTo(x0-d*w,y0-T*1.5);ctx.closePath()}
   ctx.clip('evenodd');let res;try{res=_dt.apply(this,arguments)}finally{ctx.restore()}
   try{for(const s of L){const {x0,d,ru,w,cl}=s,y0=ru*T,y1=(ru+1)*T,b=biomeOf(cl,ru+1);
-    ctx.save();ctx.beginPath();ctx.rect(d>0?x0:x0-w-1,y0-2,w+1,T+4);ctx.clip();
-    const f=new Path2D();curveP(f,s,true);f.lineTo(x0+d*w,y1+T*.6);f.lineTo(x0-d*w,y1+T*.6);f.closePath();
-    const pt=solidPat(b);pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));ctx.fillStyle=pt;ctx.fill(f);ctx.fillStyle='rgba(0,0,0,.08)';ctx.fill(f);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(d>0?x0:x0-w-1,y0-2,w+1,T*1.6+2);ctx.clip();
+    const f=new Path2D();curveP(f,s,true);f.lineTo(x0+d*w,y1+13);f.lineTo(x0-d*w,y1+13);f.closePath();
+    const pt=solidPat(b);pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));if(!(window.hdCopyFill&&hdCopyFill(s,f))){ctx.fillStyle=pt;ctx.fill(f)}ctx.restore();if(window.hdSlopeTurf)hdSlopeTurf(s,f);
     // grasrand over de hele helling, met een paar sprietjes
     const [gc,gd]=grassC(b),e=new Path2D();curveP(e,s,true);ctx.save();ctx.lineCap='round';ctx.strokeStyle=gd;ctx.globalAlpha=.4;ctx.lineWidth=6;ctx.translate(0,2.5);ctx.stroke(e);ctx.translate(0,-2.5);ctx.globalAlpha=.9;ctx.strokeStyle=gc;ctx.lineWidth=3.2;ctx.stroke(e);ctx.globalAlpha=1;
     if(CURPL!==3){ctx.fillStyle=gc;const t=G.time;for(let k=1;k<6;k++){const u=k/6,x=x0-d*w+(2*d*w)*u,yb=y0+(y1-y0)*(u*u*(3-2*u)),h=3+hash(Math.round(x),ru,775)*5,sw=Math.sin(t*1.6+x*.05)*1.2;ctx.beginPath();ctx.moveTo(x-1.6,yb+1);ctx.quadraticCurveTo(x+sw*.5,yb-h*.5,x+sw,yb-h);ctx.quadraticCurveTo(x+.8,yb-h*.3,x+1.6,yb+1);ctx.fill()}}
@@ -11974,6 +11974,52 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   // zachte gloed (kwart resolutie, dus vanzelf wazig)
   if(GLOW[f]){main.globalCompositeOperation='lighter';main.globalAlpha=GLOW[f];main.drawImage(QC,-2*sc,-2*sc,cw+4*sc,ch+4*sc)}
   main.restore();return res}}
+
+// --- HD heuvels zonder hoeken: humuslaag en graszoom volgen de hellingen, hoge treden krijgen een ronde bovenhoek (alle planeten behalve Thalassa)
+{const natT=(c,r)=>c>=0&&c<W&&r>=0&&r<H&&NAT(G.tiles[r*W+c]);
+ const okPl=()=>HD&&CURPL!==2&&typeof SURF!=='undefined';
+ window.hdStepAt=function(c){if(!okPl()||c<1||c>W-3)return null;const a=SURF[c],b=SURF[c+1];if(a==null||b==null||Math.abs(a-b)!==1)return null;const d=a<b?1:-1,cu=d>0?c:c+1,cl=d>0?c+1:c,ru=Math.min(a,b);
+  if(!natT(cu,ru)||!natT(cl,ru+1)||solid(cu,ru-1)||solid(cl,ru)||solid(cl,ru-1))return null;if(typeof inLot==='function'&&(inLot(cu)||inLot(cl))&&ru+1>=S)return null;
+  return {x0:(c+1)*T,d,ru,cl,w:T*(SURF[cu-d]===ru?.9:.55)}};
+ const bx=t=>{const s=1-t;return -s*s*s-.45*s*s*t+.45*s*t*t+t*t*t};
+ window.hdCurveY=function(s,x){const u=(x-s.x0)/(s.d*s.w);if(Math.abs(u)>=1)return null;let lo=0,hi=1;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(bx(m)<u)lo=m;else hi=m}const t=(lo+hi)/2;return s.ru*T+T*t*t*(3-2*t)};
+ // gaten in het knipmasker van de hellingen: overlappende gaten samenvoegen (anders maakt evenodd ze weer zichtbaar)
+ window.hdSlopeHoles=function(p,L){const H=L.map(s=>({a:s.x0-s.w,b:s.x0+s.w,s})).sort((u,v)=>u.a-v.a),G2=[];for(const h of H){const g=G2[G2.length-1];if(g&&h.a<g.b){g.b=Math.max(g.b,h.b);g.L.push(h.s)}else G2.push({a:h.a,b:h.b,L:[h.s]})}
+  for(const g of G2){const top=Math.min(...g.L.map(s=>s.ru))*T-T*1.5;p.moveTo(g.a,top);for(let x=g.a;x<=g.b+.01;x+=2){let y=-1e9;for(const s of g.L){const v=hdCurveY(s,Math.min(x,g.b-.001));if(v!=null&&v>y)y=v}if(y<-1e8)y=top;p.lineTo(x,y)}p.lineTo(g.b,top);p.closePath()}};
+ // graszode en humus langs de helling (de tegels hebben ze recht bovenop)
+ window.hdSlopeTurf=function(s,f){const {x0,d,ru,w,cl}=s,cu=cl-d,R=new Path2D();R.rect(d>0?x0:x0-w-1,ru*T-2,w+1,T+4);const F=new Path2D();F.addPath(f);
+  ctx.save();const C=new Path2D();const xa=d>0?x0-w:x0,xb=d>0?x0:x0+w;C.moveTo(xa,hdCurveY(s,xa+.01)??ru*T);for(let x=xa;x<=xb;x+=2)C.lineTo(x,hdCurveY(s,Math.min(x,xb-.01))??ru*T);for(let x=xb;x>=xa;x-=2)C.lineTo(x,(hdCurveY(s,Math.min(x,xb-.01))??ru*T)+14);C.closePath();
+  // twee gebieden: onderzijde (f binnen de rechthoek) en bovenzijde (zodeband)
+  for(const side of [0,1]){ctx.save();if(side===0){ctx.beginPath();ctx.rect(d>0?x0:x0-w-1,ru*T-2,w+1,T*1.6+2);ctx.clip();ctx.clip(f)}else ctx.clip(C);
+   const b=side===0?biomeOf(cl,ru+1):biomeOf(cu,ru),img=TX.grass&&TX.grass[b];
+   if(img){const k=img.width/T,a0=side===0?(d>0?x0:x0-w):(d>0?x0-w:x0),a1=a0+w;for(let x=Math.floor(a0/2)*2;x<a1;x+=2){const y=hdCurveY(s,x+1);if(y==null)continue;const sx=(((x%T)+T)%T)*k;ctx.drawImage(img,sx,0,2*k,12*k,x,y-1,2.2,12)}}
+   try{if(window.hdTopsoil)hdTopsoil(Math.min(cu,cl),Math.max(cu,cl))}catch(e){}ctx.restore()}};
+ // vul de helling met de echte, al getekende grond een tegel lager (zelfde licht en textuur als de tegels ernaast)
+ window.hdCopyFill=function(s,f){const {x0,d,ru,w,cl}=s;for(const r of [ru+1,ru+2])if(G.tiles[r*W+cl]!==DIRT)return false;
+  const m=ctx.getTransform(),xa=d>0?x0:x0-w-1,ya=ru*T-2,wa=w+1,ha=T*1.6+2,X=m.a*xa+m.e,Y=m.d*ya+m.f,Wd=m.a*wa,Hd=m.d*ha,sh=m.d*T;
+  if(Y+sh+Hd>ctx.canvas.height||X<0||X+Wd>ctx.canvas.width||Wd<1||Hd<1)return false;
+  ctx.save();ctx.clip(f);ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ctx.canvas,X,Y+sh,Wd,Hd,X,Y,Wd,Hd);ctx.restore();return true};
+ window.hdSurfBent=c=>!!(hdStepAt(c-1)||hdStepAt(c));
+ window.hdSurfY=function(x,c){if(c==null)c=Math.floor(x/T);x=Math.max(c*T,Math.min(c*T+T,x));let y=SURF[c]*T;const up=[],lo2=[];
+  for(const s of [hdStepAt(c-1),hdStepAt(c)]){if(!s)continue;const u=(x-s.x0)/(s.d*s.w);if(Math.abs(u)>=1)continue;let lo=0,hi=1;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(bx(m)<u)lo=m;else hi=m}const t=(lo+hi)/2,v=s.ru*T+T*t*t*(3-2*t);(c===s.cl?lo2:up).push(v)}
+  for(const v of lo2)y=Math.min(y,v);for(const v of up)y=Math.max(y,v);return y};
+ let HB=null;window.hdBentHumus=function(g0,c,x,y,d1,d2,col){if(!HB||HB.width<T+4)HB=mkc(T+4,T*3);const g=HB.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,HB.width,HB.height);const oy=y-T;g.translate(-x,-oy);g.save();for(let sx=x;sx<x+T;sx+=2){const yy=hdSurfY(sx+1,c),dd=d1+(d2-d1)*(sx-x)/T+jd(sx,y+3)*5,gr=g.createLinearGradient(0,yy,0,yy+40);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(sx,yy,2,Math.max(4,dd))}g.restore();g0.save();g0.globalAlpha=.7;g0.drawImage(HB,x,oy);g0.restore()};
+ // hoge treden: ronde bovenhoek
+ function corners(){const c0=Math.max(1,Math.floor(cam.x/T)-2),c1=Math.min(W-3,Math.ceil((cam.x+view.w)/T)+2),out=[];
+  for(let c=c0;c<=c1;c++){const a=SURF[c],b=SURF[c+1];if(a==null||b==null||Math.abs(a-b)<2)continue;const d=a<b?1:-1,cu=d>0?c:c+1,cl=d>0?c+1:c,ru=Math.min(a,b);
+   if(!natT(cu,ru)||!natT(cu,ru+1)||solid(cu,ru-1)||solid(cl,ru)||solid(cl,ru+1)||solid(cl,ru-1))continue;if(typeof inLot==='function'&&(inLot(cu)||inLot(cl))&&ru+2>=S)continue;
+   out.push({x0:(c+1)*T,y0:ru*T,d,cu,ru,r:T*(SURF[cu-d]===ru?.45:.38)})}
+  return out}
+ const arcP=(p,k)=>{const {x0,y0,d,r}=k;p.moveTo(x0-d*r,y0);p.quadraticCurveTo(x0,y0,x0,y0+r)};
+ const on=()=>okPl()&&cam.y<S*T+T*4;
+ const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:['#5f9a2e','#2e4a14']};
+ const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=corners()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
+  ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
+  for(const k of L){arcP(ctx,k);ctx.lineTo(k.x0+k.d*1,k.y0+k.r);ctx.lineTo(k.x0+k.d*1,k.y0-1);ctx.closePath()}
+  ctx.clip('evenodd');let res;try{res=_dt.apply(this,arguments)}finally{ctx.restore()}
+  try{for(const k of L){const b=biomeOf(k.cu,k.ru),[gc,gd]=grassC(b),e=new Path2D();e.moveTo(k.x0-k.d*k.r-4*k.d,k.y0);arcP(e,k);
+    ctx.save();ctx.lineCap='round';ctx.strokeStyle=gd;ctx.globalAlpha=.4;ctx.lineWidth=6;ctx.translate(0,2.5);ctx.stroke(e);ctx.translate(0,-2.5);ctx.globalAlpha=.9;ctx.strokeStyle=gc;ctx.lineWidth=3.2;ctx.stroke(e);ctx.restore()}}catch(e){}
+  return res}}
 
 // ===== einde HD =====
 })();
