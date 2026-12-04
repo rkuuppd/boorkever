@@ -11937,6 +11937,44 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
     ctx.restore()}}catch(e){}
   return res}}
 
+// --- HD voor de nieuwe bazen: materiaal per planeet, donkere contour, zachte gloed (alle wachters behalve de 8 oude HD-bazen)
+{const OLD=new Set(['koningin','fladder','klont','rog','worm','kolos','zandworm','spin','veenreus','zeeslang']);
+ const fam=t=>{try{if(VW[t]||t==='galm'||t==='tweeling')return 'kristal';if(TW[t]||t==='inktvis'||t==='paling')return 'schub';if(isFW(t))return 'metaal';if(typeof BW!=='undefined'&&(BW[t]||t==='winterkern'||t==='vorstreus'||(typeof BX!=='undefined'&&BX[t])))return 'ijs';if(isNW(t))return 'veer';if((typeof isMW!=='undefined'&&isMW(t))||t==='lichtvreter'||(typeof MX!=='undefined'&&MX[t]))return 'zwam'}catch(e){}return 'kristal'};
+ const GLOW={kristal:.035,schub:.03,metaal:0,ijs:.04,veer:.04,zwam:.05};
+ let BC=null,BG2=null,QC=null,QG=null;const TEX={};
+ function tex(f){if(TEX[f])return TEX[f];const N=128,c=mkc(N),g=c.getContext('2d'),R=rng(f.length*977+13);
+  if(f==='metaal'){for(let y=0;y<N;y+=2){g.fillStyle=`rgba(255,255,255,${.03+R()*.07})`;g.fillRect(0,y,N,1)}for(let k=0;k<40;k++){g.fillStyle=`rgba(${120+R()*60|0},${50+R()*30|0},20,${.2+R()*.25})`;g.beginPath();g.arc(R()*N,R()*N,.6+R()*2.2,0,6.283);g.fill()}for(let k=0;k<14;k++){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(R()*N,R()*N,1.2,0,6.283);g.fill();}}
+  else if(f==='schub'){for(let y=0;y<N+8;y+=8)for(let x=(y/8%2)*6;x<N+12;x+=12){g.strokeStyle='rgba(0,20,30,.28)';g.lineWidth=1;g.beginPath();g.arc(x,y,6,0,Math.PI);g.stroke();g.strokeStyle='rgba(220,255,255,.18)';g.beginPath();g.arc(x,y-1.5,5,.3,Math.PI-.3);g.stroke()}}
+  else if(f==='ijs'){for(let k=0;k<60;k++){g.fillStyle=`rgba(255,255,255,${.2+R()*.5})`;g.beginPath();g.arc(R()*N,R()*N,.4+R()*1.1,0,6.283);g.fill()}g.strokeStyle='rgba(255,255,255,.22)';for(let k=0;k<7;k++){let x=R()*N,y=R()*N;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=(R()-.5)*30;y+=(R()-.5)*30;g.lineTo(x,y)}g.stroke()}}
+  else if(f==='veer'){for(let k=0;k<70;k++){const x=R()*N,y=R()*N,l=6+R()*10,a=-.6+R()*.3;g.strokeStyle=R()<.5?'rgba(255,255,255,.16)':'rgba(40,30,70,.16)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+2,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}}
+  else if(f==='zwam'){for(let k=0;k<55;k++){const x=R()*N,y=R()*N,r=1+R()*3.2;g.fillStyle='rgba(20,10,30,.22)';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.fillStyle='rgba(230,255,240,.14)';g.beginPath();g.arc(x-r*.3,y-r*.35,r*.45,0,6.283);g.fill()}for(let k=0;k<18;k++){g.fillStyle='rgba(170,255,210,.22)';g.beginPath();g.arc(R()*N,R()*N,.6+R()*.9,0,6.283);g.fill()}}
+  else{for(let k=0;k<26;k++){const x=R()*N,y=R()*N,s=8+R()*16;g.fillStyle=R()<.5?'rgba(255,255,255,.13)':'rgba(30,10,50,.13)';g.beginPath();g.moveTo(x,y-s*.6);g.lineTo(x+s*.5,y+s*.4);g.lineTo(x-s*.5,y+s*.3);g.closePath();g.fill()}}
+  return TEX[f]=g.createPattern(c,'repeat')}
+ const _db=drawBoss;drawBoss=function(){if(!HD||GFXLO||!boss||OLD.has(boss.type)||launch)return _db.apply(this,arguments);
+  const main=ctx,cw=main.canvas.width,ch=main.canvas.height,m=main.getTransform(),f=fam(boss.type);
+  if(!BC||BC.width!==cw||BC.height!==ch){BC=mkc(cw,ch);BG2=BC.getContext('2d');QC=mkc(Math.max(1,cw>>2),Math.max(1,ch>>2));QG=QC.getContext('2d')}
+  BG2.setTransform(1,0,0,1,0,0);BG2.globalAlpha=1;BG2.globalCompositeOperation='source-over';BG2.clearRect(0,0,cw,ch);BG2.setTransform(m);
+  ctx=BG2;let res;try{res=_db.apply(this,arguments)}finally{ctx=main}
+  // materiaal: fijne textuur die meebeweegt met de baas
+  BG2.save();BG2.globalCompositeOperation='source-atop';const P=tex(f);P.setTransform(new DOMMatrix([.7,0,0,.7,boss.x||0,boss.y||0]));BG2.fillStyle=P;BG2.fillRect(cam.x-50,cam.y-50,view.w+100,view.h+100);BG2.restore();
+  // volume: donkere band langs de rand rechtsonder en een lichte band linksboven (zacht, op kwart resolutie)
+  {const sc0=m.a||1,qw=QC.width,qh=QC.height;if(!BC.__e||BC.__e.width!==qw||BC.__e.height!==qh){BC.__e=mkc(qw,qh);BC.__eg=BC.__e.getContext('2d')}const E=BC.__e,EG=BC.__eg,k=qw/cw;
+   const band=(dx,dy,col,a)=>{EG.setTransform(1,0,0,1,0,0);EG.globalCompositeOperation='source-over';EG.clearRect(0,0,qw,qh);EG.drawImage(BC,0,0,qw,qh);EG.globalCompositeOperation='source-in';EG.fillStyle=col;EG.fillRect(0,0,qw,qh);
+    EG.globalCompositeOperation='destination-out';EG.drawImage(BC,dx*sc0*k,dy*sc0*k,qw,qh);BG2.save();BG2.setTransform(1,0,0,1,0,0);BG2.globalCompositeOperation='source-atop';BG2.globalAlpha=a;BG2.drawImage(E,0,0,cw,ch);BG2.restore()};
+   band(-5,-6,f==='ijs'?'#1a3050':f==='veer'?'#1c1436':f==='zwam'?'#120a1c':'#180c06',.55);band(4,4,f==='ijs'?'#ffffff':f==='metaal'?'#fff4e0':'#fff8ec',.32)}
+  main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha=1;
+  // donkere contour: silhouet in vier richtingen achter de baas
+  QG.setTransform(1,0,0,1,0,0);QG.globalCompositeOperation='source-over';QG.clearRect(0,0,QC.width,QC.height);QG.drawImage(BC,0,0,QC.width,QC.height);
+  const sc=m.a||1,o=Math.max(1,1.4*sc);main.globalAlpha=.75;
+  if(!TEX.dark){TEX.dark=mkc(1,1)}
+  // contour via een donker gekleurde kopie
+  if(!BC.__d||BC.__d.width!==cw||BC.__d.height!==ch){BC.__d=mkc(cw,ch);BC.__dg=BC.__d.getContext('2d')}const D=BC.__d,DG=BC.__dg;DG.setTransform(1,0,0,1,0,0);DG.globalCompositeOperation='source-over';DG.clearRect(0,0,cw,ch);DG.drawImage(BC,0,0);DG.globalCompositeOperation='source-in';DG.fillStyle=f==='ijs'?'#0e1a2a':f==='veer'?'#140f24':f==='zwam'?'#0c0614':'#120a06';DG.fillRect(0,0,cw,ch);
+  if(f!=='ijs')for(const [dx,dy] of[[o,0],[-o,0],[0,o],[0,-o]])main.drawImage(D,dx,dy);
+  main.globalAlpha=1;main.drawImage(BC,0,0);
+  // zachte gloed (kwart resolutie, dus vanzelf wazig)
+  if(GLOW[f]){main.globalCompositeOperation='lighter';main.globalAlpha=GLOW[f];main.drawImage(QC,-2*sc,-2*sc,cw+4*sc,ch+4*sc)}
+  main.restore();return res}}
+
 // ===== einde HD =====
 })();
 
