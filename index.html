@@ -8316,6 +8316,46 @@ function crPanel(){const D=CRT.find(x=>x.ty===panelArg),q=crS()[D.ty]||{},done=q
 {const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]==='bx'&&q[1]==='cr'){const D=CRT.find(x=>x.ty===panelArg),s=D&&crS()[D.ty];if(!s||!s.home)return;
  if(q[2]==='gift'&&s.day!==dayN()){s.day=dayN();const what=D.give(s.happy?2:1);sfx('buy');toast(D.n+' geeft je '+what+'.','good');updateHUD()}renderPanel();return}return _bx(a)}}
 
+// ===== bouw7: stadsgrond en welkomstborden (deel E) + rechthoek-gereedschap (deel D) =====
+// De stad op Aarde groeit naar buiten met haar titel. Huizen voor stadsbewoners moeten binnen de stadsgrond staan.
+function cityBounds(){let lv=0;try{lv=townLv()}catch(e){}return [X0-140-lv*30,X0+280+lv*30]}
+function cityName(){const D=G&&G.dp;return (D&&D._name)||'Boorstad'}
+// welkomstborden aan beide kanten van de stad, met naam en titel
+function cityDraw(){if(CURPL!==0||!G||!G.build||!G.dp)return;let lv=0;try{lv=townLv()}catch(e){}const [a,b]=cityBounds(),nm=cityName(),tl=TOWN[lv][1];
+ for(const [c,side] of [[a,-1],[b,1]]){const x=(c+.5)*T,gy=Math.min(S,SURF[c]||S)*T;if(x<cam.x-200||x>cam.x+view.w+200)continue;
+  // paal en bord
+  ctx.fillStyle='#5a3a20';ctx.fillRect(x-3,gy-78,6,78);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+1,gy-78,2,78);
+  sign(x,gy-86,nm.toUpperCase(),Math.max(110,nm.length*11+34));
+  ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';const w=ctx.measureText(tl).width+14;ctx.fillStyle='rgba(30,20,12,.85)';ctx.fillRect(x-w/2,gy-66,w,16);
+  ctx.fillStyle='#ffd890';ctx.fillText(tl,x,gy-54);
+  if(lv>0){ctx.fillStyle='#c8a040';for(let k=0;k<lv;k++){const sx=x-(lv-1)*6+k*12;ctx.beginPath();ctx.moveTo(sx,gy-46);ctx.lineTo(sx+3,gy-40);ctx.lineTo(sx-3,gy-40);ctx.closePath();ctx.fill()}}}}
+{const _db=drawBuildings;drawBuildings=function(nt){_db(nt);try{cityDraw()}catch(e){}}}
+// stadsgrond zichtbaar in bouwmodus: een zachte gouden rand op de grond
+{const _dg=drawGhost;drawGhost=function(){_dg();if(!buildMode||!G.build||CURPL!==0)return;const [a,b]=cityBounds();ctx.save();ctx.strokeStyle='rgba(255,214,120,.35)';ctx.lineWidth=2;ctx.setLineDash([10,8]);
+ for(const c of [a,b+1]){const x=c*T;ctx.beginPath();ctx.moveTo(x,S*T);ctx.lineTo(x,(S-bwHigh())*T);ctx.stroke()}ctx.restore()}}
+// naam van de stad kiezen in het stadhuis
+{const _dp=dpPanel;dpPanel=function(){let h=_dp();const P=DP.find(x=>x.id===panelArg);if(!P||P.id!=='stadhuis'||!dpDone('stadhuis'))return h;
+ const row=`<div class="row"><div><b>Naam van de stad</b><small>Staat op de welkomstborden aan beide kanten van de stad.</small><input id="cityNameIn" maxlength="18" value="${cityName().replace(/"/g,'')}" style="margin-top:6px;width:100%;max-width:240px;font:600 15px var(--fb);padding:6px 8px;border-radius:7px;border:1px solid #6e5541;background:#1a130e;color:var(--text)"></div><button class="btn" data-act="bx:city:name">Opslaan</button></div>`;
+ const i=h.indexOf('<div class="rows">');return i>=0?h.slice(0,i+18)+row+h.slice(i+18):h+row}}
+{const _bx=bxAct;bxAct=function(a){if(a==='bx:city:name'){const el=document.getElementById('cityNameIn');const v=(el&&el.value||'').replace(/[<>&"]/g,'').trim().slice(0,18);if(v){dpS()._name=v;sfx('buy');toast('Welkom in '+v+'!','good')}renderPanel();return}return _bx(a)}}
+
+// ---------- rechthoek: sleep van hoek naar hoek en de hele rechthoek wordt gevuld (of opgepakt) ----------
+let RECT=false,RCT=null;
+{const _bl=bpLine;bpLine=function(c,r){if(!RECT||!BP)return _bl(c,r);RCT={a:BP.sc,b:BP.sr,c,r,mode:BP.mode};return[]}}
+function rectCells(R){const out=[],c0=Math.min(R.a,R.c),c1=Math.max(R.a,R.c),r0=Math.min(R.b,R.r),r1=Math.max(R.b,R.r);if((c1-c0+1)*(r1-r0+1)>160)return null;
+ for(let r=r1;r>=r0;r--)for(let c=c0;c<=c1;c++)out.push([c,r]);return out}
+{const cv=document.getElementById('cv');cv.addEventListener('pointerup',()=>{if(!RECT||!RCT)return;const R=RCT;RCT=null;const cells=rectCells(R);if(!cells){hint('Die rechthoek is te groot. Maximaal 160 vakken in één keer.');return}
+ let n=0;for(const [c,r] of cells){if(R.mode==='pick'?doPick(c,r):doPlace(c,r))n++}if(n)sfx('click')})}
+{const _dg=drawGhost;drawGhost=function(){_dg();if(!RECT||!RCT||!buildMode)return;const c0=Math.min(RCT.a,RCT.c),c1=Math.max(RCT.a,RCT.c),r0=Math.min(RCT.b,RCT.r),r1=Math.max(RCT.b,RCT.r),big=(c1-c0+1)*(r1-r0+1)>160;
+ ctx.save();ctx.fillStyle=big?'rgba(255,90,74,.12)':RCT.mode==='pick'?'rgba(255,210,74,.14)':'rgba(116,220,150,.14)';ctx.fillRect(c0*T,r0*T,(c1-c0+1)*T,(r1-r0+1)*T);
+ ctx.strokeStyle=big?'#ff5a4a':RCT.mode==='pick'?'#ffd24a':'#74dc96';ctx.lineWidth=2.5;ctx.setLineDash([8,6]);ctx.strokeRect(c0*T+1,r0*T+1,(c1-c0+1)*T-2,(r1-r0+1)*T-2);
+ ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(20,14,10,.85)';const t=(c1-c0+1)+' × '+(r1-r0+1),w=ctx.measureText(t).width+12;ctx.fillRect((c0+c1+1)/2*T-w/2,r0*T-20,w,16);ctx.fillStyle='#ffe6a0';ctx.fillText(t,(c0+c1+1)/2*T,r0*T-8);ctx.restore()}}
+// knop in de bouwbalk
+{const _rb=renderBuildUI;renderBuildUI=function(){_rb.apply(this,arguments);const el=document.getElementById('buildUI');if(!el||el.hidden||!buildMode)return;const tl=el.querySelector('.btl');if(!tl||tl.querySelector('[data-rect]'))return;
+ const b=document.createElement('button');b.dataset.rect='1';b.title='Rechthoek: sleep van hoek naar hoek';if(RECT)b.className='sel';b.innerHTML='<i class="ic rect"></i><em>Vlak</em>';tl.appendChild(b)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#buildUI [data-rect]');if(!b)return;e.stopPropagation();try{audio()}catch(_){}RECT=!RECT;sfx('click');hint(RECT?'Vlak bouwen aan: sleep van de ene hoek naar de andere. Met Oppak haal je een hele rechthoek weg.':'Vlak bouwen uit: je legt weer rijen.');renderBuildUI()},true);
+{const st=document.createElement('style');st.textContent='#buildUI i.rect{background:none;border:2px dashed #9affc0;border-radius:2px;width:15px;height:12px}';document.head.appendChild(st)}
+
 // ===== bouw-blok einde =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
