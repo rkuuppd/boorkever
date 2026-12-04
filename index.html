@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
 
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="obKeyCss">#openBtn .obKey{display:inline-block;min-width:1.5em;padding:0 .35em;margin-right:.55em;border-radius:5px;background:rgba(40,22,4,.85);color:#ffe2a0;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.25);text-align:center}</style></head><body>
 
@@ -9663,6 +9663,89 @@ var BAL=(function(){
  return {wf,hf,TEMPO,sync,dmgAt};
 })();
 // ===== balans-blok einde =====
+// ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
+// Veyra: Ringregen (ringscherf valt), Thalassa: Vloedgolf (schelpenkist spoelt aan), Ferrum: Raderzon (vonkkern valt),
+// Nimbus: Stormnacht (vijf stormparels). Alles zacht gloeiend, nooit flitsen of knipperen.
+const WND={
+ 1:{k:'ringregen',n:'Ringregen',gift:'Ringscherf',col:'#8ff0e8',ores:[38,39,40],start:'Er vallen lichtsporen uit de ring van Veyra. Kijk omhoog…',land:'Een ringscherf is neergekomen'},
+ 2:{k:'vloedgolf',n:'Vloedgolf',gift:'Schelpenkist',col:'#9fe6ff',ores:[91,92,93],start:'Een vloedgolf rolt door Thalassa. Hou je vast…',land:'De golf heeft een schelpenkist laten aanspoelen'},
+ 3:{k:'raderzon',n:'Raderzon',gift:'Vonkkern',col:'#ffb060',ores:[96,97,98],start:'Een reusachtig tandwiel schuift voor de zon van Ferrum. Er valt iets uit de hemel…',land:'Een vonkkern is neergekomen'},
+ 4:{k:'stormnacht',n:'Stormnacht',gift:'Stormparel',col:'#c8b8ff',ores:[101,102,103],start:'Stormnacht. De wolken worden donker en overal zweven stormparels.',land:''}};
+const WND_D=55;let wndFall=null,wndA=0,wndLT=0;
+function wndS(){if(!G.wnd||typeof G.wnd!=='object')G.wnd={next:240+Math.random()*120};return G.wnd}
+function wndPC(){return Math.floor((G.p.x+PW/2)/T)}
+function wndSurfSpot(){const pc=wndPC();for(let i=0;i<40;i++){const c=Math.max(4,Math.min(W-5,pc+(Math.random()<.5?-1:1)*(18+Math.floor(Math.random()*45))));if(inLot(c)||inLot(c-1)||inLot(c+1))continue;
+ let r=(SURF[c]==null?S:SURF[c])-4;let n=0;while(r<S+6&&!solid(c,r)&&n<60){r++;n++}if(solid(c,r)&&!solid(c,r-1))return{c,r:r-1}}return null}
+function wndNearSpot(minD,maxD){const pc=wndPC(),pr=Math.floor((G.p.y+PH/2)/T);for(let i=0;i<80;i++){const c=Math.max(3,Math.min(W-4,pc+(Math.random()<.5?-1:1)*(minD+Math.floor(Math.random()*(maxD-minD)))));
+ for(let d=0;d<24;d++){for(const r of[pr+d,pr-d]){if(r<2||r>=H-2)continue;if(!solid(c,r)&&solid(c,r+1)&&!solid(c,r-1))return{c,r}}}}return null}
+function wndOpenSpot(sp){sp=sp||28;const pc=wndPC(),pr=Math.floor((G.p.y+PH/2)/T);for(let i=0;i<80;i++){const c=pc+Math.round((Math.random()-.5)*sp),r=pr+Math.round((Math.random()-.75)*10);if(c<3||c>W-4||r<2||r>=H-2)continue;
+ if(!solid(c,r)&&!solid(c,r-1)&&!solid(c+1,r)&&!solid(c-1,r)&&Math.abs(c-pc)>3)return{c,r}}return null}
+function wndDir(c){const dc=c-wndPC();return Math.abs(dc)<3?'vlak bij je':fmtM(Math.abs(dc)*M_PER)+' naar '+(dc<0?'links':'rechts')}
+function wndStart(){const w=wndS(),D=WND[CURPL];w.k=D.k;w.pl=CURPL;w.t=WND_D;w.gift=null;w.orbs=null;w.waveX=null;sfx('mission');toast(D.start,'good');
+ if(CURPL===1||CURPL===3){const s=wndSurfSpot();if(s)wndFall={c:s.c,r:s.r,x:(s.c+.5)*T+(Math.random()<.5?-1:1)*360,y:Math.min(cam.y,S*T)-8*T,pl:CURPL}}
+ else if(CURPL===2){w.waveX=0}
+ else if(CURPL===4){const o=[];for(let i=0;i<5;i++){const s=wndOpenSpot(26);if(s)o.push({x:(s.c+.5)*T,y:(s.r+.5)*T,ph:Math.random()*6})}w.orbs=o;w.orbT=WND_D+30}
+ (G.stats.wonders=G.stats.wonders||{})[D.k]=(G.stats.wonders[D.k]||0)+1}
+function wndGift(c,r){const w=wndS(),D=WND[CURPL];w.gift={c,r,t:420,pl:CURPL};toast(D.land+', '+wndDir(c)+(CURPL===2?'':' aan de oppervlakte')+'. Volg de zachte pijl.','good')}
+function wndReward(frac,noOre){const D=WND[CURPL];let got=[];const n=noOre?0:frac<1?1:3;
+ for(let i=0;i<n;i++){const id=D.ores[Math.min(D.ores.length-1,Math.floor(Math.random()*D.ores.length*(i?1:.67)))];if(addCargo(id,ORES[id].v))got.push(ORES[id].n.toLowerCase());else{G.store=G.store||{};G.store[id]=(G.store[id]||0)+1;got.push(ORES[id].n.toLowerCase()+' (naar je opslag)')}}
+ const cash=Math.round((900+700*CURPL)*frac/10)*10;G.cash+=cash;G.stats.earned=(G.stats.earned||0)+cash;return{cash,got}}
+function wndTick(dt){if(!G||!G.p)return;const w=wndS();
+ if(w.gift&&w.gift.pl!==CURPL)w.gift=null;if(w.pl!==CURPL){w.k=null;w.orbs=null;w.waveX=null;wndFall=null}
+ const D=WND[CURPL];if(!D||launch)return;
+ if(w.k){w.t-=dt;if(w.t<=0){w.k=null;w.waveX=null}}
+ if(!w.k&&!w.gift&&!(w.orbs&&w.orbs.length)&&!wndFall&&ov.hidden&&!boss){w.next=(w.next==null?240:w.next)-dt;if(w.next<=0){w.next=420+Math.random()*300;wndStart()}}
+ const p=G.p,tx=p.x+PW/2,ty=p.y+PH/2;
+ // vallende scherf/kern
+ if(wndFall){const f=wndFall,gy=(f.r+1)*T-10,tx2=(f.c+.5)*T;f.y+=300*dt;f.x+=(tx2-f.x)*Math.min(1,dt*1.1);if(Math.random()<.9)P({x:f.x+(Math.random()-.5)*6,y:f.y,vx:(Math.random()-.5)*20,vy:-30,life:.9,col:D.col,s:2.6,g:false});
+  if(f.y>=gy){wndFall=null;burst(tx2,gy,D.col,14,140,false);ring(tx2,gy,46,D.col,.7);shake=Math.max(shake,2);sfx('thud');wndGift(f.c,f.r)}}
+ // vloedgolf: brede band die door het beeld trekt en zachtjes duwt
+ if(w.waveX!=null&&w.k){w.waveX+=dt/11;const bx=cam.x+(w.waveX*1.4-.2)*view.w;if(Math.abs(bx-tx)<view.w*.12&&ov.hidden){const nx=p.x+70*dt,c=Math.floor((nx+PW)/T);if(!solid(c,Math.floor((p.y+2)/T))&&!solid(c,Math.floor((p.y+PH-2)/T)))p.x=nx}
+  if(Math.random()<dt*20)P({x:bx+(Math.random()-.5)*80,y:cam.y+Math.random()*view.h,vx:120,vy:-20-Math.random()*30,life:1.6,col:'rgba(220,250,255,.8)',s:2,g:false});
+  if(w.waveX>=1){w.waveX=null;const s=wndOpenSpot();if(s)wndGift(s.c,s.r)}}
+ // geschenk oppakken
+ if(w.gift){const g=w.gift;g.t-=dt;const gx=(g.c+.5)*T,gy=(g.r+.6)*T;if(g.t<=0){w.gift=null}else if(Math.hypot(gx-tx,gy-ty)<30&&ov.hidden){const R=wndReward(1);w.gift=null;sfx('chest');burst(gx,gy,D.col,22,170,false);ring(gx,gy,60,D.col,.8);
+  toast(D.gift+' geopend: '+fmt(R.cash)+' en '+R.got.join(', ')+'.','good');updateHUD()}}
+ // stormparels
+ if(w.orbs&&w.orbs.length){w.orbT-=dt;if(w.orbT<=0){w.orbs=[];toast('De stormparels lossen op in de wind.')}else{w.orbs=w.orbs.filter(o=>{if(Math.hypot(o.x-tx,o.y+Math.sin(G.time*1.4+o.ph)*5-ty)<30&&ov.hidden){const R=wndReward(.15,1);sfx('pick');burst(o.x,o.y,D.col,12,120,false);ring(o.x,o.y,36,D.col,.6);const left=w.orbs.length-1;
+   if(left===0){const B=wndReward(1);toast('Alle stormparels! '+fmt(R.cash+B.cash)+' en '+B.got.join(', ')+'.','good')}else toast('Stormparel: '+fmt(R.cash)+'. Nog '+left+'.','good');updateHUD();return false}return true})}}}
+// ---- tekenen
+function wndSky(){if(!G||!WND[CURPL])return;const w=G.wnd;if(!w||!w.k||w.pl!==CURPL)return;const a=Math.min(1,(WND_D-w.t)/4,w.t/6);if(a<=0||cam.y>S*T)return;const t=G.time,x0=cam.x,y0=cam.y,vw=view.w,vh=Math.min(view.h,S*T-cam.y+40);ctx.save();
+ {const c0=Math.max(0,Math.floor(x0/T)-1),c1=Math.min(W-1,Math.ceil((x0+vw)/T)+1);ctx.beginPath();ctx.moveTo(c0*T,y0-10);for(let c=c0;c<=c1;c++){const sy=Math.min(SURF[c]==null?S:SURF[c],S)*T;ctx.lineTo(c*T,sy);ctx.lineTo((c+1)*T,sy)}ctx.lineTo((c1+1)*T,y0-10);ctx.closePath();ctx.clip()}
+ if(CURPL===1){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3*a;ctx.drawImage(glow('#8ff0e8'),x0+vw*.1,y0-vh*.35,vw*.8,vh*.95);ctx.globalCompositeOperation='source-over';ctx.lineCap='round';
+  for(let i=0;i<11;i++){const sp=.05+(i%4)*.012,ph=(t*sp+i*.137)%1,sx=x0+((i*0.211+.08)%1)*vw+ph*vw*.3,sy=y0+ph*vh*.75,L=90+(i%3)*30,fa=a*Math.min(1,ph*6)*(1-ph);
+   const g=ctx.createLinearGradient(sx,sy,sx-L,sy-L*.66);g.addColorStop(0,'rgba(225,255,252,'+(.9*fa)+')');g.addColorStop(1,'rgba(143,240,232,0)');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-L,sy-L*.66);ctx.stroke();
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8*fa;ctx.drawImage(glow('#bff8f2'),sx-12,sy-12,24,24);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+ else if(CURPL===3){const cx=x0+vw*.6,cy=y0+vh*.3,R=Math.min(vw,vh)*.17;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.45*a;ctx.drawImage(glow('#ffb060'),cx-R*2.4,cy-R*2.4,R*4.8,R*4.8);ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=.72*a;ctx.translate(cx,cy);ctx.rotate(t*.08);ctx.fillStyle='#2a1c14';ctx.beginPath();for(let i=0;i<24;i++){const an=i/24*6.283,rr2=i%2?R:R*1.12;ctx.lineTo(Math.cos(an)*rr2,Math.sin(an)*rr2)}ctx.closePath();ctx.fill();ctx.fillStyle='#3a2a1e';ctx.beginPath();ctx.arc(0,0,R*.32,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(255,190,110,'+(.5*a)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R*1.13,0,6.283);ctx.stroke()}
+ ctx.restore()}
+function wndFront(){if(!G||!G.wnd||!WND[CURPL])return;const w=G.wnd,D=WND[CURPL],t=G.time;try{wndSky()}catch(e){}ctx.save();
+ // stormnacht: donkere lucht met zacht ademende wolkengloed
+ if(CURPL===4&&w.k&&w.pl===4){const a=Math.min(1,(WND_D-w.t)/5,w.t/6);ctx.globalAlpha=.48*a;ctx.fillStyle='#1a1a3e';ctx.fillRect(cam.x,cam.y,view.w,view.h);ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<4;i++){const gx=cam.x+((i*.27+.1)%1)*view.w,gy=cam.y+view.h*(.15+.12*(i%2)),br=.5+.5*Math.sin(t*.9+i*1.7);ctx.globalAlpha=.22*a*br;ctx.drawImage(glow('#b8a8ff'),gx-200,gy-110,400,220)}ctx.globalCompositeOperation='source-over'}
+ // vloedgolf: brede lichtband
+ if(CURPL===2&&w.waveX!=null&&w.k){const bx=cam.x+(w.waveX*1.4-.2)*view.w,bw=view.w*.22;const g=ctx.createLinearGradient(bx-bw,0,bx+bw,0);g.addColorStop(0,'rgba(160,230,255,0)');g.addColorStop(.5,'rgba(200,245,255,.2)');g.addColorStop(1,'rgba(160,230,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(bx-bw,cam.y,bw*2,view.h)}
+ // vallend object
+ if(wndFall){const f=wndFall;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8;ctx.drawImage(glow(D.col),f.x-24,f.y-24,48,48);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;wndIcon(f.x,f.y,1)}
+ // geschenk
+ if(w.gift&&w.gift.pl===CURPL){const g=w.gift,gx=(g.c+.5)*T,gy=(g.r+1)*T,b=Math.sin(t*1.6)*2,fade=Math.min(1,g.t/20);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.4+.12*Math.sin(t*1.3))*fade;ctx.drawImage(glow(D.col),gx-40,gy-56,80,80);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;wndIcon(gx,gy-14+b,0)}
+ // stormparels
+ if(w.orbs)for(const o of w.orbs){const oy=o.y+Math.sin(t*1.4+o.ph)*5;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.15*Math.sin(t*1.1+o.ph);ctx.drawImage(glow('#d8c8ff'),o.x-40,oy-40,80,80);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  const g=ctx.createRadialGradient(o.x-3,oy-4,1,o.x,oy,11);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#e0d8ff');g.addColorStop(1,'#8a78d8');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,oy,10.5,0,6.283);ctx.fill()}
+ ctx.restore();wndArrow()}
+function wndIcon(x,y,falling){ctx.save();ctx.translate(x,y);if(falling)ctx.rotate(G.time*2);
+ if(CURPL===1){ctx.fillStyle='#bff8f2';ctx.strokeStyle='#2a6a68';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(7,-2);ctx.lineTo(3,11);ctx.lineTo(-5,8);ctx.lineTo(-7,-3);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(3,-2);ctx.lineTo(-1,4);ctx.closePath();ctx.fill()}
+ else if(CURPL===2){ctx.fillStyle='#f4d8c8';ctx.strokeStyle='#7a4a3a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-12,6);ctx.quadraticCurveTo(0,-16,12,6);ctx.closePath();ctx.fill();ctx.stroke();for(const dx of[-6,0,6]){ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(dx*1.4,-7);ctx.stroke()}ctx.fillStyle='#c89a7a';ctx.fillRect(-12,5,24,5);ctx.strokeRect(-12,5,24,5);ctx.fillStyle='#ffe8a0';ctx.beginPath();ctx.arc(0,7.5,1.8,0,6.283);ctx.fill()}
+ else if(CURPL===3){ctx.fillStyle='#c8964a';ctx.strokeStyle='#4a2e14';ctx.lineWidth=1.2;rr(ctx,-7,-11,14,22,4);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd090';ctx.beginPath();ctx.arc(0,0,4.2,0,6.283);ctx.fill();ctx.fillStyle='#ff9a40';ctx.beginPath();ctx.arc(0,0,2.2,0,6.283);ctx.fill();ctx.fillStyle='#7a5a30';ctx.fillRect(-7,-6,14,2);ctx.fillRect(-7,5,14,2)}
+ ctx.restore()}
+function wndArrow(){const w=G.wnd;let tx=null,ty=null;if(w.gift&&w.gift.pl===CURPL){tx=(w.gift.c+.5)*T;ty=(w.gift.r+.5)*T}else if(wndFall)return;else return;
+ const sx=tx-cam.x,sy=ty-cam.y;if(sx>20&&sx<view.w-20&&sy>20&&sy<view.h-20)return;const cx=view.w/2,cy=view.h/2,an=Math.atan2(sy-cy,sx-cx),m=60,
+ k=Math.min((cx-m)/Math.abs(Math.cos(an)||1e-3),(cy-m)/Math.abs(Math.sin(an)||1e-3)),ax=cam.x+cx+Math.cos(an)*k,ay=cam.y+cy+Math.sin(an)*k,col=WND[CURPL].col;
+ ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.1*Math.sin(G.time*1.5);ctx.drawImage(glow(col),-26,-26,52,52);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}
+{const _u=update;update=function(dt){_u(dt);try{wndTick(dt)}catch(e){console.error("wnd",e)}}}
+{const _bf=drawBaseFront;drawBaseFront=function(){_bf.apply(this,arguments);try{wndFront()}catch(e){}}}
+
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -11781,8 +11864,6 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
 })();
 // ===== einde COOP =====
 </script>
-</body></html>
-
 <script>
 (function(){
  function go(){var parts=document.querySelectorAll('script[type="text/bk-game"]');
@@ -11792,3 +11873,4 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
  requestAnimationFrame(function(){setTimeout(go,30)});})();
 </script>
 </body></html>
+
