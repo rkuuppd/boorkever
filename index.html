@@ -1,5 +1,6 @@
 
 
+
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="obKeyCss">#openBtn .obKey{display:inline-block;min-width:1.5em;padding:0 .35em;margin-right:.55em;border-radius:5px;background:rgba(40,22,4,.85);color:#ffe2a0;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.25);text-align:center}</style></head><body>
 
 
@@ -9746,6 +9747,19 @@ function wndArrow(){const w=G.wnd;let tx=null,ty=null;if(w.gift&&w.gift.pl===CUR
 {const _u=update;update=function(dt){_u(dt);try{wndTick(dt)}catch(e){console.error("wnd",e)}}}
 {const _bf=drawBaseFront;drawBaseFront=function(){_bf.apply(this,arguments);try{wndFront()}catch(e){}}}
 
+// ===== v45: meldingen rustiger en beter leesbaar
+// Leestijd naar lengte, geen dubbele meldingen, korte pauze ertussen, en bij een lange rij gaan ze iets sneller (nooit te kort).
+{let cur=null,gapUntil=0;const el=document.getElementById('toast');
+ const readT=(m,k)=>{const w=String(m).trim().split(/\s+/).length;return Math.max(2600,Math.min(7500,1400+w*330))+(k==='danger'?500:0)};
+ toast=function(msg,kind=''){msg=String(msg==null?'':msg);if(!msg)return;if(cur&&cur.msg===msg){cur.until=Math.max(cur.until,performance.now()+1500);return}
+  if(toastQ.some(q=>q.msg===msg))return;toastQ.push({msg,kind});
+  while(toastQ.length>5){const i=toastQ.findIndex(q=>!q.kind);toastQ.splice(i>=0?i:0,1)}};
+ function tick(){try{toastT=1e9;const now=performance.now();
+  if(cur){const busy=toastQ.length;if(busy>=2)cur.until=Math.min(cur.until,Math.max(cur.shown+Math.max(2200,readT(cur.msg,cur.kind)*(busy>=3?.55:.75)),now));
+   if(now>=cur.until){el.style.opacity=0;cur=null;gapUntil=now+380}}
+  else if(now>=gapUntil&&toastQ.length){const q=toastQ.shift();el.textContent=q.msg;el.className=q.kind;el.style.opacity=1;cur={msg:q.msg,kind:q.kind,shown:now,until:now+readT(q.msg,q.kind)}}}catch(e){}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)}
+
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -11953,4 +11967,5 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
  requestAnimationFrame(function(){setTimeout(go,30)});})();
 </script>
 </body></html>
+
 
