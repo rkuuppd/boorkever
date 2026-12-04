@@ -9721,7 +9721,8 @@ var BAL=(function(){
  // bazen per wereld: wachters met poort (op volgorde van diepte), zijwachters, eindbaas
  const W={1:{tab:typeof VW!=='undefined'?VW:{},end:'koningin',ed:560},2:{tab:typeof TW!=='undefined'?TW:{},end:'inktvis',ed:880},
   3:{tab:typeof FW!=='undefined'?FW:{},side:typeof FW2!=='undefined'?FW2:{},end:'uurwerk',ed:560},4:{tab:typeof NW!=='undefined'?NW:{},side:typeof NW2!=='undefined'?NW2:{},end:'stormoog',ed:560},
-  5:{tab:typeof BW!=='undefined'?BW:{},end:'winterkern',ed:560}};
+  5:{tab:typeof BW!=='undefined'?BW:{},side:typeof BX!=='undefined'?BX:{},end:'winterkern',ed:560}};
+ // Mycora (6) zet zijn eigen waarden in myc_echo.js volgens deze regels (hp0 gezet); gemeten 4 dec: opbrengst binnen 6% van de curve.
  const DK={};
  const set=(k,hp,rw)=>{const B=BOSSES[k];if(!B||B.hp0!=null||!(hp>0))return;B.hp0=B.hp;B.rw0=B.reward;B.hp=hp;B.reward=rw};
  const mid=w=>w.d?(w.d[0]+w.d[1])/2:(w.gate||300)-40;
