@@ -1548,7 +1548,7 @@ const c0=Math.floor(cam.x/T)-1,c1=Math.ceil((cam.x+view.w)/T)+1,r0=Math.max(0,Ma
   let img;switch(t){case AIR:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null}else img=tl.tun[b][v&1];break;case DIRT:img=r===SURF[c]?(tl.grass[b]||tl.grass[0]):tl.dirt[b][dv];break;case SKYDIRT:img=tl.dirt[SKYB][dv];break;case SKYGRASS:img=tl.grass[6];break;case ROCK:img=HD?hdBare("r",b,0,dv):tl.rock[b][(hash(c,r,29)*3)|0];break;case LOOSE:img=HD?hdLoose(b,!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1)),dv):tl.loose[b];break;case GAS:img=tl.gas[b];break;case LAVA:img=(CURPL&&CURPL<3?tl.acid:tl.lava)[(lf+v)%3];break;
    case CONCRETE:img=tl.concrete;break;case BEDROCK:img=tl.bedrock;break;case RELIC:img=HD?hdBare("l",b,0,dv):tl.relic[b];break;case CHEST:img=HD&&b!==SKYB?hdBare("c",b,0,dv):tl.chest[b];break;case CORE:img=tl.core;break;case BRICK:img=tl.brick;break;case RUIN:img=tl.ruin[hash(c,r,13)<.12?1:0];break;case GATE:img=tl.gate;break;case PLATE:img=tl.plate;break;case GCHEST:img=tl.gchest;break;case TABLET:img=tl.tablet;deco.push([t,c,r]);break;
    case LEVER:case LEVERON:case BRAZ:case BRAZON:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null;deco.push([t,c,r]);break;
-   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 87:case 88:case 110:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
+   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 87:case 88:case 110:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
   if(WL_ON&&(t===AIR||PASS[t]||t===WATER))wallCell(c,r,x,y,t);const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
   if(t===LOOSE&&shaking.has(r*W+c)){ctx.drawImage(img,x+(Math.random()*4-2),y,E,E)}else if(img){if((t===ROCK||isOre(t))&&hash(c,r,61)<.5){ctx.save();ctx.translate(x+jx+E,y+jy);ctx.scale(-1,1);ctx.drawImage(img,0,0,E,E);ctx.restore()}else ctx.drawImage(img,x+jx,y+jy,E,E)}
   if(isDig){const k=dig.el/dig.dur;ctx.drawImage(TX.crack[Math.min(3,Math.floor(k*4))],x+jx,y+jy,E,E);ctx.fillStyle=`rgba(0,0,0,${k*.18})`;ctx.fillRect(x,y,T,T)}
@@ -2570,7 +2570,7 @@ function updatePots(dt){const p=G.p;const c0=Math.floor(p.x/T),c1=Math.floor((p.
  potTipT-=dt;if(potTipT<=0&&!G.stats.potTip){potTipT=.6;const pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);
   for(let r=pr-3;r<=pr+3;r++)for(let c=pc-5;c<=pc+5;c++)if(isPot(c,r)){G.stats.potTip=1;toast('Een oude pot. Rij of schiet ertegen, dan zie je wat erin zit.','good');return}}}
 function drawPots(){const c0=Math.max(1,Math.floor(cam.x/T)-1),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+1),r0=Math.max(S+8,Math.floor(cam.y/T)-1),r1=Math.min(H-2,Math.ceil((cam.y+view.h)/T)+1);
- for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(!isPot(c,r))continue;const x=c*T+T/2,y=r*T+T,v=hash(c,r,77),sc=.8+v*.35,col=CURPL===3?['#7a5a48','#8a6a50','#5e4a40']:CURPL?['#3e7a6e','#4a8a8a','#2e6a5e']:['#a0603a','#8a4e30','#b07a48'],k=Math.floor(v*3);
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(!isPot(c,r))continue;const x=c*T+T/2,y=r*T+T,v=hash(c,r,77),sc=.8+v*.35,col=CURPL===5?['#8ab0d0','#a8c8e4','#6a90b4']:CURPL===3?['#7a5a48','#8a6a50','#5e4a40']:CURPL?['#3e7a6e','#4a8a8a','#2e6a5e']:['#a0603a','#8a4e30','#b07a48'],k=Math.floor(v*3);
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,-1,12,3,0,0,6.283);ctx.fill();
   ctx.fillStyle=col[k];ctx.beginPath();ctx.moveTo(-6,-22);ctx.lineTo(6,-22);ctx.quadraticCurveTo(4,-18,9,-14);ctx.quadraticCurveTo(15,-6,9,-1);ctx.lineTo(-9,-1);ctx.quadraticCurveTo(-15,-6,-9,-14);ctx.quadraticCurveTo(-4,-18,-6,-22);ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-7,-24,14,3);ctx.fillStyle='rgba(255,230,190,.28)';ctx.beginPath();ctx.ellipse(-5,-10,2.5,5,0,0,6.283);ctx.fill();
@@ -7662,9 +7662,9 @@ function borSky(nt){const w=cv.width,h=cv.height,s=Z*dpr,ys=(S*T-cam.y)*s,base=M
  // sterren
  if(nt>.15){ctx.save();ctx.fillStyle='#fff';for(let k=0;k<140;k++){const x=hash(k,1,571)*w,y=hash(k,2,572)*base*.9;ctx.globalAlpha=(nt-.15)*(.3+.55*hash(k,3,573))*(.8+.2*Math.sin(t*.6+k));ctx.fillRect(x,y,1.3*s,1.3*s)}ctx.restore()}
  // noorderlicht: brede zachte banen die heel langzaam golven (geen flitsen)
- const au=Math.max(.12*(1-nt),nt);ctx.save();ctx.globalCompositeOperation='lighter';
+ const AL=typeof borAL==='function'?borAL():0,au=Math.max(.12*(1-nt),nt)*(1+AL*1.6);ctx.save();ctx.globalCompositeOperation='lighter';
  for(const [yk,amp,col,sp,ph] of[[235,22,'120,255,190',.05,0],[200,18,'120,200,255',.04,2],[265,16,'190,140,255',.035,4]]){ctx.globalAlpha=au*.9;
-  const off=((cam.x*.02*s)%(w*2)+w*2)%(w*2),yf=f=>Math.max(h*.16,base-yk*s)+Math.sin(f*5+t*sp+ph+off/w*3)*amp*s+Math.sin(f*11+t*sp*1.7)*6*s,hf=f=>(70+26*Math.sin(f*7+t*sp*2+ph))*s;
+  const off=((cam.x*.02*s)%(w*2)+w*2)%(w*2),yf=f=>Math.max(h*.16,base-yk*s)+Math.sin(f*5+t*sp+ph+off/w*3)*amp*s+Math.sin(f*11+t*sp*1.7)*6*s,hf=f=>(70+26*Math.sin(f*7+t*sp*2+ph))*s*(1+AL*.9);
   const N=48,top=[],bot=[];let mn=1e9,mx=-1e9;for(let i=0;i<=N;i++){const f=i/N,x=-w*.1+f*w*1.2,y=yf(f),hh=hf(f);top.push([x,y-hh]);bot.push([x,y+hh*.18]);mn=Math.min(mn,y-hh);mx=Math.max(mx,y+hh*.18)}
   const gr=ctx.createLinearGradient(0,mn,0,mx);gr.addColorStop(0,'rgba('+col+',0)');gr.addColorStop(.7,'rgba('+col+',.42)');gr.addColorStop(.86,'rgba('+col+',.3)');gr.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=gr;
   ctx.beginPath();ctx.moveTo(top[0][0],top[0][1]);for(const q of top)ctx.lineTo(q[0],q[1]);for(let i=bot.length-1;i>=0;i--)ctx.lineTo(bot[i][0],bot[i][1]);ctx.closePath();ctx.fill()}
@@ -7746,7 +7746,7 @@ function borAs0(fn){const c=CURPL;BORCL=true;CURPL=0;try{return fn()}finally{CUR
 // ---- kou: een tweede voorraad naast brandstof
 function borS(){G.bor=G.bor||{iso:0,hw:0,lamp:0};return G.bor}
 const BISO=[0,.25,.5,.8];
-const WARMMAX=()=>Math.round((70+G.up.tank*25)*(1+BISO[(G.bor&&G.bor.iso)||0])*(G.veh==='poolrups'?1.15:1)*(typeof KKB==='function'?KKB('air'):1));
+const WARMMAX=()=>Math.round((70+G.up.tank*25)*(1+BISO[(G.bor&&G.bor.iso)||0])*(G.veh==='poolrups'?1.15:1)*(G.perks&&G.perks.molvacht?1.15:1)*(typeof KKB==='function'?KKB('air'):1));
 function borThawed(){return !!(G&&G.stats&&G.stats.borRed)}
 function nearWarm(c,r,R){for(const s of borSprings())if(Math.abs(s.c-c)<=R+1&&Math.abs(s.r-r)<=R)return true;
  for(let y=r-R;y<=r+R;y++)for(let x=c-R;x<=c+R;x++){const t=tileAt(x,y);if(t===BK_KACHEL||t===TORCH||t===BK_LAMP)return true}return false}
@@ -7754,10 +7754,11 @@ let BWARN=0,BHURT=0,BWT=0,BNEAR=false;
 function borCold(dt){const p=G.p;if(p.warm==null)p.warm=WARMMAX();const m=WARMMAX(),d=depthRows(),c=Math.floor((p.x+PW/2)/T),r=Math.floor((p.y+PH/2)/T);
  if(p.warm>m)p.warm=m;
  if((BWT-=dt)<=0){BWT=.4;BNEAR=d>1&&nearWarm(c,r,3)}
- if(d<.8){if(p.warm<m)p.warm=Math.min(m,p.warm+dt*m/2.5);return}
- if(BNEAR){if(p.warm<m){p.warm=Math.min(m,p.warm+dt*m/3);if(Math.random()<dt*6)P({x:p.x+PW/2+(Math.random()-.5)*30,y:p.y+PH/2,vx:(Math.random()-.5)*10,vy:-30-Math.random()*20,life:1,col:'rgba(255,220,180,.6)',s:3,g:false})}return}
+ if(d<.8&&tileAt(c,r)!==WATER){if(p.warm<m)p.warm=Math.min(m,p.warm+dt*m/2.5);return}
+ if(BNEAR){if(G.perks&&G.perks.trolhuid&&p.hull<maxHull())p.hull=Math.min(maxHull(),p.hull+dt*2);if(p.warm<m){p.warm=Math.min(m,p.warm+dt*m/3);if(Math.random()<dt*6)P({x:p.x+PW/2+(Math.random()-.5)*30,y:p.y+PH/2,vx:(Math.random()-.5)*10,vy:-30-Math.random()*20,life:1,col:'rgba(255,220,180,.6)',s:3,g:false})}return}
  if(G.perks&&G.perks.kernvuur)return;
  if(G.ev&&G.ev.k==='noorderlicht')return;
+ if(G.bor&&G.bor.zeg>0)return;
  const lay=clamp((r-S)/180,0,4),k=(1+lay*.09)*(borThawed()?.4:1)*(G.perks&&G.perks.wolfsvacht?.8:1)*(G.perks&&G.perks.vorsthart?.8:1)*(G.ev&&G.ev.k==='ijsstorm'?1.6:1)*(thrusting?1.1:1);
  p.warm-=dt*k;
  if(p.warm<m*.25&&BWARN<=0){BWARN=12;toast('Je kever koelt af. Ga naar boven, zoek een warme bron of boor Gloedsteen los.','danger')}BWARN-=dt;
@@ -7781,7 +7782,7 @@ function borFreeze(dt){if((BFT-=dt)>0||!BFZ.length)return;BFT=1;if(borThawed()||
  // achteraan oude gaten die de tijd hadden maar bezet waren, opnieuw proberen gebeurt vanzelf; lijst niet laten groeien
  if(BFZ.length>4000)BFZ.splice(0,BFZ.length-4000)}
 function borBusy(c,r){if(G.arenas)for(const k in G.arenas){const A=G.arenas[k];if(A&&c>=A.c0-2&&c<=A.c1+2&&r>=A.r0-2&&r<=A.r1+2)return true}
- for(let y=r-2;y<=r+2;y++)for(let x=c-2;x<=c+2;x++){const t=tileAt(x,y);if((t>=46&&t<=85&&t!==LAVA&&t!==WATER)||t>=110)return true}
+ for(let y=r-2;y<=r+2;y++)for(let x=c-2;x<=c+2;x++){const t=tileAt(x,y);if((t>=46&&t<=85&&t!==LAVA)||t>=110)return true}
  for(let y=r-3;y<=r+3;y++)for(let x=c-3;x<=c+3;x++)if(tileAt(x,y)===BK_KACHEL)return true;
  return false}
 // stoom en gloed bij warme bronnen
@@ -8157,6 +8158,163 @@ nwDraw.winterkern=function(B,t,fl){const o=B.open,rage=B.hp<B.max/2,kou=B.phase=
  if(B.phase==='rust'&&B.pt<1){ctx.globalAlpha=(1-B.pt)*.35;ctx.strokeStyle='#c8e8ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,130+B.pt*40,0,6.283);ctx.stroke();ctx.globalAlpha=1}
  ctx.restore()};
 
+// ===== Borea: vier extra wachters in zijgangen =====
+// Lawinemol (Sneeuwvelden), Rijpuil (Gletsjerijs), IJstrol (Blauwe Spleten), Noorderlichtkwal (Oerijs).
+// Ze verzegelen geen laag: ze liggen links of rechts van het Lantaarndorp, in een zijgang. Alles gloeit zacht, niets flitst.
+const BX={
+ lawinemol:{n:'De Lawinemol',hp:170,reward:18000,perk:'molvacht',perkN:'Molvacht',perkD:'Je kever houdt op Borea 15% langer warmte vast.',wake:'De sneeuw onder je golft. Iets graaft zich vlak onder de oppervlakte naar je toe…',d:[122,152],x:[-560,-320],hw:15,hh:6},
+ rijpuil:{n:'De Rijpuil',hp:200,reward:26000,perk:'uilenveer',perkN:'Uilenveer',perkD:'Scherven, pegels en veren van wachters doen je 30% minder pijn, op elke planeet.',wake:'Je hoort niets. Dan zie je twee grote gele ogen boven je, en een vleugel die geen geluid maakt…',d:[255,290],x:[320,560],hw:15,hh:7},
+ ijstrol:{n:'De IJstrol',hp:240,reward:34000,perk:'trolhuid',perkN:'Trolhuid',perkD:'Bij een warme bron op Borea herstelt je romp langzaam.',wake:'Een stuk wand komt los en staat op. Het heeft armen als ijsschotsen…',d:[385,418],x:[-560,-320],hw:15,hh:6},
+ noorderlichtkwal:{n:'De Noorderlichtkwal',hp:280,reward:48000,perk:'kwallicht',perkN:'Kwallicht',perkD:'Noorderlichtnachten komen op Borea twee keer zo vaak, en het licht laat meer kristal achter.',wake:'Het ijs om je heen kleurt groen en paars. Een kwal van licht drijft langzaam de grot in…',d:[480,530],x:[320,560],hw:15,hh:8}};
+const BXK=Object.keys(BX);
+for(const k of BXK){const w=BX[k];BOSSES[k]={n:w.n,hp:w.hp,reward:w.reward,perk:w.perk,perkN:w.perkN,perkD:w.perkD,wake:w.wake};GATE_WHO[k]=w.n.replace(/^De /,'de ')}
+Object.assign(SUMM,{lawinemol:{105:5,106:3},rijpuil:{107:3,105:5},ijstrol:{107:4,106:4},noorderlichtkwal:{108:3,107:4}});
+// logboek en archeoloog: Borea-wachters op volgorde van diepte
+{const ord=['rijpwolf','lawinemol','gletsjerkrab','rijpuil','sneeuwreiger','ijstrol','ijsweefster','noorderlichtkwal','winterkern'];
+ for(let i=BORDER.length-1;i>=0;i--)if(BORDER[i][1]===5)BORDER.splice(i,1);BORDER.push(...ord.map(k=>[k,5]))}
+{const _be=borEnsure;borEnsure=function(){_be();if(CURPL!==5||!G)return;for(const k of BXK){if(G.arenas[k]||G.bosses[k])continue;const w=BX[k];placeArena(k,X0+w.x[0],X0+w.x[1],w.d[0],w.d[1],w.hw,w.hh)}}}
+{const _bc=borBossCheck;borBossCheck=function(){if(!boss)for(const k of BXK)if(!G.bosses[k]&&G.arenas[k]&&inArena(k,0)){spawnBoss(k);return}_bc()}}
+{const _ht=hintText;hintText=function(k,pl){if(pl!==5||!BX[k])return _ht(k,pl);const a=bossArena(k,pl);if(!a)return'';const dx=Math.round((a.cx-(X0+32))*M_PER);
+ return 'In een zijgang op ongeveer '+fmtM(Math.round((a.cy-S)*M_PER/50)*50)+' diep, '+fmtM(Math.abs(dx))+(dx<0?' links':' rechts')+' van het Lantaarndorp.'}}
+{const _sb=spawnBoss2;spawnBoss2=function(type){_sb(type);if(!boss||!BX[type])return;const B=boss,A=G.arenas[type];B.face=1;B.cd=2;BWS=[];B.state=0;B.vx=B.vy=0;B.ang=0;
+ if(type==='lawinemol'){B.y=borFloor(B.x,A)-20;B.dug=0}
+ if(type==='rijpuil'){B.y=(A.r0+2.2)*T}
+ if(type==='ijstrol'){B.y=borFloor(B.x,A)-40;B.dir=1}
+ if(type==='noorderlichtkwal'){B.x=(A.cx+.5)*T;B.y=(A.cy-1)*T;B.ring=0}}}
+{const _bi=bossImmune;bossImmune=function(src){const B=boss;if(B&&B.type==='lawinemol'&&B.dug>.6){toastOnce('lmol','De Lawinemol zit onder de sneeuw. Wacht tot hij eruit springt.');return true}return _bi(src)}}
+{const _db=drawBoss;drawBoss=function(){_db();if(boss&&BX[boss.type])bwShotsDraw()}}
+{const _bd=bossDie;bossDie=function(){const v=boss&&BX[boss.type];_bd.apply(this,arguments);if(v)BWS=[]}}
+// perks
+{const _hu=hurt;hurt=function(n,why){if(G&&G.perks&&G.perks.uilenveer&&/scherf|pegel|veer|ijsdraad|ijsbrok|brok ijs/i.test(String(why||'')))n*=.7;return _hu(n,why)}}
+
+// ---- nieuwe ijsprojectielen: pieken uit de vloer (eerst een zachte gloed) en ringen van licht met een opening
+{const _u=bwShotsUpd;bwShotsUpd=function(dt){const p=G.p,tx=p.x+PW/2,ty=p.y+PH/2,keep=[];
+ for(const s of BWS){if(s.k!=='spike'&&s.k!=='ring'){keep.push(s);continue}s.t+=dt;s.life-=dt;
+  if(s.k==='spike'){if(s.t>s.warn&&!s.done&&Math.abs(tx-s.x)<s.w*.55+10&&ty>s.y-s.h-10&&ty<s.y+6){s.done=1;if(p.inv<=0){p.inv=.6;hurt(s.dmg,s.msg)}}}
+  if(s.k==='ring'){s.R+=s.sp*dt;const d=Math.hypot(tx-s.x,ty-s.y);if(!s.done&&Math.abs(d-s.R)<14){let a=Math.atan2(ty-s.y,tx-s.x)-s.gap;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>s.gw){s.done=1;if(p.inv<=0){p.inv=.6;hurt(s.dmg,s.msg)}}}}
+  if(s.life>0)keep.push(s)}
+ BWS=keep;_u(dt)}}
+{const _d=bwShotsDraw;bwShotsDraw=function(){_d();for(const s of BWS){if(s.k==='spike'){ctx.save();ctx.translate(s.x,s.y);
+  if(s.t<s.warn){const k=s.t/s.warn;ctx.globalAlpha=.15+.3*k;ctx.drawImage(glow('#bfe6ff'),-s.w,-14,s.w*2,24)}
+  else{const up=Math.min(1,(s.t-s.warn)/.12),fade=Math.min(1,s.life/.3),h=s.h*up;ctx.globalAlpha=fade;const g=ctx.createLinearGradient(0,-h,0,0);g.addColorStop(0,'#f6fcff');g.addColorStop(1,'rgba(120,180,240,.7)');ctx.fillStyle=g;
+   ctx.beginPath();ctx.moveTo(-s.w/2,0);ctx.lineTo(-s.w*.12,-h);ctx.lineTo(s.w*.05,-h*.82);ctx.lineTo(s.w/2,0);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-s.w*.1,-h*.9);ctx.lineTo(-s.w*.2,-h*.2);ctx.stroke()}
+  ctx.restore()}
+ else if(s.k==='ring'){ctx.save();ctx.globalCompositeOperation='lighter';const a=Math.min(1,s.life/.6)*Math.min(1,s.t/.3);ctx.lineCap='round';
+  for(const [w,al] of [[16,.12],[7,.28],[2.5,.6]]){ctx.globalAlpha=a*al;ctx.strokeStyle=s.col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1,s.R),s.gap+s.gw,s.gap+6.283-s.gw);ctx.stroke()}
+  ctx.restore()}}}}
+function bwSpike(x,y,o){o=o||{};BWS.push({k:'spike',x,y,w:o.w||22,h:o.h||46,warn:o.warn||.6,t:0,life:(o.warn||.6)+.9,dmg:o.dmg||10,msg:o.msg||'Een ijspiek uit de vloer trof je kever.'})}
+function bwRing(x,y,o){o=o||{};BWS.push({k:'ring',x,y,R:o.R||30,sp:o.sp||150,gap:o.gap==null?Math.random()*6.283:o.gap,gw:o.gw||.42,t:0,life:o.life||3.2,dmg:o.dmg||10,col:o.col||'#8affc8',msg:o.msg||'Een ring van noorderlicht trof je kever.'})}
+
+// ---- gedrag
+NW_EXTRA.lawinemol={
+ upd(dt,B,A,rage,tx,ty){bwShotsUpd(dt);const fy=borFloor(B.x,A)-20;let d=13,m='De Lawinemol beet in je kever.';
+  if(B.state===1){// graaft zich in, kruipt onder de sneeuw naar je toe
+   B.dug=Math.min(1,B.dug+dt*2.2);const goal=clamp(tx,(A.c0+2)*T,(A.c1-1)*T);B.x+=clamp(goal-B.x,-1,1)*(rage?260:200)*dt;B.y=fy+B.dug*22;
+   if(Math.random()<dt*24)P({x:B.x+(Math.random()-.5)*30,y:fy+18,vx:(Math.random()-.5)*60,vy:-60-Math.random()*60,life:.6,col:'#f4f9ff',s:3});
+   if(B.t>B.until||Math.abs(goal-B.x)<10){B.state=2;B.vy=-560-(rage?60:0);sfx('boom');shake=Math.max(shake,5);
+    const n=rage?7:5;for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.38;bwPeg(B.x,fy,{vx:Math.cos(a)*240,vy:Math.sin(a)*300,r:8,g:700,dmg:8,msg:'Een brok sneeuw van de Lawinemol trof je kever.'})}}}
+  else if(B.state===2){// springt eruit
+   d=18;m='De Lawinemol sprong onder je kever vandaan.';B.dug=Math.max(0,B.dug-dt*4);B.vy+=1300*dt;B.y+=B.vy*dt;if(B.vy>0&&B.y>=fy){B.y=fy;B.state=3;B.until=B.t+(rage?.6:.9);dust(B.x,fy+18,10,'#eef6ff',140,24)}}
+  else if(B.state===3){B.dug=0;if(B.t>B.until){B.state=0;B.cd=rage?1:1.5}}
+  else{const goal=clamp(tx,(A.c0+2)*T,(A.c1-1)*T),sp=rage?120:85;B.vx=lerp(B.vx||0,Math.sign(goal-B.x)*sp*(Math.abs(goal-B.x)>T?1:0),Math.min(1,dt*4));B.x+=B.vx*dt;B.y=lerp(B.y,fy,Math.min(1,dt*10));if(Math.abs(B.vx)>6)B.face=B.vx>0?1:-1;
+   if(B.cd<=0){if(Math.random()<.55){B.state=1;B.until=B.t+(rage?1.1:1.5);sfx('fill');toastOnce('lmol2','De Lawinemol graaft zich in. Blijf bewegen, hij springt onder je vandaan.')}
+    else{B.cd=rage?1.6:2.3;const n=rage?4:3;for(let i=0;i<n;i++){const vx=(tx-B.x)/1.05+(i-(n-1)/2)*60;bwPeg(B.x+B.face*20,B.y-14,{vx,vy:-400-Math.random()*90,r:9,g:760,dmg:8,msg:'Een sneeuwbal van de Lawinemol trof je kever.'})}sfx('poof')}}}
+  return{d:B.dug>.6?0:d,m}},
+ pts(B){if(B.dug>.6)return[];return[{x:B.x,y:B.y,r:24}]}};
+NW_EXTRA.rijpuil={
+ upd(dt,B,A,rage,tx,ty){bwShotsUpd(dt);let d=13,m='De Rijpuil greep je kever met zijn klauwen.';
+  if(B.state===1){B.vx*=.9;B.vy*=.9;B.x+=B.vx*dt;B.y+=B.vy*dt;if(B.t>B.until){B.state=2;B.st=0;B.sx=B.x;B.sy=B.y}}
+  else if(B.state===2){// een stille duik in een boog
+   d=19;m='De Rijpuil dook geruisloos op je kever.';B.st+=dt/(rage?.7:.85);const k=Math.min(1,B.st),ex=B.lx,ey=B.ly,mx=(B.sx+ex)/2,my=Math.max(B.sy,ey)+2*T;
+   const nx=(1-k)*(1-k)*B.sx+2*(1-k)*k*mx+k*k*(ex+(ex-B.sx)*.6),ny=(1-k)*(1-k)*B.sy+2*(1-k)*k*my+k*k*(B.sy);B.vx=(nx-B.x)/dt;B.vy=(ny-B.y)/dt;B.x=clamp(nx,(A.c0+1)*T,A.c1*T);B.y=clamp(ny,(A.r0+1)*T,(A.r1-.5)*T);B.face=B.vx>=0?1:-1;
+   if(k>=1){B.state=0;B.cd=rage?.9:1.4}}
+  else{B.ang+=dt*(rage?1.2:.9);vwFly(B,tx+Math.cos(B.ang)*5.5*T,Math.max((A.r0+1.8)*T,ty-3.8*T)+Math.sin(B.ang*2)*T*.6,rage?220:170,dt,A,2.2);B.face=tx>=B.x?1:-1;
+   if(B.cd<=0){const r=Math.random();
+    if(r<.4){B.state=1;B.until=B.t+(rage?.45:.65);B.lx=tx;B.ly=ty;bwHum();toastOnce('ruil','De Rijpuil maakt geen geluid. Let op zijn ogen: als ze oplichten, duikt hij.')}
+    else if(r<.75){B.cd=rage?1.6:2.2;const n=rage?5:3;for(let i=0;i<n;i++){const a=Math.atan2(ty-B.y,tx-B.x)+(i-(n-1)/2)*.45;bwShard(B.x,B.y,Math.cos(a)*150,Math.sin(a)*150,{home:.7,life:3,r:7,dmg:8,msg:'Een bevroren veer van de Rijpuil trof je kever.'})}sfx('poof')}
+    else{B.cd=rage?1.7:2.4;const n=rage?8:6;for(let i=0;i<n;i++){const a=i/n*6.283;bwCold(B.x,B.y,Math.cos(a)*150,Math.sin(a)*150,{life:2.2,r:22,cost:7,msg:'De koude roep van de Rijpuil trof je kever.'})}tone(330,.5,'sine',.04,-60)}}}
+  return{d,m}},
+ pts(B){return[{x:B.x,y:B.y,r:24}]}};
+NW_EXTRA.ijstrol={
+ upd(dt,B,A,rage,tx,ty){bwShotsUpd(dt);const fy=borFloor(B.x,A)-40,sp=rage?70:48;B.arm=Math.max(0,(B.arm||0)-dt*1.6);
+  if(B.state===1){if(B.t>B.until)B.state=0}
+  else{const goal=clamp(tx,(A.c0+3)*T,(A.c1-2)*T);B.x+=clamp(goal-B.x,-1,1)*sp*dt;B.face=tx>=B.x?1:-1}
+  B.y=lerp(B.y,fy,Math.min(1,dt*8));
+  if(B.cd<=0&&B.state===0){const r=Math.random();
+   if(r<.4){// stamp: ijspieken lopen over de vloer naar je toe
+    B.cd=rage?1.8:2.6;B.state=1;B.until=B.t+.8;B.arm=1;sfx('boom');shake=Math.max(shake,7);dust(B.x,fy+38,12,'#eef6ff',160,26);const dir=tx>=B.x?1:-1,n=rage?9:7;
+    for(let i=1;i<=n;i++){const x=B.x+dir*i*1.15*T;if(x<(A.c0+.5)*T||x>(A.c1+.5)*T)break;bwSpike(x,borFloor(x,A),{warn:.45+i*.09,w:24,h:40+(i%2)*12,dmg:11,msg:'Een ijspiek van de IJstrol schoot uit de vloer.'})}
+    toastOnce('trol','De IJstrol stampt: waar de vloer zacht oplicht, komt een ijspiek omhoog. Vlieg erover.')}
+   else if(r<.75){B.cd=rage?1.7:2.4;B.arm=1;const vx=(tx-B.x)/1.15;bwPeg(B.x+B.face*30,B.y-46,{vx,vy:-430,r:15,g:720,dmg:13,msg:'Een ijsbrok van de IJstrol trof je kever.'});if(rage)bwPeg(B.x+B.face*30,B.y-46,{vx:vx*.7,vy:-520,r:11,g:720,dmg:10,msg:'Een ijsbrok van de IJstrol trof je kever.'});sfx('poof')}
+   else{B.cd=rage?1.6:2.2;B.state=1;B.until=B.t+.5;B.arm=1;sfx('boom');shake=Math.max(shake,6);const n=rage?7:5;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*1.6*T+(Math.random()-.5)*T*.5;bwPeg(x,(A.r0+.6)*T,{warn:.5+i*.05,r:7,g:800,dmg:8,msg:'Een ijspegel van het plafond trof je kever.'})}}}
+  return{d:16,m:'De IJstrol sloeg je kever weg.'}},
+ pts(B){const f=B.face||1;return[{x:B.x,y:B.y-6,r:34},{x:B.x+f*34,y:B.y-4,r:14},{x:B.x,y:B.y-42,r:18}]}};
+NW_EXTRA.noorderlichtkwal={
+ upd(dt,B,A,rage,tx,ty){bwShotsUpd(dt);B.ang+=dt*.45;const gx=clamp(tx+Math.sin(B.ang)*4*T,(A.c0+3)*T,(A.c1-2)*T),gy=clamp(ty-3.2*T+Math.cos(B.ang*1.3)*T,(A.r0+2)*T,(A.r1-2)*T);vwFly(B,gx,gy,rage?95:70,dt,A,1);B.face=B.vx>=0?1:-1;B.pulse=Math.max(0,(B.pulse||0)-dt*1.2);
+  if(B.cd<=0){const r=Math.random();
+   if(r<.4){B.cd=rage?2:2.8;B.pulse=1;const g=Math.atan2(ty-B.y,tx-B.x)+(Math.random()<.5?1:-1)*(1.2+Math.random()*1.4);bwRing(B.x,B.y,{gap:g,sp:rage?170:140,col:Math.random()<.5?'#8affc8':'#c8a0ff'});if(rage)bwRing(B.x,B.y,{gap:g+Math.PI,R:-60,sp:rage?170:140,col:'#8ad8ff'});tone(392,.7,'sine',.04,30);
+    toastOnce('kwal','Elke ring van licht heeft een opening. Zorg dat je daar bent als hij langskomt.')}
+   else if(r<.7){B.cd=rage?1.6:2.2;nwLine(ty,(A.c0)*T,(A.c1+1)*T,{warn:1.1,h:12,dmg:10,col:'#a8ffd8',msg:'Een tentakel van licht streek langs je kever.'});bwHum()}
+   else{B.cd=rage?1.5:2;const n=rage?4:3;for(let i=0;i<n;i++){const a=Math.atan2(ty-B.y,tx-B.x)+(i-(n-1)/2)*.6;bwCold(B.x,B.y+20,Math.cos(a)*110,Math.sin(a)*110,{life:3,r:24,cost:9,msg:'Een koude lichtbol van de Noorderlichtkwal trof je kever.'})}sfx('poof')}}
+  return{d:12,m:'De Noorderlichtkwal brandde koud tegen je kever.'}},
+ pts(B){return[{x:B.x,y:B.y-6,r:34}]}};
+
+// ---- tekeningen
+nwDraw.lawinemol=function(B,t,fl){const f=B.face||1,dug=B.dug||0,rage=B.hp<B.max/2;
+ if(dug>.05){// sneeuwbult boven de mol
+  ctx.save();ctx.globalAlpha=Math.min(1,dug*1.5);const g=ctx.createRadialGradient(0,8,4,0,14,40);g.addColorStop(0,'#ffffff');g.addColorStop(1,'rgba(220,236,252,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,14-dug*4,38,14+Math.sin(t*12)*2,0,Math.PI,0);ctx.fill();ctx.restore()}
+ if(dug>.85)return;ctx.save();ctx.translate(0,dug*16);ctx.scale(f,1);
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,20,28,4,0,0,6.283);ctx.fill();
+ // graafpoten
+ ctx.fillStyle=nwC(fl,'#e8c8b0');for(const [x,o] of[[16,0],[-12,1]]){const s=Math.sin(t*(B.state===0&&Math.abs(B.vx||0)>10?10:2)+o*3)*3;ctx.beginPath();ctx.ellipse(x+s,15,9,5,.3,0,6.283);ctx.fill();ctx.strokeStyle='#8a6a5a';ctx.lineWidth=1.3;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x+s+6,13+k*2.5);ctx.lineTo(x+s+11,14+k*3);ctx.stroke()}}
+ // lijf: dikke witte vacht
+ const bp=new Path2D();bp.ellipse(0,0,28,20,0,0,6.283);const g=ctx.createRadialGradient(-6,-10,4,0,0,30);g.addColorStop(0,nwC(fl,'#ffffff'));g.addColorStop(.6,nwC(fl,'#d6e4f0'));g.addColorStop(1,'#8aa2bc');ctx.fillStyle=g;ctx.fill(bp);nwRim(bp,'#ffffff',.5);
+ ctx.strokeStyle='rgba(120,150,180,.35)';ctx.lineWidth=1;for(let i=0;i<9;i++){const a=-2.6+i*.33;ctx.beginPath();ctx.moveTo(Math.cos(a)*18,Math.sin(a)*13);ctx.lineTo(Math.cos(a)*25,Math.sin(a)*18);ctx.stroke()}
+ // snuit met roze neus en kleine ogen
+ ctx.fillStyle=nwC(fl,'#f0dcd0');ctx.beginPath();ctx.ellipse(26,2,10,7,0,0,6.283);ctx.fill();ctx.fillStyle='#e88aa0';ctx.beginPath();ctx.arc(35,1,3.4,0,6.283);ctx.fill();
+ ctx.fillStyle=rage?'#5ab0ff':'#1a2430';ctx.beginPath();ctx.arc(16,-6,2.4,0,6.283);ctx.fill();if(rage)nwSoftGlow(16,-6,10,'#5ab0ff',.5);
+ ctx.restore()};
+nwDraw.rijpuil=function(B,t,fl){const f=B.face||1,dive=B.state===2,cue=B.state===1,rage=B.hp<B.max/2,flap=dive?-.2:Math.sin(t*(rage?4:3))*.5;ctx.save();ctx.scale(f,1);
+ // vleugels (geruisloos: brede, zachte veren)
+ for(const s of[-1,1]){ctx.save();ctx.translate(s*10,-6);ctx.rotate(s*(.5+flap));ctx.scale(s,1);const wp=new Path2D();wp.moveTo(0,0);wp.quadraticCurveTo(26,-26,58,-8);wp.quadraticCurveTo(48,4,40,6);wp.quadraticCurveTo(28,10,0,10);wp.closePath();
+  const g=ctx.createLinearGradient(0,-20,0,10);g.addColorStop(0,nwC(fl,'#f4f8fc'));g.addColorStop(1,nwC(fl,'#a8bcd0'));ctx.fillStyle=g;ctx.fill(wp);nwRim(wp,'#ffffff',.4);ctx.strokeStyle='rgba(120,140,170,.4)';ctx.lineWidth=1;for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(30+k*6,-6+k*2);ctx.lineTo(24+k*6,8);ctx.stroke()}ctx.restore()}
+ // lijf
+ const bp=new Path2D();bp.ellipse(0,4,18,24,0,0,6.283);const g=ctx.createLinearGradient(0,-20,0,28);g.addColorStop(0,nwC(fl,'#ffffff'));g.addColorStop(1,nwC(fl,'#c4d4e4'));ctx.fillStyle=g;ctx.fill(bp);nwRim(bp,'#ffffff',.5);
+ ctx.fillStyle='rgba(120,140,170,.45)';for(let i=0;i<10;i++){const x=-10+(i%4)*6+(i>3?3:0),y=2+Math.floor(i/4)*7;ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x,y+3);ctx.lineTo(x+2,y);ctx.fill()}
+ // kop met oorpluimen
+ ctx.fillStyle=nwC(fl,'#f8fbff');ctx.beginPath();ctx.ellipse(0,-18,15,13,0,0,6.283);ctx.fill();ctx.beginPath();ctx.moveTo(-12,-26);ctx.lineTo(-14,-38);ctx.lineTo(-5,-29);ctx.fill();ctx.beginPath();ctx.moveTo(12,-26);ctx.lineTo(14,-38);ctx.lineTo(5,-29);ctx.fill();
+ // ogen: groot en geel, lichten zacht op vlak voor een duik
+ const eg=cue?.9:.25+.1*Math.sin(t*1.5);for(const x of[-6,6]){nwSoftGlow(x,-19,12,'#ffd860',eg*.6);ctx.fillStyle='#ffcc40';ctx.beginPath();ctx.arc(x,-19,4.6,0,6.283);ctx.fill();ctx.fillStyle='#1a1a24';ctx.beginPath();ctx.arc(x+.6,-19,2.2,0,6.283);ctx.fill()}
+ ctx.fillStyle='#8a7a6a';ctx.beginPath();ctx.moveTo(-2,-14);ctx.lineTo(2,-14);ctx.lineTo(0,-10);ctx.fill();
+ // klauwen bij een duik
+ if(dive){ctx.strokeStyle='#6a5a4a';ctx.lineWidth=2;for(const x of[-6,6]){ctx.beginPath();ctx.moveTo(x,26);ctx.lineTo(x-3,34);ctx.moveTo(x,26);ctx.lineTo(x+3,34);ctx.stroke()}}
+ ctx.restore()};
+nwDraw.ijstrol=function(B,t,fl){const f=B.face||1,arm=B.arm||0,walk=Math.sin(t*3)*(B.state===0?1:0),rage=B.hp<B.max/2;ctx.save();ctx.scale(f,1);
+ ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,40,44,6,0,0,6.283);ctx.fill();
+ const shard=(path,c0,c1)=>{const g=ctx.createLinearGradient(0,-60,0,40);g.addColorStop(0,nwC(fl,c0));g.addColorStop(1,nwC(fl,c1));ctx.fillStyle=g;ctx.fill(path);nwRim(path,'#ffffff',.45)};
+ // benen
+ for(const [x,o] of[[-16,0],[16,Math.PI]]){const s=Math.sin(t*3+o)*(B.state===0?4:0);const p=new Path2D();p.moveTo(x-10,12);p.lineTo(x+10,12);p.lineTo(x+12+s,40);p.lineTo(x-12+s,40);p.closePath();shard(p,'#b8d4ec','#5a7aa4')}
+ // romp: grote ijsschots met sneeuw erop
+ const bp=new Path2D();bp.moveTo(-36,14);bp.lineTo(-40,-24);bp.lineTo(-22,-46);bp.lineTo(18,-48);bp.lineTo(40,-22);bp.lineTo(36,16);bp.closePath();shard(bp,'#e4f2ff','#6a8cbc');
+ ctx.fillStyle=nwC(fl,'#ffffff');ctx.beginPath();ctx.moveTo(-24,-46);ctx.quadraticCurveTo(0,-56,18,-48);ctx.quadraticCurveTo(0,-44,-24,-46);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-20,-30);ctx.lineTo(-4,-8);ctx.lineTo(-10,10);ctx.moveTo(10,-40);ctx.lineTo(22,-16);ctx.stroke();
+ // gezicht: twee diepe blauwe ogen in het ijs
+ for(const x of[4,22]){nwSoftGlow(x,-26,12,rage?'#7ad0ff':'#4a90d0',.55);ctx.fillStyle=rage?'#bfe8ff':'#8ac0f0';ctx.beginPath();ctx.arc(x,-26,3.2,0,6.283);ctx.fill()}
+ // armen: zwaaien omhoog bij een stamp of worp
+ for(const [x,s] of[[-34,-1],[34,1]]){ctx.save();ctx.translate(x,-20);ctx.rotate(s*(.25+walk*.08)-arm*1.6*(s>0?1:.6));const a=new Path2D();a.moveTo(-9,0);a.lineTo(9,0);a.lineTo(12,34);a.lineTo(0,46);a.lineTo(-12,34);a.closePath();shard(a,'#d4e8fa','#5a7aa4');ctx.restore()}
+ ctx.restore()};
+nwDraw.noorderlichtkwal=function(B,t,fl){const pu=B.pulse||0,rage=B.hp<B.max/2,cA=rage?'#c8a0ff':'#8affc8',cB=rage?'#8affc8':'#a8d8ff';ctx.save();
+ nwSoftGlow(0,0,70+pu*30,cA,.22+pu*.2);
+ // tentakels: lange lichtlinten die langzaam golven
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';for(let i=0;i<7;i++){const x0=-24+i*8,col=i%2?cA:cB;ctx.strokeStyle=col;
+  for(const [w,a] of[[6,.12],[2,.45]]){ctx.globalAlpha=a;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,8);for(let k=1;k<=8;k++){const y=8+k*9;ctx.lineTo(x0+Math.sin(t*1.6+i+k*.6)*(4+k*1.4),y)}ctx.stroke()}}ctx.restore();
+ // klok: doorschijnend, met zacht wisselende kleur
+ const bell=new Path2D();bell.moveTo(-34,8);bell.bezierCurveTo(-38,-34,38,-34,34,8);bell.quadraticCurveTo(24,14,12,8);bell.quadraticCurveTo(0,14,-12,8);bell.quadraticCurveTo(-24,14,-34,8);
+ const g=ctx.createLinearGradient(0,-30,0,12);g.addColorStop(0,nwC(fl,'#f0fff8'));g.addColorStop(.5,cA);g.addColorStop(1,cB);ctx.globalAlpha=.62;ctx.fillStyle=g;ctx.fill(bell);ctx.globalAlpha=1;nwRim(bell,'#ffffff',.55);
+ ctx.globalAlpha=.5;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(-10,-16,8,4,-.4,0,6.283);ctx.fill();
+ // kern
+ ctx.globalAlpha=1;nwSoftGlow(0,-8,18,'#ffffff',.35+pu*.3);ctx.restore()};
+
 // ===== Echo's uit de diepte, deel 5: de Rijpgrot (ijs dat er niet hoort) =====
 // Na de Winterkern geeft Vonk je een sintel van het Kernvuur. Thuis wordt die koud: diep in de hete Magmalaag ligt een grot
 // vol ijs. Daarin wacht de Vorstreus, met Poolglas in de bevroren wanden. Zo loopt het rondje weer terug naar huis.
@@ -8226,6 +8384,119 @@ nwDraw.vorstreus=function(B,t,fl){const f=B.face||1,arm=B.arm||0,rage=B.hp<B.max
  ctx.restore()}catch(e){}}}
 // poolvacht (recept): op Borea langzamer afkoelen
 {const _bc=borCold;borCold=function(dt){if(G&&G.perks&&G.perks.poolvacht&&G.p&&G.p.warm!=null){const w=G.p.warm;_bc(dt);if(G.p.warm<w&&w-G.p.warm<1)G.p.warm+=(w-G.p.warm)*.25;return}return _bc(dt)}}
+
+// ===== Borea: bevroren meertjes, de Noorderlichtnacht en HD-details =====
+// Meertjes: een dunne ijskorst over ijskoud water. Rijd je eroverheen, dan scheurt het ijs en breekt het vlak achter je.
+// Blijf je staan, dan zak je erdoorheen. IJswater kost veel warmte. Na een tijdje vriest een wak weer dicht.
+const IJSKORST=111;
+{const _bd=bk3Draw;bk3Draw=function(g,t,x,y,c,r,ic){if(t!==IJSKORST)return _bd(g,t,x,y,c,r,ic);g.save();
+ const gr=g.createLinearGradient(x,y,x,y+T);gr.addColorStop(0,'rgba(236,248,255,.96)');gr.addColorStop(.35,'rgba(176,216,244,.9)');gr.addColorStop(1,'rgba(96,150,200,.82)');g.fillStyle=gr;g.fillRect(x,y,T+.6,T+.6);
+ // rijp op de bovenkant
+ g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(x,y+3);for(let k=0;k<=4;k++)g.lineTo(x+k*T/4,y+2+hash(c+k,r,931)*3);g.lineTo(x+T+.6,y);g.lineTo(x,y);g.closePath();g.fill();
+ // ingevroren luchtbelletjes en een lichtstreep
+ g.fillStyle='rgba(255,255,255,.5)';for(let k=0;k<3;k++){const h=hash(c,r,940+k);g.beginPath();g.arc(x+6+h*(T-12),y+14+hash(c,r,950+k)*(T-20),1+h*2,0,6.283);g.fill()}
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.moveTo(x+4+hash(c,r,960)*10,y+T-6);g.lineTo(x+14+hash(c,r,961)*14,y+8);g.stroke();
+ g.restore()}}
+BK3.add(IJSKORST);
+{const _tc=tileColor;tileColor=function(c,r){return G&&G.tiles[r*W+c]===IJSKORST?'#c4e4fa':_tc(c,r)}}
+{const _dt=digTime;digTime=function(c,r,t){return t===IJSKORST?.12:_dt(c,r,t)}}
+
+function borLakeOK(x,y){const t=tileAt(x,y);return t===DIRT||t===ROCK}
+function borInArena(c,r,m){if(G.arenas)for(const k in G.arenas){const A=G.arenas[k];if(A&&c>=A.c0-m&&c<=A.c1+m&&r>=A.r0-m&&r<=A.r1+m)return true}return false}
+function borNearSpring(c,r){for(const s of borSprings())if(Math.abs(s.c-c)<8&&Math.abs(s.r-r)<6)return true;return false}
+function borPlaceLakes(){let n=0,R=rng((G.seed|0)*7+515);
+ // grotmeertjes
+ for(let a=0;a<4000&&n<22;a++){const c=20+Math.floor(R()*(W-40)),r=S+24+Math.floor(R()*540),w=4+Math.floor(R()*6);let ok=true;
+  for(let x=c-1;x<=c+w&&ok;x++){if(borInArena(x,r,3)||borNearSpring(x,r))ok=false;const edge=x<c||x>=c+w;for(let y=r+1;y<=r+4&&ok;y++)if(edge||y===r+4?!solid(x,y)||tileAt(x,y)===IJSKORST:!borLakeOK(x,y))ok=false}
+  for(let x=c;x<c+w&&ok;x++)if(tileAt(x,r)!==AIR||tileAt(x,r-1)!==AIR)ok=false;if(!ok)continue;
+  for(let x=c;x<c+w;x++){setTile(x,r+1,IJSKORST);setTile(x,r+2,WATER);setTile(x,r+3,WATER)}n++}
+ // vijvers aan de oppervlakte, buiten het dorp
+ let m=0;for(let a=0;a<3000&&m<5;a++){const side=R()<.5?-1:1,c=X0+32+side*(70+Math.floor(R()*360)),w=5+Math.floor(R()*5);let ok=c>4&&c+w<W-4;
+  for(let x=c-1;x<=c+w&&ok;x++){const sr=SURF[x];if(sr!==SURF[c]||inLot(x)||sr<S-12)ok=false;else for(let y=sr;y<=sr+3&&ok;y++)if(!borLakeOK(x,y))ok=false;if(ok&&tileAt(x,sr-1)!==AIR)ok=false}
+  if(!ok)continue;const sr=SURF[c];for(let x=c;x<c+w;x++){setTile(x,sr,IJSKORST);setTile(x,sr+1,WATER);setTile(x,sr+2,WATER)}m++}
+ return n+m}
+function borLakesEnsure(){const b=borS();if(b.meren)return;if(typeof borEnsure==='function')borEnsure();b.meren=1;borPlaceLakes()}
+
+// scheuren: wie erover rijdt laat een spoor van scheuren achter; daar breekt het ijs een halve seconde later
+const BICE=new Map(),BREFZ=[];let BIW=0;
+function borIce(dt){const p=G.p,fr=Math.floor((p.y+PH+2)/T),onTop=(p.y+PH)>fr*T-4&&(p.vy||0)>=-5;
+ if(onTop)for(const x of[p.x+4,p.x+PW-4]){const c=Math.floor(x/T),i=fr*W+c;if(G.tiles[i]!==IJSKORST)continue;let e=BICE.get(i);if(!e){e={k:0,doom:0,s:hash(c,fr,977)};BICE.set(i,e);if(Math.random()<.5)tone(1400+Math.random()*500,.05,'triangle',.015,-400)}
+  e.k=Math.min(1,e.k+dt*2.4+((p.vy||0)>380?1:0));e.on=1;if(e.k>.3&&!e.doom)e.doom=(p.vy||0)>380?.12:.55}
+ for(const [i,e] of BICE){if(G.tiles[i]!==IJSKORST){BICE.delete(i);continue}
+  if(e.doom){e.k=Math.min(1,e.k+dt*.8);e.doom-=dt;if(e.doom<=0){const c=i%W,r=(i/W)|0;setTile(c,r,AIR);BICE.delete(i);BREFZ.push({c,r,t:G.time});
+    for(let k=0;k<7;k++)P({x:(c+Math.random())*T,y:r*T+4,vx:(Math.random()-.5)*140,vy:-80-Math.random()*120,life:.8,col:Math.random()<.5?'#e8f6ff':'#a8d4f4',s:3});tone(900+Math.random()*300,.12,'triangle',.03,-600);
+    for(const d of[-1,1]){const j=i+d,f=BICE.get(j);if(G.tiles[j]===IJSKORST){if(f)f.k=Math.min(1,f.k+.2);else BICE.set(j,{k:.22,doom:0,s:hash(c+d,r,977)})}}}}
+  else if(!e.on){e.k-=dt*.25;if(e.k<=0)BICE.delete(i)}e.on=0}
+ // wakken vriezen na twee minuten weer dicht, als je er niet vlak bij bent
+ if(BREFZ.length&&(BIW-=dt)<=0){BIW=1;const pc=(p.x+PW/2)/T,pr=(p.y+PH/2)/T;for(let k=BREFZ.length-1;k>=0;k--){const f=BREFZ[k];if(G.time-f.t<120)continue;if(Math.hypot(f.c+.5-pc,f.r+.5-pr)<5)continue;BREFZ.splice(k,1);
+   if(tileAt(f.c,f.r)===AIR&&tileAt(f.c,f.r+1)===WATER)setTile(f.c,f.r,IJSKORST)}}
+ // ijswater
+ const pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);if(tileAt(pc,pr)===WATER&&p.warm!=null&&!(G.perks&&G.perks.kernvuur)){p.warm=Math.max(0,p.warm-dt*5);if(Math.random()<dt*8)P({x:p.x+PW/2+(Math.random()-.5)*30,y:p.y,vx:0,vy:-30,life:.8,col:'rgba(220,240,255,.6)',s:3,g:false});
+  toastOnce('ijswater','IJswater! Hierin koelt je kever heel snel af. Vlieg er snel uit.')}}
+function borIceDraw(){if(!BICE.size)return;ctx.save();ctx.lineCap='round';for(const [i,e] of BICE){const c=i%W,r=(i/W)|0,x=c*T,y=r*T;if(x<cam.x-T||x>cam.x+view.w+T)continue;const R=rng(i*13+7),n=2+Math.floor(e.k*5);
+ ctx.globalAlpha=Math.min(1,e.k*1.6);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.4;for(let k=0;k<n;k++){let px=x+T*(.2+R()*.6),py=y+3;ctx.beginPath();ctx.moveTo(px,py);for(let j=0;j<3;j++){px+=(R()-.5)*16;py+=6+R()*8*e.k;ctx.lineTo(px,py)}ctx.stroke()}
+ ctx.strokeStyle='rgba(40,80,130,.5)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+4,y+4+e.s*6);ctx.lineTo(x+T-4,y+6+e.k*8);ctx.stroke()}ctx.restore()}
+
+// ===== de Noorderlichtnacht: soms kleurt de hele hemel en alles boven de grond mee, en het licht laat kristal achter =====
+let BALT=90;
+const borAL=()=>{const a=G&&G.bor&&G.bor.al;if(!a||CURPL!==5)return 0;const T0=a.dur-a.t;return clamp(Math.min(T0/8,a.t/10,1),0,1)};
+function borALStart(){const b=borS(),p=G.p,pc=Math.floor((p.x+PW/2)/T);let c=pc;for(let k=0;k<120;k++){const cc=pc+(Math.random()<.5?-1:1)*(10+Math.floor(Math.random()*(k<60?30:70)));if(cc>4&&cc<W-4&&!inLot(cc)&&!inLot(cc-1)&&!inLot(cc+1)&&tileAt(cc,SURF[cc])!==IJSKORST&&Math.abs(cc-(X0+32))>45&&!(typeof BLH_C0!=='undefined'&&cc>=BLH_C0-3&&cc<=BLH_C1+3)&&!(typeof BLD!=='undefined'&&BLD.some(b=>cc>=b.c0-2&&cc<=b.c1+2))){c=cc;break}}
+ b.al={t:80,dur:80,c,grown:0};G.stats.alN=(G.stats.alN||0)+1;
+ toast('Noorderlicht! De hele hemel kleurt. Waar het licht de grond raakt, groeit kristal. Ga in het licht staan voor een zegen.','good');
+ try{tone(392,1.6,'sine',.04,0);setTimeout(()=>tone(494,1.6,'sine',.035,0),350);setTimeout(()=>tone(587,2,'sine',.03,0),700)}catch(e){}}
+function borALGrow(a){const k=G.perks&&G.perks.kwallicht?8:5;let n=0;const sr=SURF[a.c];
+ for(let tries=0;tries<40&&n<k;tries++){const c=a.c+Math.floor(Math.random()*3)-1,r=sr+1+Math.floor(Math.random()*4),t=tileAt(c,r);if(t===DIRT||t===ROCK){setTile(c,r,108);n++}}
+ G.bor.alMark={c:a.c,r:sr+2,t:300};for(let i=0;i<24;i++)P({x:(a.c+.5)*T+(Math.random()-.5)*40,y:sr*T,vx:(Math.random()-.5)*60,vy:-60-Math.random()*80,life:1.4,col:Math.random()<.5?'#8affc8':'#c8a0ff',s:3,g:false})}
+function borALTick(dt){const b=borS(),p=G.p;
+ if(b.zeg>0)b.zeg=Math.max(0,b.zeg-dt);
+ if(b.alMark){b.alMark.t-=dt;let left=0;for(let r=b.alMark.r-3;r<=b.alMark.r+3;r++)for(let c=b.alMark.c-2;c<=b.alMark.c+2;c++)if(tileAt(c,r)===108)left++;if(!left||b.alMark.t<=0)b.alMark=null}
+ const a=b.al;if(a){a.t-=dt;if(!a.grown&&a.dur-a.t>8){a.grown=1;borALGrow(a)}
+  const px=p.x+PW/2,above=(p.y+PH)<=(SURF[Math.floor(px/T)]+.5)*T;if(above&&Math.abs(px-(a.c+.5)*T)<1.6*T&&!a.zeg&&borAL()>.6){a.zeg=1;b.zeg=180;toast('Het noorderlicht laadt je kever op. Drie minuten lang koel je onder de grond niet af.','good');burst(px,p.y+PH/2,'#8affc8',16,110,false)}
+  if(a.t<=0)b.al=null;return}
+ if(!isNight()){return}BALT-=dt;if(BALT>0)return;const kw=G.perks&&G.perks.kwallicht;BALT=(kw?110:220)+Math.random()*(kw?130:260);if(Math.random()<(kw?.85:.5))borALStart()}
+// hemel: in de Noorderlichtnacht zijn de banen breder en feller
+// boven de grond: alles neemt zacht de kleur van het licht aan (geen flitsen: de kleuren schuiven heel traag)
+function borALView(){const k=borAL();if(k<=0)return;const w=cv.width,h=cv.height,s=Z*dpr,ys=(S*T-cam.y)*s,base=Math.min(ys,h),bot=Math.min(h,ys+5*T*s);if(bot<=0)return;const t=G.time;ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ // gordijnen van licht: veel dunne verticale stralen die langzaam golven (geen flitsen)
+ ctx.globalCompositeOperation='lighter';const off=((cam.x*.03*s)%w+w)%w;
+ for(const [yk,hk,col,top,sp,ph] of [[.5,.42,'110,255,180','170,120,255',.07,0],[.36,.3,'120,220,255','110,255,180',.05,2.2],[.62,.36,'110,255,180','200,140,255',.06,4.1]]){
+  const N=90;for(let i=0;i<N;i++){const f=i/N,x=((f*w*1.3-w*.15+off*(.6+yk))%(w*1.3))-w*.15,yb=base*yk+Math.sin(f*7+t*sp+ph)*base*.06+Math.sin(f*17+t*sp*1.6)*base*.02,hh=base*hk*(.55+.45*Math.sin(f*23+t*sp*2+ph)*Math.sin(f*5+ph));
+   const a=k*(.26+.12*Math.sin(f*31+t*.3+ph));const g=ctx.createLinearGradient(0,yb-hh,0,yb);g.addColorStop(0,'rgba('+top+',0)');g.addColorStop(.45,'rgba('+top+','+(a*.5)+')');g.addColorStop(.88,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fillRect(x,yb-hh,w/N*1.7,hh)}}
+ // alles boven de grond kleurt zacht mee met het licht
+ const sh=(t*.02)%1,gx=ctx.createLinearGradient(0,0,w,0),cols=['110,255,180','120,200,255','190,150,255'];for(let i=0;i<=6;i++){const f=i/6;gx.addColorStop(f,'rgba('+cols[Math.floor((f+sh)*3)%3]+',1)')}
+ const L=borALLayer(w,bot),g=L.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,w,bot);g.fillStyle=gx;g.fillRect(0,0,w,bot);g.globalCompositeOperation='destination-in';
+ const vm=g.createLinearGradient(0,0,0,bot);vm.addColorStop(0,'rgba(0,0,0,.35)');vm.addColorStop(Math.max(.05,Math.min(.95,(ys-3*T*s)/bot)),'rgba(0,0,0,1)');vm.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=vm;g.fillRect(0,0,w,bot);
+ ctx.globalCompositeOperation='color';ctx.globalAlpha=.5*k;ctx.drawImage(L,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.12*k;ctx.drawImage(L,0,0);ctx.restore()}
+let BALC=null;function borALLayer(w,h){if(!BALC)BALC=document.createElement('canvas');if(BALC.width!==w)BALC.width=w;if(BALC.height!==Math.ceil(h))BALC.height=Math.ceil(h);return BALC}
+// de lichtzuil waar het noorderlicht de grond raakt, en een zachte pijl naar het kristal
+function borALPillar(){const a=G.bor&&G.bor.al,k=borAL();if(!a||k<=0)return;const x=(a.c+.5)*T,gy=SURF[a.c]*T,t=G.time;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<3;i++){const sw=Math.sin(t*.4+i*2)*10,w=40+i*26;const g=ctx.createLinearGradient(0,gy-900,0,gy);g.addColorStop(0,'rgba(138,255,200,0)');g.addColorStop(.7,'rgba('+(i===1?'200,160,255':'138,255,200')+','+(.12*k)+')');g.addColorStop(1,'rgba(200,255,230,'+(.07*k)+')');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(x-w*.2+sw,gy-900);ctx.lineTo(x+w*.2+sw,gy-900);ctx.lineTo(x+w*.5,gy);ctx.lineTo(x-w*.5,gy);ctx.closePath();ctx.fill()}
+ ctx.globalAlpha=.25*k;ctx.drawImage(glow('#8affc8'),x-70,gy-30,140,50);ctx.restore()}
+function borALArrow(){const m=G.bor&&G.bor.alMark;if(!m)return;const tx=(m.c+.5)*T,ty=m.r*T,cx=cam.x+view.w/2,cy=cam.y+view.h/2;if(tx>cam.x+40&&tx<cam.x+view.w-40&&ty>cam.y+40&&ty<cam.y+view.h-40)return;
+ const a=Math.atan2(ty-cy,tx-cx),R=Math.min(view.w,view.h)*.42,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.55+.15*Math.sin(G.time*1.5);ctx.drawImage(glow('#8affc8'),-22,-22,44,44);ctx.globalAlpha=.9;ctx.fillStyle='#c8ffe8';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}
+// zegen zichtbaar als een zachte groene gloed om de kever
+function borZegDraw(){const z=G.bor&&G.bor.zeg;if(!z)return;const p=G.p;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,z/20)*(.1+.03*Math.sin(G.time*1.2));ctx.drawImage(glow('#8affc8'),p.x+PW/2-40,p.y+PH/2-40,80,80);ctx.restore()}
+
+{const _u=update;update=function(dt){_u(dt);try{if(!G||!G.p||launch||CURPL!==5||!ov.hidden)return;borLakesEnsure();borIce(dt);borALTick(dt)}catch(e){}}}
+{const _w=drawWeather;drawWeather=function(){_w.apply(this,arguments);if(CURPL!==5||!G)return;try{borIceDraw();borALPillar();borALArrow();borZegDraw();borALView()}catch(e){}}}
+
+// ===== HD op Borea: sneeuwranden in plaats van gras, ingevroren dingen in het ijs =====
+window.borLip=function(g,x,y,R){// een zachte sneeuwrand met een blauwe schaduw eronder
+ g.fillStyle='rgba(120,160,210,.35)';g.beginPath();g.moveTo(x,y+2);for(let k=0;k<=8;k++)g.lineTo(x+k*5,y+5+R()*3);g.lineTo(x+T,y+2);g.closePath();g.fill();
+ g.fillStyle='#f6fbff';g.beginPath();g.moveTo(x-1,y+3);for(let k=0;k<=4;k++){const cx=x+k*10,h=3+R()*4;g.quadraticCurveTo(cx-5,y-h,cx,y+1)}g.lineTo(x+T+1,y+3);g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.9)';for(let k=0;k<3;k++){const px=x+R()*T;g.fillRect(px,y-1-R()*2,1.2,1.2)}
+ if(R()<.3){const px=x+R()*T;g.fillStyle='rgba(200,230,255,.8)';g.beginPath();g.moveTo(px-2,y+3);g.lineTo(px+2,y+3);g.lineTo(px,y+9+R()*4);g.closePath();g.fill()}};
+window.borFrozen=function(g,x,y,R){const k=R();g.save();g.translate(x+(R()-.5)*12,y+(R()-.5)*12);
+ if(k<.35){// een snoer ingevroren luchtbellen
+  g.fillStyle='rgba(235,248,255,.55)';let bx=0,by=8;for(let i=0;i<6;i++){const r=1.2+R()*2.4;g.beginPath();g.arc(bx,by,r,0,6.283);g.fill();bx+=(R()-.5)*5;by-=3+R()*3}}
+ else if(k<.6){// een kluitje ijskristallen
+  for(let i=0;i<3;i++){g.save();g.rotate(-.6+i*.6+(R()-.5)*.3);const h=8+R()*8;const gr=g.createLinearGradient(0,-h,0,0);gr.addColorStop(0,'rgba(240,250,255,.85)');gr.addColorStop(1,'rgba(140,190,240,.5)');g.fillStyle=gr;g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-h);g.lineTo(2.5,0);g.closePath();g.fill();g.restore()}}
+ else if(k<.8){// een ingevroren blaadje uit een warmere tijd
+  g.rotate(R()*6.283);g.globalAlpha=.6;g.fillStyle='#6a8a5a';g.beginPath();g.ellipse(0,0,8,3.4,0,0,6.283);g.fill();g.strokeStyle='#4a6a40';g.lineWidth=.8;g.beginPath();g.moveTo(-8,0);g.lineTo(8,0);g.stroke();g.globalAlpha=1;g.fillStyle='rgba(220,240,255,.35)';g.beginPath();g.arc(0,0,11,0,6.283);g.fill()}
+ else{// een ijslens: een glanzende plek in het gesteente
+  g.globalAlpha=.4;const gr=g.createRadialGradient(-3,-3,1,0,0,12);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(160,210,250,0)');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,14,8,R()*.6-.3,0,6.283);g.fill()}
+ g.restore()};
 
 // ===== einde BOREA =====
 // ===== bouw-blok begin =====
@@ -9543,7 +9814,7 @@ function topsoilPaint(g,c0,c1){const t=0;for(let c=c0;c<=c1;c++){const sr=SURF[c
  // pebbles in topsoil
  if(R()<.35){const px=x+R()*T,py=y+14+R()*20,rr=2+R()*3;g.fillStyle=mix(B.rock,B.dark,.3);g.beginPath();g.ellipse(px,py,rr*1.3,rr,R()*3,0,6.283);g.fill();g.fillStyle='rgba(255,245,225,.3)';g.beginPath();g.arc(px-rr*.4,py-rr*.4,rr*.4,0,6.283);g.fill()}
  // grass lip breaking the straight line
- if(CURPL===3){ferLip(g,x,y,R)}else if(c<SPAWN_X/T-3||c>SPAWN_X/T+3||true){g.fillStyle=mix(B.n==='Toendra'||CURPL===5?'#e8f4ff':'#5a8a2a','#000',.1);for(let k=0;k<7;k++){const gx=x+k*6+R()*3,h=4+R()*6,sw=Math.sin(t*1.6+gx*.05)*1.5;g.beginPath();g.moveTo(gx-2,y+2);g.quadraticCurveTo(gx+sw*.5,y-h*.4,gx+sw,y-h);g.quadraticCurveTo(gx+1+sw*.3,y-h*.3,gx+2,y+2);g.fill()}
+ if(CURPL===3){ferLip(g,x,y,R)}else if(CURPL===5&&window.borLip){borLip(g,x,y,R)}else if(c<SPAWN_X/T-3||c>SPAWN_X/T+3||true){g.fillStyle=mix(B.n==='Toendra'||CURPL===5?'#e8f4ff':'#5a8a2a','#000',.1);for(let k=0;k<7;k++){const gx=x+k*6+R()*3,h=4+R()*6,sw=Math.sin(t*1.6+gx*.05)*1.5;g.beginPath();g.moveTo(gx-2,y+2);g.quadraticCurveTo(gx+sw*.5,y-h*.4,gx+sw,y-h);g.quadraticCurveTo(gx+1+sw*.3,y-h*.3,gx+2,y+2);g.fill()}
   g.fillStyle='rgba(30,50,10,.5)';g.beginPath();g.moveTo(x,y+1);for(let k=0;k<=8;k++)g.lineTo(x+k*5,y+3+((k+c)%2)*3+R()*2);g.lineTo(x+T,y+1);g.closePath();g.fill()}}};
 const TOPC=new Map();
 window.hdTopsoil=function(c0,c1){for(let cx=Math.floor(c0/CH);cx<=Math.floor(c1/CH);cx++){const a=cx*CH,b=a+CH-1;let mn=1e9,mx=-1,h=2166136261^(CURPL*31);
@@ -9700,6 +9971,7 @@ function matPaint(g,c0,r0,e,fills){const base=baseFor(CURPL,G.seed),tiles=G.tile
   else if(t===DIRT){if(false){const h=hash(c,r,706);bigStone(lg2,(c+1)*T,(r+1)*T,T*(.55+h*.35),T*(.45+h*.25),B,c*13+r*7)}
    else if(hash(c,r,707)<.05){const h=hash(c,r,708);bigStone(lg2,c*T+8+h*24,r*T+8+hash(c,r,709)*24,5+h*6,4+h*4,B,c*3+r*5)}
    else if(CURPL===3&&r>S+2&&hash(c,r,713)<.014)ferScrap(lg2,c*T+T/2,r*T+T/2,rng(c*577+r*233))
+   else if(CURPL===5&&window.borFrozen&&r>S+2&&hash(c,r,713)<.02)borFrozen(lg2,c*T+T/2,r*T+T/2,rng(c*577+r*233))
    else if(r>S+10&&hash(c,r,711)<.006)fossil(lg2,c*T+T/2,r*T+T/2,rng(c*977+r*131),CURPL)}}
  lg2.setTransform(1,0,0,1,0,0);lg2.globalCompositeOperation='destination-in';lg2.drawImage(M,0,0);lg2.globalCompositeOperation='source-over';
  g.drawImage(L,e.x,e.y);return true}
@@ -10115,7 +10387,7 @@ drawLoot=function(){if(!HD)return _dl();for(const L of loot){if(L.x<cam.x-20||L.
  ctx.globalAlpha=1}};
 drawPots=function(){if(!HD)return _dpo();const c0=Math.max(1,Math.floor(cam.x/T)-1),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+1),r0=Math.max(S+8,Math.floor(cam.y/T)-1),r1=Math.min(H-2,Math.ceil((cam.y+view.h)/T)+1);
  const body=()=>{ctx.beginPath();ctx.moveTo(-6,-22);ctx.lineTo(6,-22);ctx.quadraticCurveTo(4,-18,9,-14);ctx.quadraticCurveTo(15,-6,9,-1);ctx.lineTo(-9,-1);ctx.quadraticCurveTo(-15,-6,-9,-14);ctx.quadraticCurveTo(-4,-18,-6,-22);ctx.closePath()};
- for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(!isPot(c,r))continue;const x=c*T+T/2,y=r*T+T,v=hash(c,r,77),sc=.8+v*.35,col=CURPL===3?['#7a5a48','#8a6a50','#5e4a40']:CURPL?['#3e7a6e','#4a8a8a','#2e6a5e']:['#a0603a','#8a4e30','#b07a48'],k=Math.floor(v*3),C=col[k];
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(!isPot(c,r))continue;const x=c*T+T/2,y=r*T+T,v=hash(c,r,77),sc=.8+v*.35,col=CURPL===5?['#8ab0d0','#a8c8e4','#6a90b4']:CURPL===3?['#7a5a48','#8a6a50','#5e4a40']:CURPL?['#3e7a6e','#4a8a8a','#2e6a5e']:['#a0603a','#8a4e30','#b07a48'],k=Math.floor(v*3),C=col[k];
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(1,-1,12,3,0,0,6.283);ctx.fill();
   body();let g=ctx.createLinearGradient(-13,0,13,0);g.addColorStop(0,shade(C,-.35));g.addColorStop(.3,shade(C,.3));g.addColorStop(.55,C);g.addColorStop(1,shade(C,-.55));ctx.fillStyle=g;ctx.fill();
   ctx.save();body();ctx.clip();g=ctx.createLinearGradient(0,-22,0,-1);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;ctx.fillRect(-15,-23,30,23);
@@ -10547,7 +10819,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   if(K.inn.length){ctx.save();for(const [c,r,d] of K.inn){const px=d>0?(c+1)*T:c*T,py=r*T,cx=px-d*RS,cy=py-RS,b=biomeOf(c,r),B=BIOMES[b];
     const p=new Path2D();p.moveTo(px,py+1);p.lineTo(px,cy);p.arc(cx,cy,RS,d>0?0:Math.PI,Math.PI/2,d<0);p.lineTo(cx,py+1);p.closePath();
     const pt=solidPat(b);pt.setTransform(new DOMMatrix([.5,0,0,.5,0,0]));ctx.fillStyle=pt;ctx.fill(p);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fill(p);
-    const a=new Path2D();a.arc(cx,cy,RS,d>0?0:Math.PI,Math.PI/2,d<0);ctx.lineWidth=3;ctx.strokeStyle=CURPL===3?'rgba(90,50,30,.75)':(B&&B.n==='Toendra')?'rgba(232,244,255,.8)':CURPL===1?'rgba(150,90,170,.7)':'rgba(84,124,40,.8)';ctx.lineCap='round';ctx.stroke(a)}ctx.restore()}
+    const a=new Path2D();a.arc(cx,cy,RS,d>0?0:Math.PI,Math.PI/2,d<0);ctx.lineWidth=3;ctx.strokeStyle=CURPL===3?'rgba(90,50,30,.75)':(CURPL===5||(B&&B.n==='Toendra'))?'rgba(232,244,255,.8)':CURPL===1?'rgba(150,90,170,.7)':'rgba(84,124,40,.8)';ctx.lineCap='round';ctx.stroke(a)}ctx.restore()}
   return res}}
 // --- HD kever in actie: stof per grondsoort, gloeiende boorkop, zachte motorvlam
 {let heat=0,heatT=0,flm=0,inK=false,lt=0;
