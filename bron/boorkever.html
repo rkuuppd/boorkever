@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 
 
@@ -7136,9 +7137,9 @@ function nimBossCheck(){nimEnsure();for(const k of NWK)if(!G.bosses[k]&&G.arenas
  if(type==='stormoog'){B.x=(A.cx+.5)*T;B.y=(A.cy-.5)*T;B.open=0;B.phase='rust';B.pt=2.4}
  if(type==='draaikolk'){B.rot=0}}}
 {const _bd=bossDie;bossDie=function(){const v=boss&&isNW(boss.type);_bd.apply(this,arguments);if(v){VWS=[];NWS=[]}}}
-{const _dm=damageBoss;damageBoss=function(n,x,y,src){const B=boss;if(B&&isNW(B.type)){if(B.type==='windvalk'&&B.state===3)n*=1.5}return _dm(n,x,y,src)}}
+{const _dm=damageBoss;damageBoss=function(n,x,y,src){const B=boss;if(B&&isNW(B.type)){if(B.type==='windvalk'&&B.state===3)n*=1.5;if(B.type==='stormoog'&&B.state!==2)n*=.3}return _dm(n,x,y,src)}}
 {const _bi=bossImmune;bossImmune=function(src){const B=boss;if(!B||B.type!=='stormoog')return _bi(src);
- if(B.state!==2){if(!B.tip){B.tip=1;toast('Het oog is dicht. Wacht tot het Stormoog uitademt en zijn oog opendoet.','danger')}return true}return false}}
+ if(B.state!==2&&!B.tip){B.tip=1;toast('Het dichte oog vangt de meeste nagels op. Raak het als het Stormoog uitademt en zijn oog opendoet.','danger')}return false}}
 
 // ---- projectielen: wolkenballen, veren, regendruppels, gloeiende sporen, windlijnen
 let NWS=[];
@@ -7187,9 +7188,9 @@ function nwUpd(dt){const p=G.p,tx=p.x+PW/2,ty=p.y+PH/2,B=boss,A=G.arenas[B.type]
    else if(r<.85){B.cd=rage?1.8:2.6;const n=rage?4:3;for(let i=0;i<n;i++){const a=Math.atan2(ty-B.y,tx-B.x)+(i-(n-1)/2)*.45;nwPuff(B.x+B.face*60,B.y,Math.cos(a)*120,Math.sin(a)*120,{home:1.2,life:4.5,dmg:8,r:12,msg:'Een wolkenbel van de Wolkenwalvis trof je kever.'})}sfx('poof')}
    else{B.cd=1.6;let n=0;for(const e of enemies)if(e.type===NE1)n++;if(n<3){for(let i=0;i<2;i++)enemies.push(mkE(NE1,B.x+(i?60:-60),B.y+30,{st:'hunt'}));sfx('poof')}}}
   B.spout=Math.max(0,(B.spout||0)-dt*.8)}
- else if(ty_==='stormrog'){cdmg=13;B.ang+=dt*(rage?.95:.75);const gx=(A.cx+.5)*T+Math.sin(B.ang)*(A.c1-A.c0)*.42*T,gy=(A.cy+.5)*T+Math.sin(B.ang*2)*(A.r1-A.r0)*.32*T;vwFly(B,gx,gy,rage?300:240,dt,A,3);B.face=B.vx>=0?1:-1;
+ else if(ty_==='stormrog'){cdmg=13;B.hold=Math.max(0,(B.hold||0)-dt);const hs=B.hold>0?.3:1;B.ang+=dt*(rage?.85:.65)*hs;const gx=(A.cx+.5)*T+Math.sin(B.ang)*(A.c1-A.c0)*.3*T,gy=(A.cy+.5)*T+Math.sin(B.ang*2)*(A.r1-A.r0)*.28*T;vwFly(B,gx,gy,(rage?250:200)*(B.hold>0?.45:1),dt,A,3);B.face=B.vx>=0?1:-1;
   B.tr=(B.tr||0)-dt;if(B.tr<=0){B.tr=rage?.1:.14;nwSpark(B.x-B.face*30,B.y+4,{life:rage?2.6:2.1,r:9,col:'#8aa8ff'})}
-  if(B.cd<=0){B.cd=rage?2.1:2.9;nwLine(ty,(A.c0)*T,(A.c1+1)*T,{warn:1,h:13,dmg:11,msg:'Een windlijn van de Stormrog sneed langs je kever.'});if(rage)nwLine(ty+(Math.random()<.5?-2.6:2.6)*T,(A.c0)*T,(A.c1+1)*T,{warn:1.2,h:13,dmg:11});sfx('fill')}}
+  if(B.cd<=0){B.cd=rage?2.1:2.9;B.hold=1.3;nwLine(ty,(A.c0)*T,(A.c1+1)*T,{warn:1,h:13,dmg:11,msg:'Een windlijn van de Stormrog sneed langs je kever.'});if(rage)nwLine(ty+(Math.random()<.5?-2.6:2.6)*T,(A.c0)*T,(A.c1+1)*T,{warn:1.2,h:13,dmg:11});sfx('fill')}}
  else if(ty_==='draaikolk'){cdmg=15;B.rot+=dt*(rage?2.4:1.7);vwFly(B,clamp(tx,(A.c0+4)*T,(A.c1-3)*T),(A.cy+.5)*T,rage?60:40,dt,A,1);
   const dx=B.x-tx,dy=B.y-ty,d=Math.hypot(dx,dy)||1,R=11*T;if(d<R&&p.inv<=0&&B.state!==1){const k=(1-d/R)*(rage?330:250);p.vx+=dx/d*k*dt*2.2;p.vy+=dy/d*k*dt*1.2}
   if(Math.random()<dt*16){const a=Math.random()*6.283,r=60+Math.random()*180;P({x:B.x+Math.cos(a)*r,y:B.y+Math.sin(a)*r*.6,vx:-Math.sin(a)*160,vy:Math.cos(a)*90,life:.7,col:'rgba(220,228,255,.55)',s:3,g:false})}
@@ -7200,7 +7201,7 @@ function nwUpd(dt){const p=G.p,tx=p.x+PW/2,ty=p.y+PH/2,B=boss,A=G.arenas[B.type]
  else if(ty_==='stormoog'){cdmg=16;B.y=(A.cy-.5)*T+Math.sin(B.t*.8)*10;B.pt-=dt;const dx=B.x-tx,dy=B.y-ty,d=Math.hypot(dx,dy)||1;
   if(B.phase==='in'){if(d<14*T&&p.inv<=0){const k=rage?300:230;p.vx+=dx/d*k*dt*2;p.vy+=dy/d*k*dt}if(Math.random()<dt*24){const a=Math.random()*6.283,r=200+Math.random()*160;P({x:B.x+Math.cos(a)*r,y:B.y+Math.sin(a)*r,vx:-Math.cos(a)*300,vy:-Math.sin(a)*300,life:.6,col:'rgba(230,226,255,.6)',s:3,g:false})}
    if(B.pt<=0){B.phase='uit';B.pt=.6;sfx('boom');tone(110,.8,'sine',.08,-40);nwGust(B.x,B.y,12*T,640);const n=rage?10:8;for(let i=0;i<n;i++){const a=i/n*6.283+B.t;nwPuff(B.x+Math.cos(a)*70,B.y+Math.sin(a)*50,Math.cos(a)*190,Math.sin(a)*150,{life:3.2,r:12,dmg:9,msg:'Een windstoot van het Stormoog trof je kever.'})}}}
-  else if(B.phase==='uit'){if(B.pt<=0){B.phase='open';B.state=2;B.pt=rage?2.4:2.9;tone(660,.5,'sine',.05,-60)}}
+  else if(B.phase==='uit'){if(B.pt<=0){B.phase='open';B.state=2;B.pt=rage?3:3.5;tone(660,.5,'sine',.05,-60)}}
   else if(B.phase==='open'){B.open=Math.min(1,B.open+dt*2.5);if(B.pt<=0){B.phase='rust';B.state=0;B.pt=rage?2.2:3}}
   else{B.open=Math.max(0,B.open-dt*2);if(B.pt<=0){B.phase='in';B.pt=rage?1.8:2.3;sfx('fill')}
    else if(B.cd<=0){const r=Math.random();
@@ -7213,7 +7214,7 @@ function nwUpd(dt){const p=G.p,tx=p.x+PW/2,ty=p.y+PH/2,B=boss,A=G.arenas[B.type]
 {const _bp=bossPts;bossPts=function(){const B=boss;if(!B||!isNW(B.type))return _bp();const f=B.face||1;switch(B.type){
  case'windvalk':return[{x:B.x,y:B.y,r:20},{x:B.x+f*24,y:B.y-6,r:10}];
  case'walvis':return[{x:B.x-f*50,y:B.y+4,r:24},{x:B.x,y:B.y,r:34},{x:B.x+f*48,y:B.y-2,r:30}];
- case'stormrog':return[{x:B.x,y:B.y,r:24}];
+ case'stormrog':return[{x:B.x,y:B.y,r:28},{x:B.x-34,y:B.y+2,r:16},{x:B.x+34,y:B.y+2,r:16}];
  case'draaikolk':{const o=[{x:B.x,y:B.y,r:30}],n=B.hp<B.max/2?5:3;for(let i=0;i<n;i++){const a=B.rot+i*6.283/n;o.push({x:B.x+Math.cos(a)*3.2*T,y:B.y+Math.sin(a)*2*T,r:12})}return o}
  case'stormoog':return[{x:B.x,y:B.y,r:56}]}
  if(NW_EXTRA[B.type]&&NW_EXTRA[B.type].pts)return NW_EXTRA[B.type].pts(B);return _bp()}}
@@ -9602,58 +9603,6 @@ document.addEventListener('click',e=>{if(CPY&&e.target.closest&&e.target.closest
 {const st=document.createElement('style');st.textContent='#buildUI i.cpy{background:none;border:2px dashed #8ec0ff;border-radius:2px;width:13px;height:11px;box-shadow:3px 3px 0 -1px #8ec0ff}';document.head.appendChild(st)}
 
 // ===== bouw-blok einde =====
-// ===== balans-blok begin =====
-// Balans over alle werelden (3 dec). Elke wereld: wereldfactor WF=1,25^(n-1) vanaf Veyra (n=planeet-index, Aarde=0 blijft 1).
-// Ertsen van planeet 2+ x TEMPO x WF, upgrades/items x WF, bazen oplopend binnen een wereld (30 -> 55 treffers, eindbaas 90) en x1,1 per wereld.
-// Raakt geen wereldgeneratie of snelheid. Werelden 6-10 krijgen hun getallen vanzelf via BAL.wf(n).
-var BAL=(function(){
- const F=1.25,HF=1.1;
- // tempocorrectie per wereld (gemeten opbrengst per boorseconde, 4 dec): zo duurt alles kopen 1,3x Aarde en elke wereld 8% langer.
- // nieuwe wereld: TEMPO = 611000 / (5890*1.3*1.08^(n-1) * gemeten $/boorseconde); zie balans/scan.js
- const TEMPO={1:1.73,2:1.39,3:1.16,4:0.93,5:1.03};
- const wf=n=>n>0?Math.pow(F,n-1):1, hf=n=>n>0?Math.pow(HF,n-1):1;
- const r5=v=>Math.max(5,Math.round(v/5)*5), r50=v=>Math.round(v/50)*50;
- const lvAt=d=>{let L=0;for(let k=1;k<GATE_D.length;k++)if(d>=GATE_D[k])L=k;return L};
- const dmgAt=d=>{const L=lvAt(d);return (WDMG[L]+WDMG[Math.max(0,L-1)])/2};
- // ertsen per planeet
- // nieuwe werelden: voeg hier hun erts-ids, wachtertabel, eindbaas en Echo-baas toe (of zet BAL_EXTRA voor dit blok)
- const OREPL={1:VORE_IDS,2:TORE_IDS,3:typeof FORE_IDS!=='undefined'?FORE_IDS:[],4:typeof NORE_IDS!=='undefined'?NORE_IDS:[],5:typeof BORE_IDS!=='undefined'?BORE_IDS:[]};
- for(const pl in OREPL)for(const id of OREPL[pl]){const o=ORES[id];if(!o||o.v0!=null)continue;o.v0=o.v;o.v=r5(o.v*(TEMPO[pl]||1.2)*wf(+pl))}
- // vrachtgewicht blijft op de oude waarde, anders worden dure ertsen ineens zwaarder
- oreW=function(id){const o=ORES[id];if(!o)return 1;const v=o.v0!=null?o.v0:o.v;return v>=3000?3:v>=1000?2:1};
- // bazen per wereld: wachters met poort (op volgorde van diepte), zijwachters, eindbaas
- const W={1:{tab:typeof VW!=='undefined'?VW:{},end:'koningin',ed:560},2:{tab:typeof TW!=='undefined'?TW:{},end:'inktvis',ed:880},
-  3:{tab:typeof FW!=='undefined'?FW:{},side:typeof FW2!=='undefined'?FW2:{},end:'uurwerk',ed:560},4:{tab:typeof NW!=='undefined'?NW:{},side:typeof NW2!=='undefined'?NW2:{},end:'stormoog',ed:560},
-  5:{tab:typeof BW!=='undefined'?BW:{},end:'winterkern',ed:560}};
- const set=(k,hp,rw)=>{const B=BOSSES[k];if(!B||B.hp0!=null||!(hp>0))return;B.hp0=B.hp;B.rw0=B.reward;B.hp=hp;B.reward=rw};
- const mid=w=>w.d?(w.d[0]+w.d[1])/2:(w.gate||300)-40;
- for(const pl in W){const n=+pl,P=W[pl],ks=Object.keys(P.tab).filter(k=>P.tab[k].gate!=null).sort((a,b)=>P.tab[a].gate-P.tab[b].gate);
-  const d0=ks.length?mid(P.tab[ks[0]]):0,d1=ks.length?mid(P.tab[ks[ks.length-1]]):1;
-  const hits=d=>30+25*Math.max(0,Math.min(1.4,(d-d0)/Math.max(1,d1-d0)));
-  for(const k of ks){const w=P.tab[k],B=BOSSES[k];if(B)set(k,r5(hits(mid(w))*hf(n)*dmgAt(mid(w))),r50(B.reward*wf(n)))}
-  for(const k in (P.side||{})){const w=P.side[k],B=BOSSES[k];if(B)set(k,r5(Math.min(65,hits(mid(w)))*hf(n)*dmgAt(mid(w))),r50(B.reward*wf(n)))}
-  const E=BOSSES[P.end];if(E)set(P.end,r5(90*hf(n)*dmgAt(P.ed)),r50(E.reward*wf(n)))}
- // Echo's uit de diepte op Aarde: oplopend met de wereld die ze afsluiten
- [['galm',1],['paling',2],['slinger',3],['windwever',4],['vorstreus',5]].forEach(([k,n])=>{const B=BOSSES[k];if(B)set(k,r5(55*hf(n)*dmgAt(800)),r50(45000*wf(n)))});
- // prijzen per wereld: upgrades en winkelitems
- const UP0=UPCOST.slice(),IT0=ITEMS.map(i=>i.p);let cur=-1;
- // De windmolen uit de bouwupdate (dpTick zet UPCOST elke seconde terug) telt hier mee: prijs = basis x molen x wereldfactor.
- function sync(){const n=typeof CURPL==='number'?CURPL:0,f=wf(n);
-  let m=1;try{if(typeof dpDone==='function'&&dpDone('molen'))m=.9}catch(e){}
-  for(let i=0;i<UPCOST.length;i++)UPCOST[i]=r50(UP0[i]*m*f);
-  if(n!==cur){cur=n;ITEMS.forEach((it,i)=>{it.p=r50(IT0[i]*f)})}}
- let wrapped=false;function hook(){if(wrapped||typeof dpTick!=='function')return;wrapped=true;const _dt=dpTick;dpTick=function(){const r=_dt.apply(this,arguments);try{sync()}catch(e){}return r}}
- sync();
- const _op=openPanel;openPanel=function(){try{hook();sync()}catch(e){}return _op.apply(this,arguments)};
- const _tr=doTravel;doTravel=function(){const r=_tr.apply(this,arguments);try{sync()}catch(e){}return r};
- setInterval(()=>{try{hook();sync()}catch(e){}},400);
- // eenmalige melding voor wie al op een andere wereld speelde
- setTimeout(function chk(){try{if(typeof G==='undefined'||!G||document.body.classList.contains('on-title')){setTimeout(chk,3000);return}
-  if(localStorage.getItem('boorkever-bal1'))return;localStorage.setItem('boorkever-bal1','1');
-  if(CURPL>0||(G.prof&&Object.keys(G.prof).length))toast('Nieuwe balans: ertsen op de andere werelden zijn meer waard, elke wereld wordt iets duurder en de wachters lopen nu op van makkelijk naar zwaar.','good')}catch(e){}},4000);
- return {wf,hf,TEMPO,sync,dmgAt};
-})();
-// ===== balans-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
 // Veyra: Ringregen (ringscherf valt), Thalassa: Vloedgolf (schelpenkist spoelt aan), Ferrum: Raderzon (vonkkern valt),
 // Nimbus: Stormnacht (vijf stormparels). Alles zacht gloeiend, nooit flitsen of knipperen.
@@ -9750,6 +9699,63 @@ function wndArrow(){const w=G.wnd;let tx=null,ty=null;if(w.gift&&w.gift.pl===CUR
   else if(now>=gapUntil&&toastQ.length){const q=toastQ.shift();el.textContent=q.msg;el.className=q.kind;el.style.opacity=1;cur={msg:q.msg,kind:q.kind,shown:now,until:now+readT(q.msg,q.kind)}}}catch(e){}requestAnimationFrame(tick)}
  requestAnimationFrame(tick)}
 
+// ===== balans-blok begin =====
+// Balans over alle werelden (3 dec). Elke wereld: wereldfactor WF=1,25^(n-1) vanaf Veyra (n=planeet-index, Aarde=0 blijft 1).
+// Ertsen van planeet 2+ x TEMPO x WF, upgrades/items x WF, bazen oplopend binnen een wereld (30 -> 55 treffers, eindbaas 90) en x1,1 per wereld.
+// Raakt geen wereldgeneratie of snelheid. Werelden 6-10 krijgen hun getallen vanzelf via BAL.wf(n).
+var BAL=(function(){
+ const F=1.25,HF=1.1;
+ // tempocorrectie per wereld (gemeten opbrengst per boorseconde, 4 dec): zo duurt alles kopen 1,3x Aarde en elke wereld 8% langer.
+ // nieuwe wereld: TEMPO = 611000 / (5890*1.3*1.08^(n-1) * gemeten $/boorseconde); zie balans/scan.js
+ const TEMPO={1:1.73,2:1.39,3:1.16,4:0.93,5:1.03};
+ const wf=n=>n>0?Math.pow(F,n-1):1, hf=n=>n>0?Math.pow(HF,n-1):1;
+ const r5=v=>Math.max(5,Math.round(v/5)*5), r50=v=>Math.round(v/50)*50;
+ const lvAt=d=>{let L=0;for(let k=1;k<GATE_D.length;k++)if(d>=GATE_D[k])L=k;return L};
+ const dmgAt=d=>{const L=lvAt(d);return (WDMG[L]+WDMG[Math.max(0,L-1)])/2};
+ // ertsen per planeet
+ // nieuwe werelden: voeg hier hun erts-ids, wachtertabel, eindbaas en Echo-baas toe (of zet BAL_EXTRA voor dit blok)
+ const OREPL={1:VORE_IDS,2:TORE_IDS,3:typeof FORE_IDS!=='undefined'?FORE_IDS:[],4:typeof NORE_IDS!=='undefined'?NORE_IDS:[],5:typeof BORE_IDS!=='undefined'?BORE_IDS:[]};
+ for(const pl in OREPL)for(const id of OREPL[pl]){const o=ORES[id];if(!o||o.v0!=null)continue;o.v0=o.v;o.v=r5(o.v*(TEMPO[pl]||1.2)*wf(+pl))}
+ // vrachtgewicht blijft op de oude waarde, anders worden dure ertsen ineens zwaarder
+ oreW=function(id){const o=ORES[id];if(!o)return 1;const v=o.v0!=null?o.v0:o.v;return v>=3000?3:v>=1000?2:1};
+ // bazen per wereld: wachters met poort (op volgorde van diepte), zijwachters, eindbaas
+ const W={1:{tab:typeof VW!=='undefined'?VW:{},end:'koningin',ed:560},2:{tab:typeof TW!=='undefined'?TW:{},end:'inktvis',ed:880},
+  3:{tab:typeof FW!=='undefined'?FW:{},side:typeof FW2!=='undefined'?FW2:{},end:'uurwerk',ed:560},4:{tab:typeof NW!=='undefined'?NW:{},side:typeof NW2!=='undefined'?NW2:{},end:'stormoog',ed:560},
+  5:{tab:typeof BW!=='undefined'?BW:{},end:'winterkern',ed:560}};
+ const DK={};
+ const set=(k,hp,rw)=>{const B=BOSSES[k];if(!B||B.hp0!=null||!(hp>0))return;B.hp0=B.hp;B.rw0=B.reward;B.hp=hp;B.reward=rw};
+ const mid=w=>w.d?(w.d[0]+w.d[1])/2:(w.gate||300)-40;
+ for(const pl in W){const n=+pl,P=W[pl],ks=Object.keys(P.tab).filter(k=>P.tab[k].gate!=null).sort((a,b)=>P.tab[a].gate-P.tab[b].gate);
+  const d0=ks.length?mid(P.tab[ks[0]]):0,d1=ks.length?mid(P.tab[ks[ks.length-1]]):1;
+  const pos=d=>Math.max(0,Math.min(1.4,(d-d0)/Math.max(1,d1-d0)));
+  // Thalassa (lucht) en Borea (kou) hebben een klok tijdens het gevecht: daar nooit meer dan ~40 treffers
+  const CAP=(n===2||n===5)?40:1e9;const hits=d=>Math.min(CAP/hf(n),30+25*pos(d));
+  for(const k of ks){const w=P.tab[k],B=BOSSES[k];if(B){set(k,r5(hits(mid(w))*hf(n)*dmgAt(mid(w))),r50(B.reward*wf(n)));DK[k]=.45+.45*Math.min(1,pos(mid(w)))}}
+  for(const k in (P.side||{})){const w=P.side[k],B=BOSSES[k];if(B){set(k,r5(Math.min(65,hits(mid(w)))*hf(n)*dmgAt(mid(w))),r50(B.reward*wf(n)));DK[k]=.45+.45*Math.min(1,pos(mid(w)))}}
+  const E=BOSSES[P.end];if(E)set(P.end,r5(Math.min(CAP,75*hf(n))*dmgAt(P.ed)),r50(E.reward*wf(n)))}
+ // schade van wachters: een verse kever (35 romp) moet de eerste wachter kunnen overleven; eindbaas doet volle schade
+ {const _h=hurt;hurt=function(n,why){if(boss&&DK[boss.type]!=null)n*=DK[boss.type];return _h.call(this,n,why)}}
+ // Echo's uit de diepte op Aarde: oplopend met de wereld die ze afsluiten
+ [['galm',1],['paling',2],['slinger',3],['windwever',4],['vorstreus',5]].forEach(([k,n])=>{const B=BOSSES[k];if(B)set(k,r5(55*hf(n)*dmgAt(800)),r50(45000*wf(n)))});
+ // prijzen per wereld: upgrades en winkelitems
+ const UP0=UPCOST.slice(),IT0=ITEMS.map(i=>i.p);let cur=-1;
+ // De windmolen uit de bouwupdate (dpTick zet UPCOST elke seconde terug) telt hier mee: prijs = basis x molen x wereldfactor.
+ function sync(){const n=typeof CURPL==='number'?CURPL:0,f=wf(n);
+  let m=1;try{if(typeof dpDone==='function'&&dpDone('molen'))m=.9}catch(e){}
+  for(let i=0;i<UPCOST.length;i++)UPCOST[i]=r50(UP0[i]*m*f);
+  if(n!==cur){cur=n;ITEMS.forEach((it,i)=>{it.p=r50(IT0[i]*f)})}}
+ let wrapped=false;function hook(){if(wrapped||typeof dpTick!=='function')return;wrapped=true;const _dt=dpTick;dpTick=function(){const r=_dt.apply(this,arguments);try{sync()}catch(e){}return r}}
+ sync();
+ const _op=openPanel;openPanel=function(){try{hook();sync()}catch(e){}return _op.apply(this,arguments)};
+ const _tr=doTravel;doTravel=function(){const r=_tr.apply(this,arguments);try{sync()}catch(e){}return r};
+ setInterval(()=>{try{hook();sync()}catch(e){}},400);
+ // eenmalige melding voor wie al op een andere wereld speelde
+ setTimeout(function chk(){try{if(typeof G==='undefined'||!G||document.body.classList.contains('on-title')){setTimeout(chk,3000);return}
+  if(localStorage.getItem('boorkever-bal1'))return;localStorage.setItem('boorkever-bal1','1');
+  if(CURPL>0||(G.prof&&Object.keys(G.prof).length))toast('Nieuwe balans: ertsen op de andere werelden zijn meer waard, elke wereld wordt iets duurder en de wachters lopen nu op van makkelijk naar zwaar.','good')}catch(e){}},4000);
+ return {wf,hf,TEMPO,sync,dmgAt};
+})();
+// ===== balans-blok einde =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -11951,3 +11957,5 @@ addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'
 </body></html>
 
 
+
+</body></html>
