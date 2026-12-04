@@ -8222,6 +8222,100 @@ function bk7Draw(g,t,x,y,c,r,ic){const tm=ic?0:(G?G.time:0),nt=ic?0:(typeof isNi
  g.restore()}
 {const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(BK7.has(t))return bk7Draw(g,t,x,y,c,r,ic);return _d5(g,t,x,y,c,r,ic)}}
 
+// ===== bouw6: huizen en inwoners van de stad (deel B) =====
+// Op Aarde trekken stadsbewoners in een huis dat je zelf bouwt: een dichte kamer boven de grond met een deur, licht,
+// een tafel, een stoel en achtermuren. Elke uitgespeelde wereld brengt een nieuwe bewoner. Staat: G.cres[type].
+const CRT=[
+ {ty:'bakker',job:'Bakker',n:'Anouk',col:'#e8d8b8',hat:'chef',wish:'haard',wishN:'een haard',line:'Vers brood voor de mijnwerkers, elke ochtend.',gift:'een reparatiekit',give:x=>giveIt('rep',x)},
+ {ty:'kleer',job:'Kleermaker',n:'Teun',col:'#8a4a9a',hat:'pet',wish:'kast',wishN:'een boekenkast',line:'Ik naai nieuwe kousjes voor je fakkels.',gift:'fakkels',give:x=>giveIt('fakkel',3*x)},
+ {ty:'tuin',job:'Tuinier',n:'Fenna',col:'#4a8a3a',hat:'stro',wish:'bloem',wishN:'een bloembak',line:'Waar ik woon, groeit het. Neem wat stekjes mee.',gift:'boompjes, aarde en planken',open:()=>dpDone('plein'),openN:'als het dorpsplein af is',give:x=>giveBlk({boom:1*x,dirt:10*x,wood:4*x})},
+ {ty:'muziek',job:'Muzikant',n:'Jelle',col:'#c84a3a',hat:'hoed',wish:'schild',wishN:'een schilderij',line:'s Avonds speel ik op het plein. Mensen geven graag een fooi.',gift:'de fooien van gisteravond',open:()=>dpDone('molen'),openN:'als de windmolen af is',give:x=>{const v=(150+100*worldsDone())*x;G.cash+=v;return fmt(v)}},
+ {ty:'uitv',job:'Uitvinder',n:'Otto',col:'#5a6a7a',hat:'bril',wish:'klok',wishN:'een staande klok',line:'Sinds de Grote Worm weg is, durf ik eindelijk weer te knallen.',gift:'dynamiet',open:()=>!!G.bosses.worm,openN:'na de Grote Worm',give:x=>giveIt('dyn',2*x)},
+ {ty:'glas',job:'Glasblazer',n:'Iris',col:'#3a9ab0',hat:'pet',wish:'raam',wishN:'een raam in de muur',line:'Ik heb het blazen geleerd in de Kristalgrotten van Veyra.',gift:'glas',open:()=>!!G.bosses.koningin,openN:'na de Koningin van Veyra',give:x=>giveBlk({glass:8*x})},
+ {ty:'kapt',job:'Kapitein',n:'Mees',col:'#1a3a6a',hat:'kapt',wish:'tr_inktvis',wishN:'de inktvistrofee',line:'Ik vaar al jaren. Met mijn kaart ben je zo weer thuis.',gift:'een teleporter',open:()=>!!G.bosses.inktvis,openN:'na de inktvis van Thalassa',give:x=>giveIt('tele',x)},
+ {ty:'mach',job:'Machinist',n:'Roos',col:'#6a5a3a',hat:'pet',wish:'mw_metaal',wishN:'metalen muren',line:'Ferrum heeft me geleerd hoe je metaal laat zingen.',gift:'staven en metaalplaten',open:()=>!!G.bosses.uurwerk,openN:'na het Uurwerk van Ferrum',give:x=>giveBlk({staaf:3*x,metal:4*x})},
+ {ty:'lucht',job:'Luchtschipper',n:'Sven',col:'#c89a3a',hat:'kapt',wish:'kroon',wishN:'een kroonluchter',line:'Boven de wolken van Nimbus is alles stil. Hier is het gezelliger.',gift:'brandstofblikken',open:()=>!!G.bosses.stormoog,openN:'na het Stormoog van Nimbus',give:x=>giveIt('fuel',2*x)}];
+function giveIt(k,n){G.items=G.items||{};G.items[k]=(G.items[k]||0)+n;const I=(typeof ITEMS!=='undefined'&&ITEMS.find(i=>i.k===k))||{n:k};return n+'× '+(I.n||k).toLowerCase()}
+function giveBlk(o){const inv=blkInv(),out=[];for(const k in o){inv[k]=(inv[k]||0)+o[k];out.push(o[k]+' '+(BW_MAT[k]?BW_MAT[k][o[k]>1?1:0]:((BKS.find(b=>b[0]===k)||[,k])[1]).toLowerCase()))}renderBuildUI();return out.join(', ')}
+const CR_X0=X0-140,CR_X1=X0+280; // de stad (deel E maakt dit groter)
+function crS(){if(!G.cres||typeof G.cres!=='object')G.cres={};return G.cres}
+function crOpen(D){try{return !D.open||D.open()}catch(e){return false}}
+function crHomed(){const S0=crS();return CRT.filter(D=>S0[D.ty]&&S0[D.ty].home)}
+// telt mee voor de stadspunten (bouw3): 1 per bewoner met een huis, 1 extra als die blij is
+function cityPop(){let n=0;for(const D of crHomed()){n++;if(crS()[D.ty].happy)n++}return n}
+
+// ---------- een huis keuren ----------
+function crCity(c){return CURPL===0&&c>=crBounds()[0]&&c<=crBounds()[1]}
+function crBounds(){return typeof cityBounds==='function'?cityBounds():[CR_X0,CR_X1]}
+function houseInfo(R){const o={tafel:false,stoel:false,muur:0,boven:true,stad:true,ok:false,has:new Set()};if(!R||!R.cells||R.big)return o;let nw=0;
+ for(const i of R.cells){const c=i%W,r=(i/W)|0,t=G.tiles[i];if(r>=S)o.boven=false;if(!crCity(c))o.stad=false;if(t===BK_TAFEL)o.tafel=true;if(t===BK_STOEL)o.stoel=true;
+  const k=BK_OF[t];if(k)o.has.add(k);const v=typeof wallAt==='function'?wallAt(c,r):'';if(v){nw++;if(WLC[v])o.has.add(WLC[v].k)}
+  for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const tt=tileAt(c+dc,r+dr);if(tt===BK_RAAM)o.has.add('raam')}}
+ o.muur=nw/R.cells.size;o.ok=!!(R.ok&&o.tafel&&o.stoel&&o.muur>=.6&&o.boven&&o.stad);return o}
+function crRoomOf(q){return roomAt(q.c,q.r)}
+function crTaken(R){const S0=crS();for(const D of CRT){const q=S0[D.ty];if(q&&q.home&&R.cells.has(q.r*W+q.c))return D.ty}for(const q of (G.res||[]))if(q.pl===0&&R.cells.has(q.r*W+q.c))return q.ty;return null}
+
+// ---------- intrekken, blijven, vertrekken ----------
+let crT=2,crPend=null,crHintDay=-1;
+function crTick(dt){if(!G||!G.build||CURPL!==0)return;crT-=dt;const S0=crS();
+ if(crPend){crPend.t-=dt;if(crPend.t<=0){const P=crPend;crPend=null;const R=roomAt(P.c,P.r),D=CRT.find(x=>x.ty===P.ty);
+  if(R&&D&&houseInfo(R).ok&&!crTaken(R)){const f=resFloor(R)||[P.c,P.r];S0[D.ty]={home:1,c:f[0],r:f[1],day:-1,happy:0,bad:0};sfx('mission');
+   toast(D.n+' de '+D.job.toLowerCase()+' trekt in je huis! '+D.line+' Je stad telt nu '+crHomed().length+' '+(crHomed().length===1?'inwoner':'inwoners')+'.','good');burst((f[0]+.5)*T,(f[1]+.5)*T,'#ffe6a0',18,140)}}}
+ if(crT>0)return;crT=2;const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);
+ for(const D of CRT){const q=S0[D.ty];if(!q||!q.home||Math.abs(q.c-pc)>45||Math.abs(q.r-pr)>30)continue;const R=crRoomOf(q),H=houseInfo(R);
+  if(H.ok){q.bad=0;const hp=H.has.has(D.wish)?1:0;if(hp&&!q.happy)toast(D.n+' is blij met '+D.wishN+'! Vanaf nu geeft '+D.n+' het dubbele.','good');q.happy=hp;continue}
+  q.bad=(q.bad||0)+1;if(q.bad>=2){q.home=0;q.happy=0;const why=!R||!R.door?'het huis heeft geen deur meer':!R.lit?'het is er te donker':!H.tafel||!H.stoel?'er staat geen tafel en stoel meer':H.muur<.6?'de muren zijn weg':'het huis is niet meer dicht';
+   toast(D.n+' zoekt een nieuw huis: '+why+'.','bad')}}
+ if(crPend)return;const want=CRT.find(D=>crOpen(D)&&!(S0[D.ty]&&S0[D.ty].home));if(!want)return;
+ for(let r=pr-18;r<=pr+6;r++)for(let c=pc-25;c<=pc+25;c++){if(tileAt(c,r)!==BK_DOOR)continue;for(const [dc,dr] of[[1,0],[-1,0],[0,1],[0,-1]]){const R=roomAt(c+dc,r+dr);if(!R||!R.ok||R.big)continue;if(crTaken(R))continue;const H=houseInfo(R);
+   if(!H.ok){if(H.boven&&H.stad&&crHintDay!==dayN()&&(H.tafel||H.stoel||H.muur>0)){crHintDay=dayN();hint('Bijna een huis voor een stadsbewoner! Nog nodig: '+[!H.tafel&&'een tafel',!H.stoel&&'een stoel',H.muur<.6&&'achtermuren'].filter(Boolean).join(', ')+'.')}continue}
+   crPend={c:c+dc,r:r+dr,t:3,ty:want.ty};return}}}
+{const _ub=updateBuild;updateBuild=function(dt){_ub(dt);try{crTick(dt)}catch(e){}}}
+// gewone bewoners (smid, handelaar...) laten stadshuizen vrij
+{const _rt=resTick;const free=()=>{if(resPend&&CURPL===0){const R=roomAt(resPend.c,resPend.r);if(R&&houseInfo(R).ok)resPend=null}};resTick=function(dt){free();const v=_rt(dt);free();return v}}
+
+// ---------- tekenen ----------
+function crX(q){return resX(q)}
+function crDraw(){if(CURPL!==0||!G.cres)return;const t=G.time,p=G.p,S0=G.cres,nt=typeof isNight==='function'&&isNight();
+ for(const D of CRT){const q=S0[D.ty];if(!q||!q.home)continue;const x=crX(q),gy=(q.r+1)*T;if(x<cam.x-40||x>cam.x+view.w+40||gy<cam.y-40||gy>cam.y+view.h+60)continue;
+  const dir=Math.cos(t*.35+q.c)>=0?1:-1,walk=Math.abs(Math.cos(t*.35+q.c))>.15,st=walk?Math.sin(t*7+q.c)*2.5:0;ctx.save();ctx.translate(x,gy);ctx.scale(dir,1);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,8,2,0,0,6.283);ctx.fill();ctx.fillStyle='#2a2430';ctx.fillRect(-4+st*.4,-9,3,9);ctx.fillRect(1-st*.4,-9,3,9);
+  ctx.fillStyle=D.col;ctx.fillRect(-5,-20,10,12);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(-5,-20,10,2);if(D.ty==='bakker'){ctx.fillStyle='#ffffff';ctx.fillRect(-4,-17,8,9)}
+  ctx.fillStyle='#f0c8a0';ctx.beginPath();ctx.arc(0,-25,5,0,6.283);ctx.fill();ctx.fillStyle='#1a1410';ctx.fillRect(2,-26,1.6,1.6);
+  if(D.hat==='chef'){ctx.fillStyle='#ffffff';ctx.fillRect(-4,-33,8,4);ctx.beginPath();ctx.arc(0,-34,4.6,0,6.283);ctx.fill()}
+  else if(D.hat==='stro'){ctx.fillStyle='#e8c870';ctx.fillRect(-8,-30,16,2);ctx.fillRect(-4,-34,8,4)}
+  else if(D.hat==='hoed'){ctx.fillStyle='#2a2a30';ctx.fillRect(-6,-30,12,2);ctx.fillRect(-4,-37,8,7);ctx.fillStyle='#c84a3a';ctx.fillRect(-4,-32,8,1.5)}
+  else if(D.hat==='bril'){ctx.fillStyle='#8a8a90';ctx.fillRect(-5,-32,10,3);ctx.fillStyle='#9ff0ff';ctx.fillRect(0,-28,3,2);ctx.fillRect(-3,-28,2,2)}
+  else if(D.hat==='kapt'){ctx.fillStyle='#1a1a2a';ctx.fillRect(-6,-31,13,3);ctx.fillRect(-4,-34,9,3);ctx.fillStyle='#e8c060';ctx.fillRect(0,-33,2,1.5)}
+  else{ctx.fillStyle=D.col;ctx.fillRect(-5,-31,10,3);ctx.fillRect(1,-29,6,1.5)}
+  if(D.ty==='muziek'){ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.ellipse(5,-13,3.5,4.5,0,0,6.283);ctx.fill();ctx.fillStyle='#5a3a1a';ctx.fillRect(6,-24,1.5,9)}
+  else if(D.ty==='tuin'){ctx.fillStyle='#6a4a2a';ctx.fillRect(5,-18,1.5,12);ctx.fillStyle='#9a9a9a';ctx.fillRect(4,-8,4,2)}
+  ctx.restore();
+  if(q.happy&&!nt&&Math.sin(t*.6+q.c)>.97){ctx.globalAlpha=.6;ctx.drawImage(glow('#ffd890'),x-8,gy-48,16,16);ctx.globalAlpha=1}
+  if(D.ty==='muziek'&&nt){for(let k=0;k<3;k++){const f=(t*.4+k/3)%1;ctx.globalAlpha=.55*(1-f);ctx.fillStyle='#ffe6a0';ctx.font='700 12px sans-serif';ctx.textAlign='center';ctx.fillText(k%2?'♪':'♫',x+8+f*10*(k%2?1:-1),gy-34-f*22)}ctx.globalAlpha=1}
+  if(Math.abs(p.x+PW/2-x)<T*2.5&&Math.abs(p.y+PH/2-(gy-T/2))<T*1.5){ctx.fillStyle='rgba(20,14,10,.8)';ctx.font='700 10px "Chakra Petch",sans-serif';ctx.textAlign='center';const nm=D.n+' · '+D.job,w=ctx.measureText(nm).width+10;ctx.fillRect(x-w/2,gy-52,w,14);ctx.fillStyle='#ffe6a0';ctx.fillText(nm,x,gy-41.5)}}}
+// pas inhaken als alle andere blokken klaar zijn (de HD-laag vervangt drawResidents later in het bestand)
+setTimeout(()=>{const _d=drawResidents;drawResidents=function(){_d.apply(this,arguments);try{crDraw()}catch(e){}}},0);
+// bij het bouwen: laat zien wat een huis voor een stadsbewoner nog mist
+{const _dr=drawRooms;drawRooms=function(){_dr.apply(this,arguments);if(!buildMode||!G.build||CURPL!==0)return;
+ for(const o of roomVis){if(o.who||!o.R.ok)continue;const H=houseInfo(o.R);if(!H.boven||!H.stad||crTaken(o.R))continue;
+  const cx=(o.x0+o.x1+1)/2*T,y=o.y0*T+34,txt=[(H.tafel?'✓':'✗')+' tafel',(H.stoel?'✓':'✗')+' stoel',(H.muur>=.6?'✓':'✗')+' muren'].join('   ');
+  ctx.font='700 11px "Chakra Petch",sans-serif';const w=ctx.measureText(txt).width+16;ctx.fillStyle='rgba(20,14,10,.82)';ctx.fillRect(cx-w/2,y-12,w,18);ctx.fillStyle=H.ok?'#9affc0':'#ffd890';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,y-2.5);ctx.textBaseline='alphabetic'}}}
+
+// ---------- paneel bij een bewoner ----------
+function crNear(){if(CURPL!==0||!G.cres)return null;const p=G.p,px=p.x+PW/2,py=p.y+PH/2;for(const D of CRT){const q=G.cres[D.ty];if(q&&q.home&&Math.abs(crX(q)-px)<T&&Math.abs((q.r+.5)*T-py)<T*.8)return D}return null}
+{const _fz=findZone;findZone=function(){const z=_fz();if(z)return z;if(!G||CURPL!==0)return null;const p=G.p;if(Math.abs(p.vy)>5||p.lad)return null;const D=crNear();return D?{id:'stadsbew',n:D.n,key:'cres'+D.ty,post:D.ty}:null}}
+function crPanel(){const D=CRT.find(x=>x.ty===panelArg),q=crS()[D.ty]||{},done=q.day===dayN(),x=q.happy?2:1;
+ let h=head(D.n+' · '+D.job,D.line)+'<div class="rows">';
+ h+=`<div class="row"><div><b>Cadeau van vandaag</b><small>${done?'Morgen heeft '+D.n+' weer iets voor je.':D.n+' geeft je '+D.gift+(q.happy?' (dubbel, want '+D.n+' is blij).':'.')}</small></div><button class="btn" data-act="bx:cr:gift" ${done?'disabled':''}>${done?'Opgehaald':'Ophalen'}</button></div>`;
+ h+=`<div class="row"><div><b>${q.happy?'Blij':'Wens'}</b><small>${q.happy?D.n+' is blij met '+D.wishN+' in huis.':D.n+' zou graag '+D.wishN+' in huis hebben. Dan geeft '+D.n+' elke dag het dubbele.'}</small></div></div>`;
+ const next=CRT.filter(d=>!(crS()[d.ty]&&crS()[d.ty].home));
+ if(next.length){const op=next.filter(crOpen),dc=next.filter(d=>!crOpen(d)).slice(0,3);h+=`<div class="row"><div><b>Wie wil er nog komen wonen?</b><small>${op.length?op.map(d=>d.n+' de '+d.job.toLowerCase()).join(', ')+': bouw een huis met een deur, licht, een tafel, een stoel en achtermuren. ':''}${dc.length?dc.map(d=>d.job+' '+d.openN).join(', ')+'.':''}</small></div></div>`}
+ return h+'</div><p class="note">Bewoners maken je stad groter: elke bewoner telt mee voor de stadstitel, en een blije bewoner dubbel.</p>'}
+{const _rp=renderPanel;renderPanel=function(){if(panel==='stadsbew'){card.innerHTML=crPanel();card.parentElement.classList.remove('titlebg');return}return _rp.apply(this,arguments)}}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]==='bx'&&q[1]==='cr'){const D=CRT.find(x=>x.ty===panelArg),s=D&&crS()[D.ty];if(!s||!s.home)return;
+ if(q[2]==='gift'&&s.day!==dayN()){s.day=dayN();const what=D.give(s.happy?2:1);sfx('buy');toast(D.n+' geeft je '+what+'.','good');updateHUD()}renderPanel();return}return _bx(a)}}
+
 // ===== bouw-blok einde =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
