@@ -1302,7 +1302,7 @@ function updateMeteors(dt){const mm=G.metMark;if(mm){mm.t-=dt;let left=0;for(let
 // loose rocks
 function updateLoose(dt){
  looseTimer-=dt;if(looseTimer<=0){looseTimer=.3;const vw=view.w,vh=view.h;
-  const c0=Math.max(0,Math.floor(cam.x/T)-2),c1=Math.min(W-1,Math.ceil((cam.x+vw)/T)+2),r0=Math.max(S,Math.floor(cam.y/T)-2),r1=Math.min(H-2,Math.ceil((cam.y+vh)/T)+2);
+  const pc4=Math.floor((G.p.x+PW/2)/T),pr4=Math.floor((G.p.y+PH/2)/T),c0=Math.max(0,Math.floor(cam.x/T)-2,pc4-9),c1=Math.min(W-1,Math.ceil((cam.x+vw)/T)+2,pc4+9),r0=Math.max(S,Math.floor(cam.y/T)-2,pr4-12),r1=Math.min(H-2,Math.ceil((cam.y+vh)/T)+2,pr4+9);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*W+c;if(G.tiles[i]===LOOSE&&G.tiles[i+W]===AIR&&!shaking.has(i)&&!propped(c,r)&&!(dig&&dig.c===c&&dig.r===r+1))shaking.set(i,.7)}}
  for(const [i,t] of shaking){const nt=t-dt;const c=i%W,r=(i/W)|0;
   if(G.tiles[i]!==LOOSE||tileAt(c,r+1)!==AIR||propped(c,r)){if(!(dig&&dig.c===c&&dig.r===r+1))shaking.delete(i);else shaking.set(i,Math.max(nt,.05));continue}
@@ -2981,15 +2981,18 @@ BKS.push(['obsid','Obsidiaan',OBSID]);BK_OF[OBSID]='obsid';
 let liqT=0;
 function liqBlocked(c,r){if(dungAt(c,r)||postAt(c,r))return true;if((G.puz&&G.puz[0]||[]).some(P=>c>=P.c0&&c<P.c0+P.w&&r>=P.r0&&r<P.r0+P.h))return true;const R=G.rboss;if(R&&c>=R.c0&&c<R.c0+R.w&&r>=R.r0&&r<R.r0+R.h)return true;return false}
 function quench(c,r,lc,lr){setTile(lc,lr,OBSID);setTile(c,r,AIR);const x=(lc+.5)*T,y=(lr+.5)*T;smoke(x,y,6,'#d8d8e0');sfx('sizzle');G.stats.obsid=(G.stats.obsid||0)+1;if(!G.stats.obsTip){G.stats.obsTip=1;toast('Water en lava raken elkaar en worden obsidiaan: keihard en glanzend. Na de vijfde wachter kun je ermee bouwen.','good')}}
-function updateLiquids(dt){if(!G||CURPL!==0)return;liqT-=dt;if(liqT>0)return;liqT=.11;
- const c0=Math.max(1,Math.floor(cam.x/T)-8),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+8),r0=Math.max(S,Math.floor(cam.y/T)-8),r1=Math.min(H-2,Math.ceil((cam.y+view.h)/T)+8);
+function updateLiquids(dt){if(!G||CURPL!==0)return;liqT-=dt;if(liqT>0)return;liqT=.08;
+ const t=G.tiles,c0=Math.max(1,Math.floor(cam.x/T)-24),c1=Math.min(W-2,Math.ceil((cam.x+view.w)/T)+24),r0=Math.max(S,Math.floor(cam.y/T)-24),r1=Math.min(H-2,Math.ceil((cam.y+view.h)/T)+24);
  const moved=new Set(),flip=Math.random()<.5;
- for(let r=r1;r>=r0;r--)for(let k=0;k<=c1-c0;k++){const c=flip?c0+k:c1-k,i=r*W+c;if(G.tiles[i]!==WATER||moved.has(i))continue;
-  // water meets lava
-  let q=false;for(const [dx,dy] of[[0,1],[-1,0],[1,0],[0,-1]])if(G.tiles[(r+dy)*W+c+dx]===LAVA){quench(c,r,c+dx,r+dy);q=true;break}if(q)continue;
-  const bi=i+W;if(G.tiles[bi]===AIR&&!liqBlocked(c,r+1)){G.tiles[i]=AIR;G.tiles[bi]=WATER;moved.add(bi);continue}
-  const press=G.tiles[i-W]===WATER;const ds=Math.random()<.5?[-1,1]:[1,-1];
-  for(const dx of ds){const si=i+dx;if(G.tiles[si]!==AIR||liqBlocked(c+dx,r))continue;const sb=G.tiles[si+W];if(sb===AIR||press){G.tiles[i]=AIR;G.tiles[si]=WATER;moved.add(si);break}}}}
+ const mv=(i,j)=>{t[i]=AIR;t[j]=WATER;moved.add(j)};
+ for(let r=r1;r>=r0;r--)for(let k=0;k<=c1-c0;k++){const c=flip?c0+k:c1-k,i=r*W+c;if(t[i]!==WATER||moved.has(i))continue;
+  let q=false;for(const [dx,dy] of[[0,1],[-1,0],[1,0],[0,-1]])if(t[(r+dy)*W+c+dx]===LAVA){quench(c,r,c+dx,r+dy);q=true;break}if(q)continue;
+  const bi=i+W;if(t[bi]===AIR&&!liqBlocked(c,r+1)){mv(i,bi);continue}
+  const ds=Math.random()<.5?[-1,1]:[1,-1];let done=false;
+  for(const dx of ds){const si=i+dx;if(c+dx<1||c+dx>W-2)continue;if(t[si]===AIR&&t[si+W]===AIR&&!liqBlocked(c+dx,r)&&!liqBlocked(c+dx,r+1)){mv(i,si+W);done=true;break}}if(done)continue;
+  let best=0,bd=99;for(const dx of ds){for(let d=1;d<=16;d++){const cc=c+dx*d;if(cc<1||cc>W-2)break;const j=i+dx*d,v=t[j];if(v!==AIR&&v!==WATER)break;if(v===AIR&&t[j+W]===AIR){if(d<bd){bd=d;best=dx}break}}}
+  if(best&&t[i+best]===AIR&&!liqBlocked(c+best,r)){mv(i,i+best);continue}
+  if(t[i-W]===WATER)for(const dx of ds){const si=i+dx;if(t[si]===AIR&&!liqBlocked(c+dx,r)){mv(i,si);break}}}}
 function lavaMeetsWater(c,r){for(const [dx,dy] of[[0,1],[-1,0],[1,0],[0,-1]])if(tileAt(c+dx,r+dy)===WATER){quench(c+dx,r+dy,c,r);return true}return false}
 function placeLakes(){let n=0;for(let a=0;a<3000&&n<30;a++){const c=12+Math.floor(Math.random()*(W-30)),r=S+30+Math.floor(Math.random()*380),w=4+Math.floor(Math.random()*6);
   if(Math.abs(c-(X0+32))<40&&r<S+60)continue;let ok=true;
@@ -10941,6 +10944,23 @@ function v50Sky(){const t=G.time||0;
   if(x>232*T)continue;ctx.beginPath();ctx.arc(x,y,1.2+(k%3)*.6,0,6.283);ctx.fill()}ctx.restore()}}
 {const _dt=drawTiles;drawTiles=function(){const res=_dt.apply(this,arguments);try{if(CURPL===0){ctx.save();v50Sky();v50Surf();ctx.restore()}}catch(e){}return res}}
 
+
+// ---- fix4 (7 dec): winkeltekst, Bouwen-knop ----
+{const rp=()=>{const card=document.getElementById('card');if(!card)return;card.style.transform='translateZ(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{card.style.transform=''}))};
+ document.addEventListener('animationend',e=>{if(e.target&&e.target.id==='card')rp()},true);
+ try{document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',rp)}catch(e){}
+ const _rp4=renderPanel;renderPanel=function(){const r=_rp4.apply(this,arguments);setTimeout(rp,420);return r}}
+{const st=document.createElement('style');st.textContent=`body.touch #buildUI.bOff{width:auto!important;max-width:none!important}
+body.touch #buildUI.bOff .bt{width:var(--bw,62px)!important;min-width:0;min-height:calc(var(--bw,62px)*.48)!important;height:calc(var(--bw,62px)*.48);padding:0 4px!important;font-size:calc(var(--bw,62px)*.18);justify-content:center;border-radius:8px}`;document.head.appendChild(st);
+ const P=['left','top','right','bottom','transform'];
+ const place=()=>{const el=document.getElementById('buildUI');if(!el)return;const off=el.classList.contains('bOff')&&document.body.classList.contains('touch')&&!el.hidden;
+  if(!off){if(el.dataset.bp){P.forEach(k=>el.style.removeProperty(k));delete el.dataset.bp}return}
+  const vis=b=>{if(!b)return false;const r=b.getBoundingClientRect();return r.width>0&&getComputedStyle(b).display!=="none"};const h=document.getElementById('tH'),u=document.getElementById('tU'),a=vis(h)?h:vis(u)?u:null;
+  let right=14,top=innerHeight-260,bw=62;if(a){const r=a.getBoundingClientRect();bw=Math.round(Math.max(56,Math.min(110,r.width)));el.style.setProperty('--bw',bw+'px');right=Math.max(4,innerWidth-r.right);top=r.top-8-Math.round(bw*.48)}
+  const v=[Math.round(right)+'px',Math.round(top)+'px',bw],k=v.join();if(el.dataset.bp===k)return;el.dataset.bp=k;
+  el.style.setProperty('left','auto','important');el.style.setProperty('bottom','auto','important');el.style.setProperty('transform','none','important');el.style.setProperty('--bw',bw+'px');el.style.setProperty('right',v[0],'important');el.style.setProperty('top',v[1],'important')};
+ const _rb4=renderBuildUI;renderBuildUI=function(){const r=_rb4.apply(this,arguments);const el=document.getElementById('buildUI');if(el){el.classList.toggle('bOff',!buildMode);place()}return r};
+ addEventListener('resize',()=>setTimeout(place,60));setInterval(place,500)}
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -11108,11 +11128,12 @@ function rimPaint(g,fills,segs,glow,mid){
 // chunk cache: geometry + a baked canvas per 16x16 tiles, rebuilt only when the ground changes
 const CH=16,MG=48,RIMC=new Map(),RIM_MAX=28;
 function rimSig(cx,cy){let h=2166136261^(CURPL*7919);for(let r=cy*CH-1;r<=cy*CH+CH+1;r++)for(let c=cx*CH-1;c<=cx*CH+CH+1;c++){h=Math.imul(h^(vsol(c,r)+1),16777619)}return h>>>0}
-function rimChunk(cx,cy){const key=CURPL+'|'+cx+'|'+cy,sig=rimSig(cx,cy);let e=RIMC.get(key);if(e&&e.sig===sig){RIMC.delete(key);RIMC.set(key,e);return e}
+let RIMB=0;function rimChunk(cx,cy){const key=CURPL+'|'+cx+'|'+cy,sig=rimSig(cx,cy);let e=RIMC.get(key);if(e&&e.sig===sig){RIMC.delete(key);RIMC.set(key,e);return e}
+ if(e&&RIMB>=2&&(e.skip=(e.skip||0)+1)<8){const P=G.p,pc=Math.floor((P.x+PW/2)/T),pr=Math.floor((P.y+PH/2)/T);if(!(pc>=cx*CH-1&&pc<=cx*CH+CH&&pr>=cy*CH-1&&pr<=cy*CH+CH))return e}RIMB++;const oldCv=e&&e.cv;
  const c0=cx*CH,r0=cy*CH,d=msCells(c0,c0+CH,r0,r0+CH);e={sig,carve:d.carve.length?polyPath(d.carve):null,carveL:d.carveL.length?polyPath(d.carveL):null,cv:null,glow:[],x:c0*T-MG,y:r0*T-MG};
- {const sz=CH*T+MG*2,cvs=mkc(sz,sz),g=cvs.getContext('2d');g.translate(-e.x,-e.y);let drew=d.fills.length||d.segs.length;rimPaint(g,d.fills,d.segs,e.glow,()=>{if(matPaint(g,c0,r0,e,d.fills)!==false)drew=1});if(drew)e.cv=cvs}
+ {const sz=CH*T+MG*2,cvs=oldCv&&oldCv.width===sz&&oldCv.height===sz?oldCv:mkc(sz,sz),g=cvs.getContext('2d');if(cvs===oldCv){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowColor='rgba(0,0,0,0)';g.clearRect(0,0,sz,sz)}g.translate(-e.x,-e.y);let drew=d.fills.length||d.segs.length;rimPaint(g,d.fills,d.segs,e.glow,()=>{if(matPaint(g,c0,r0,e,d.fills)!==false)drew=1});if(drew)e.cv=cvs}
  RIMC.set(key,e);while(RIMC.size>RIM_MAX)RIMC.delete(RIMC.keys().next().value);return e}
-window.hdRim=function(c0,c1,r0,r1){r0=Math.max(r0,CURPL===2?0:S-1);if(CURPL!==2)r0=Math.max(0,S-24,Math.min(r0,Math.floor(cam.y/T)-1));const list=[];
+window.hdRim=function(c0,c1,r0,r1){RIMB=0;r0=Math.max(r0,CURPL===2?0:S-1);if(CURPL!==2)r0=Math.max(0,S-24,Math.min(r0,Math.floor(cam.y/T)-1));const list=[];
  for(let cy=Math.floor(r0/CH);cy<=Math.floor(r1/CH);cy++)for(let cx=Math.floor(c0/CH);cx<=Math.floor(c1/CH);cx++)list.push(rimChunk(cx,cy));
  const carve=new Path2D();let anyC=0;for(const e of list)if(e.carve){carve.addPath(e.carve);anyC=1}
  if(anyC){ctx.save();ctx.clip(carve);if(CURPL===2&&window.thSnapDraw){thSnapDraw();ctx.beginPath();ctx.rect(-1e6,S*T,2e6,1e6);ctx.clip()}hdBack(true);ctx.restore()}
@@ -11157,7 +11178,7 @@ const TOPC=new Map();
 window.hdTopsoil=function(c0,c1){for(let cx=Math.floor(c0/CH);cx<=Math.floor(c1/CH);cx++){const a=cx*CH,b=a+CH-1;let mn=1e9,mx=-1,h=2166136261^(CURPL*31);
   for(let c=Math.max(0,a);c<=Math.min(W-1,b);c++){const sr=SURF[c];if(sr==null)continue;mn=Math.min(mn,sr);mx=Math.max(mx,sr);h=Math.imul(h^sr,16777619);for(let r=sr-1;r<=sr+6;r++)h=Math.imul(h^(G.tiles[r*W+c]+1),16777619)}
   if(mx<0)continue;const key=CURPL+'|'+cx;let e=TOPC.get(key);
-  if(!e||e.sig!==h){const y0=(mn-1)*T,w=CH*T+MG*2,hh=(mx-mn+7)*T,cvs=mkc(w,hh),g=cvs.getContext('2d');g.translate(-(a*T-MG),-y0);topsoilPaint(g,Math.max(0,a),Math.min(W-1,b));e={sig:h,cv:cvs,x:a*T-MG,y:y0};TOPC.set(key,e);if(TOPC.size>40)TOPC.delete(TOPC.keys().next().value)}
+  if(!e||e.sig!==h){const y0=(mn-1)*T,w=CH*T+MG*2,hh=(mx-mn+7)*T,ocv=e&&e.cv,cvs=ocv&&ocv.width===w&&ocv.height===hh?ocv:mkc(w,hh),g=cvs.getContext('2d');if(cvs===ocv){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,hh)}g.translate(-(a*T-MG),-y0);topsoilPaint(g,Math.max(0,a),Math.min(W-1,b));e={sig:h,cv:cvs,x:a*T-MG,y:y0};TOPC.set(key,e);if(TOPC.size>40)TOPC.delete(TOPC.keys().next().value)}
   ctx.drawImage(e.cv,e.x,e.y)}};
 window.hdLayersDump=function(b){const L=layers(b);return [L.far.toDataURL(),L.mid.toDataURL(),L.wall.toDataURL()]};
 let crustT={};function crustTex(acid){const k=acid?1:0;if(crustT[k])return crustT[k];const N=256,c=mkc(N),g=c.getContext('2d'),im=g.createImageData(N,N),D=im.data;
