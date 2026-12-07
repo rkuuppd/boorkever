@@ -1194,7 +1194,7 @@ function useItem(k){
  if(overlayOpen()||!G||G.items[k]<=0)return;const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);
  if(k==='dyn')explode(pc,pr,1,{terrain:true,bossDmg:6});
  else if(k==='mega')explode(pc,pr,2,{terrain:true,bossDmg:10});
- else if(k==='schok'){explode(pc,pr,3,{terrain:false,bossDmg:14});for(let i=0;i<40;i++){const a=i/40*6.28;particles.push({x:p.x+PW/2,y:p.y+PH/2,vx:Math.cos(a)*320,vy:Math.sin(a)*320,life:.4,max:.4,col:'#e2d2ff',s:3,g:false})}}
+ else if(k==='schok'){explode(pc,pr,3,{terrain:false,bossDmg:14,schok:1});for(let i=0;i<40;i++){const a=i/40*6.28;particles.push({x:p.x+PW/2,y:p.y+PH/2,vx:Math.cos(a)*320,vy:Math.sin(a)*320,life:.4,max:.4,col:'#e2d2ff',s:3,g:false})}}
  else if(k==='rep'){if(p.hull>=maxHull()){hint('Je romp is al heel.');return}p.hull=Math.min(maxHull(),p.hull+maxHull()*.4);sfx('fill');floatText(p.x+PW/2,p.y-6,'Gerepareerd','#6fd690')}
  else if(k==='fuel'){if(p.fuel>=maxFuel()-.5){hint('Je tank is al vol.');return}p.fuel=Math.min(maxFuel(),p.fuel+maxFuel()*.5);sfx('fill');floatText(p.x+PW/2,p.y-6,'Bijgetankt','#ffb22e')}
  else if(k==='tele'){burst(p.x+PW/2,p.y+PH/2,'#9fc0ff',30,200,false);dig=null;p.x=SPAWN_X;p.y=S*T-PH-0.01;p.vx=p.vy=0;sfx('tele');burst(p.x+PW/2,p.y+PH/2,'#9fc0ff',30,200,false);if(boss){boss=null;shots=[];bossCooldown=5}}
@@ -10610,6 +10610,33 @@ const MDK={};
 {const _h=hurt;hurt=function(n,why){if(boss&&MDK[boss.type]!=null)n*=MDK[boss.type];return _h.call(this,n,why)}}
 
 // ===== einde MYCORA =====
+// ===== v46: pittigere bazen, schokgranaat in balans, bronnen in de arena
+// Roelant 6 dec: bazen op Aarde te makkelijk, op andere werelden mogen gevechten langer duren dan je lucht/warmte/licht
+// zolang je die in het gevecht kunt bijvullen; schokgranaten veel te sterk.
+const V46={earth:1.5,other:1.6,end:1.4,schok:5,schokCd:6};
+// leven bij het verschijnen ophogen (voor coop: baseMax wordt pas daarna vastgelegd)
+{const _sb=spawnBoss;spawnBoss=function(type){const r=_sb.apply(this,arguments);try{if(boss&&boss.type===type&&!boss.v46){boss.v46=1;
+ const END={worm:1,koningin:1,inktvis:1,uurwerk:1,stormoog:1,winterkern:1,tweeling:1};const k=CURPL===0?(END[type]?V46.end:V46.earth):(END[type]?V46.end:V46.other);
+ if(boss.max>0&&k!==1){boss.max=Math.round(boss.max*k);boss.hp=boss.max;if(boss.baseMax!=null)boss.baseMax=boss.max}}}catch(e){}return r}}
+// schokgranaat: kleine schade aan bazen en daarna een paar seconden niets (de baas is er even tegen bestand)
+{const _ex=explode;explode=function(c,r,rad,opt){if(opt&&opt.schok&&boss){const now=performance.now()/1000;
+  if((boss.schokT||0)>now){opt=Object.assign({},opt,{bossDmg:0});if(!boss.schokMsg||now-boss.schokMsg>4){boss.schokMsg=now;hint('De wachter schudt de schok van zich af. Wacht even voor de volgende.')}}
+  else{opt=Object.assign({},opt,{bossDmg:V46.schok});boss.schokT=now+V46.schokCd}}
+ return _ex.call(this,c,r,rad,opt)}}
+{const R=RECIPES.find(x=>x.out==='schok');if(R)R.q=1;const I=ITEMS.find(x=>x.k==='schok');if(I)I.d='Een schokgolf die gewone wezens wegvaagt. Wachters voelen hem maar kort, en dan een paar seconden niet meer. De grond blijft heel.'}
+// bronnen in de arena: lucht (Thalassa), warmte (Borea), licht (Mycora). Zacht gloeiende bollen die je bijvullen.
+const V46SRC={2:{k:'air',max:()=>AIRMAX(),col:'#bfeaff',n:'lucht'},5:{k:'warm',max:()=>WARMMAX(),col:'#ffb070',n:'warmte'},6:{k:'licht',max:()=>LICHTMAX(),col:'#e8ff9a',n:'licht'}};
+let v46Orbs=[],v46T=4;
+function v46Spot(A){for(let i=0;i<40;i++){const c=A.c0+1+Math.floor(Math.random()*Math.max(1,A.c1-A.c0-1)),r=A.r0+1+Math.floor(Math.random()*Math.max(1,A.r1-A.r0-1));if(!solid(c,r)&&!solid(c,r-1)&&!solid(c+1,r))return{x:(c+.5)*T,y:(r+.2)*T}}return null}
+{const _u=update;update=function(dt){_u(dt);try{const D=V46SRC[CURPL];if(!boss||!D||!ov.hidden){if(!boss)v46Orbs=[];return}
+ const A=G.arenas&&G.arenas[boss.type],p=G.p,tx=p.x+PW/2,ty=p.y+PH/2;if(!A)return;v46T-=dt;
+ if(v46T<=0&&v46Orbs.length<2){v46T=7+Math.random()*3;const s=v46Spot(A);if(s)v46Orbs.push({x:s.x,y:s.y,ph:Math.random()*6,a:0})}
+ v46Orbs=v46Orbs.filter(o=>{o.a=Math.min(1,o.a+dt*1.5);const oy=o.y+Math.sin(G.time*1.6+o.ph)*4;if(Math.hypot(o.x-tx,oy-ty)<28){const m=D.max(),v=p[D.k];if(v!=null){p[D.k]=Math.min(m,v+m*.35)}sfx('pick');burst(o.x,oy,D.col,12,110,false);ring(o.x,oy,34,D.col,.6);return false}return true})}catch(e){}}}
+{const _bf=drawBaseFront;drawBaseFront=function(){_bf.apply(this,arguments);try{const D=V46SRC[CURPL];if(!D||!v46Orbs.length)return;ctx.save();
+ for(const o of v46Orbs){const oy=o.y+Math.sin(G.time*1.6+o.ph)*4;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.45+.12*Math.sin(G.time*1.2+o.ph))*o.a;ctx.drawImage(glow(D.col),o.x-34,oy-34,68,68);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=o.a;
+  const g=ctx.createRadialGradient(o.x-3,oy-3,1,o.x,oy,10);g.addColorStop(0,'#ffffff');g.addColorStop(.55,D.col);g.addColorStop(1,'rgba(255,255,255,.15)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,oy,9,0,6.283);ctx.fill()}
+ ctx.restore()}catch(e){}}}
+
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
