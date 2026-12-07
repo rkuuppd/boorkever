@@ -10897,6 +10897,60 @@ function v49Draw(){if(CURPL!==0||!G.sea3)return;const c0=Math.max(SEA_C0,Math.fl
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4+.1*Math.sin(t*1.4+q.c);ctx.drawImage(glow('#f4f0ff'),x-18,y-24,36,36);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#f8f4ff';ctx.beginPath();ctx.arc(x,y-6,3.5,0,6.283);ctx.fill()}}
 {const _dt=drawTiles;drawTiles=function(){const res=_dt.apply(this,arguments);try{ctx.save();v49Draw();ctx.restore()}catch(e){}return res}}
 
+// ===== v50: bloeiende biomen op Aarde (na elke verslagen wereld groeit het bijpassende gebied) =====
+// Veyra -> Woestijn, Ferrum -> Kleiland, Nimbus -> lucht, Borea -> Toendra, Mycora -> Oerwoud en Veenmoeras.
+// Nieuw veld G.bloei (per wereld 1 = schatten al geplaatst). Decoratie is alleen tekenwerk.
+const V50={1:{reg:[15],th:1,col:'#ffb84a',msg:'Sinds Veyra vrij is, waait er warm zand over de Woestijn. Er staan nu tenten, palmen en oases, en onder het zand liggen nieuwe schatten.'},
+ 3:{reg:[0],th:3,col:'#ffb02e',msg:'Sinds het Uurwerk op Ferrum weer tikt, draaien er oude machines in het Kleiland. Onder de grond zijn nieuwe ertsaders en kisten opgedoken.'},
+ 4:{reg:[],th:4,col:'#c8b4ff',msg:'Sinds het Stormoog stil is, drijven er luchtballonnen boven de Aarde, en op de zwevende eilanden liggen nieuwe kisten.'},
+ 5:{reg:[7],th:5,col:'#bfeaff',msg:'Sinds het Kernvuur op Borea weer brandt, ligt er sneeuw op de Toendra en hangt er noorderlicht. Onder het ijs liggen nieuwe schatten.'},
+ 6:{reg:[8,16],th:6,col:'#d6a0ff',msg:'Sinds de Oerwortel op Mycora heel is, gloeien er reuzenzwammen in het Oerwoud en het Veenmoeras. Diep in de grond zijn nieuwe schatten gegroeid.'}};
+function v50Won(k){return !!(G&&G.bosses&&typeof ST_FINAL!=='undefined'&&G.bosses[ST_FINAL[k]])}
+function v50Free(c,r){if(tileAt(c,r)!==DIRT||dungAt(c,r))return false;if((G.puz&&G.puz[0]||[]).some(P=>c>=P.c0-1&&c<=P.c0+P.w&&r>=P.r0-1&&r<=P.r0+P.h))return false;
+ if((G.exp&&G.exp[0]||[]).some(E=>c>=E.c0-1&&c<=E.c0+E.w&&r>=E.r0-1&&r<=E.r0+E.h))return false;if((G.posts||[]).some(o=>Math.abs(o.c-c)<3&&Math.abs(o.r-r)<3))return false;
+ if(Object.values(G.arenas||{}).some(a=>c>=a.c0-2&&c<=a.c1+2&&r>=a.r0-2&&r<=a.r1+2))return false;return !inLot(c)}
+function v50Riches(k){const R=V50[k];let ores=0,chests=0;
+ if(k===4){// kisten op zwevende eilanden boven de Aarde
+  for(let a=0;a<3000&&chests<10;a++){const c=5+Math.floor(Math.random()*(W-10));for(let r=12;r<S-12;r++){if(solid(c,r)&&tileAt(c,r-1)===AIR&&tileAt(c,r-2)===AIR&&r<(SURF[c]??S)-6&&tileAt(c,r)!==CHEST){if(v48Isle(c,r)){setTile(c,r-1,CHEST);chests++}break}}}
+  return}
+ const inReg=c=>R.reg.includes(regionOf(c,0));
+ for(let a=0;a<6000&&(ores<70||chests<10);a++){const c=3+Math.floor(Math.random()*(W-6));if(!inReg(c))continue;const d=12+Math.floor(Math.random()*150),r=S+d;
+  if(chests<10&&Math.random()<.2){if(v50Free(c,r)&&tileAt(c,r-1)===DIRT){setTile(c,r,CHEST);chests++}continue}
+  const ids=ORE_IDS.filter(id=>ORES[id].min<=d&&ORES[id].max>=d);if(!ids.length)continue;const id=ids[Math.min(ids.length-1,Math.floor(ids.length*.4+Math.random()*ids.length*.6))];
+  for(let j=0;j<3&&ores<70;j++){const cc=c+(j%2),rr=r+(j>>1);if(v50Free(cc,rr)){setTile(cc,rr,id);ores++}}}}
+let v50Q=[],v50T=0;
+function v50Update(dt){if(!G||CURPL!==0||!ov.hidden)return;G.bloei=G.bloei||{};
+ for(const k of [1,3,4,5,6])if(v50Won(k)&&!G.bloei[k]){G.bloei[k]=1;try{v50Riches(k)}catch(e){}v50Q.push(V50[k].msg)}
+ if(v50Q.length){v50T-=dt;if(v50T<=0){v50T=6;toast(v50Q.shift(),'good');sfx('radio')}}}
+{const _u=update;update=function(dt){_u(dt);try{v50Update(dt)}catch(e){}}}
+// ---- tekenen
+function v50Surf(){const c0=Math.max(2,Math.floor(cam.x/T)-3),c1=Math.min(W-3,Math.ceil((cam.x+view.w)/T)+3),t=G.time||0;
+ for(const k of [1,3,5,6]){if(!v50Won(k))continue;const R=V50[k],th=V48TH[R.th];
+  for(let c=c0;c<=c1;c++){if(!R.reg.includes(regionOf(c,0))||inLot(c)||(typeof flatK==='function'&&flatK(c)<=0)||c>=FLAT_C0)continue;const r=SURF[c];if(r==null||!solid(c,r)||solid(c,r-1))continue;
+   const y=r*T+1,x=(c+.5)*T;if(y<cam.y-80||y>cam.y+view.h+200)continue;const h=hash(c,r,G.seed*11+k*7);
+   if(h<.2&&!(hash(c-1,SURF[c-1]||r,G.seed*11+k*7)<.2))v48Tree(x,y,1.15+h*3,th,hash(c,r,k+40));
+   else if(h<.28)v48Extra(x,y,th,th.extra[Math.floor(hash(c,r,k+41)*th.extra.length)],hash(c,r,k+42));
+   else if(h<.45)v48Bush(x,y,th,hash(c,r,k+43));
+   if(h>.4)v48Small(x+(h-.6)*30,y,th,hash(c,r,k+44),hash(c,r,k+45)<.5?1:0)}}}
+function v50Sky(){const t=G.time||0;
+ // noorderlicht boven de Toendra
+ if(v50Won(5)){const x0=0,x1=232*T;if(cam.x<x1&&cam.x+view.w>x0&&cam.y<S*T){ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let b=0;b<3;b++){const col=b===1?'rgba(200,140,255,':'rgba(120,255,190,';ctx.beginPath();const yb=(S-58+b*7)*T;for(let x=Math.max(x0,cam.x-40);x<=Math.min(x1,cam.x+view.w+40);x+=24){const y=yb+Math.sin(x*.004+t*.3+b)*40+Math.sin(x*.011+t*.5)*14;x===Math.max(x0,cam.x-40)?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+   ctx.strokeStyle=col+'.10)';ctx.lineWidth=60;ctx.stroke();ctx.strokeStyle=col+'.08)';ctx.lineWidth=22;ctx.stroke()}ctx.restore()}}
+ // luchtballonnen boven de Aarde
+ if(v50Won(4)&&cam.y<S*T){const cols=['#e86a5a','#ffd24a','#6ab0ff','#c88aff','#74dc96'];for(let k=0;k<7;k++){const bx=((k*233+t*6*(k%2?1:-1))%(W*T)+W*T)%(W*T),by=(14+k*7)*T+Math.sin(t*.4+k)*20;
+  if(bx<cam.x-80||bx>cam.x+view.w+80||by<cam.y-120||by>cam.y+view.h+60)continue;ctx.save();ctx.translate(bx,by);const c=cols[k%5];
+  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,22,26,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(-7,-8,6,10,0,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,26);ctx.stroke();ctx.strokeStyle='#5a4030';ctx.beginPath();ctx.moveTo(-10,22);ctx.lineTo(-6,36);ctx.moveTo(10,22);ctx.lineTo(6,36);ctx.stroke();
+  ctx.fillStyle='#8a6040';ctx.fillRect(-7,36,14,9);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.08*Math.sin(t*2+k);ctx.drawImage(glow('#ffb02e'),-12,22,24,24);ctx.restore()}}
+ // vuurvliegjes boven Oerwoud en Veen
+ if(v50Won(6)){for(let k=0;k<40;k++){const fc=1060+((k*97)%(FLAT_C0-1060)),x=(fc+.5)*T+Math.sin(t*.7+k)*40,r=SURF[fc]??S,y=(r-2-(k%4))*T+Math.sin(t*.9+k*1.7)*18;
+  if(x<cam.x-20||x>cam.x+view.w+20||y<cam.y-20||y>cam.y+view.h+20)continue;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.25*Math.max(0,Math.sin(t*1.3+k*2.1));ctx.drawImage(glow(k%3?'#d6ff8a':'#d6a0ff'),x-10,y-10,20,20);ctx.restore()}}
+ // sneeuw boven de Toendra
+ if(v50Won(5)&&cam.x<232*T&&cam.y<(S+4)*T){ctx.save();ctx.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<60;k++){const x=cam.x+((k*137+t*14*(1+(k%3)*.3))%(view.w+40))-20+Math.sin(t+k)*8,y=cam.y+((k*71+t*40*(1+(k%4)*.2))%(view.h+40))-20;
+  if(x>232*T)continue;ctx.beginPath();ctx.arc(x,y,1.2+(k%3)*.6,0,6.283);ctx.fill()}ctx.restore()}}
+{const _dt=drawTiles;drawTiles=function(){const res=_dt.apply(this,arguments);try{if(CURPL===0){ctx.save();v50Sky();v50Surf();ctx.restore()}}catch(e){}return res}}
+
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
