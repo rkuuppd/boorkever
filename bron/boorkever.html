@@ -1550,7 +1550,7 @@ const c0=Math.floor(cam.x/T)-1,c1=Math.ceil((cam.x+view.w)/T)+1,r0=Math.max(0,Ma
   let img;switch(t){case AIR:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null}else img=tl.tun[b][v&1];break;case DIRT:img=r===SURF[c]?(tl.grass[b]||tl.grass[0]):tl.dirt[b][dv];break;case SKYDIRT:img=tl.dirt[SKYB][dv];break;case SKYGRASS:img=tl.grass[6];break;case ROCK:img=HD?hdBare("r",b,0,dv):tl.rock[b][(hash(c,r,29)*3)|0];break;case LOOSE:img=HD?hdLoose(b,!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1)),dv):tl.loose[b];break;case GAS:img=tl.gas[b];break;case LAVA:img=(CURPL&&CURPL<3?tl.acid:tl.lava)[(lf+v)%3];break;
    case CONCRETE:img=tl.concrete;break;case BEDROCK:img=tl.bedrock;break;case RELIC:img=HD?hdBare("l",b,0,dv):tl.relic[b];break;case CHEST:img=HD&&b!==SKYB?hdBare("c",b,0,dv):tl.chest[b];break;case CORE:img=tl.core;break;case BRICK:img=tl.brick;break;case RUIN:img=tl.ruin[hash(c,r,13)<.12?1:0];break;case GATE:img=tl.gate;break;case PLATE:img=tl.plate;break;case GCHEST:img=tl.gchest;break;case TABLET:img=tl.tablet;deco.push([t,c,r]);break;
    case LEVER:case LEVERON:case BRAZ:case BRAZON:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null;deco.push([t,c,r]);break;
-   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 87:case 88:case 110:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
+   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 87:case 88:case 110:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 231:case 232:case 233:case 237:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
   if(WL_ON&&(t===AIR||PASS[t]||t===WATER))wallCell(c,r,x,y,t);const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
   if(t===LOOSE&&shaking.has(r*W+c)){ctx.drawImage(img,x+(Math.random()*4-2),y,E,E)}else if(img){if((t===ROCK||isOre(t))&&hash(c,r,61)<.5){ctx.save();ctx.translate(x+jx+E,y+jy);ctx.scale(-1,1);ctx.drawImage(img,0,0,E,E);ctx.restore()}else ctx.drawImage(img,x+jx,y+jy,E,E)}
   if(isDig){const k=dig.el/dig.dur;ctx.drawImage(TX.crack[Math.min(3,Math.floor(k*4))],x+jx,y+jy,E,E);ctx.fillStyle=`rgba(0,0,0,${k*.18})`;ctx.fillRect(x,y,T,T)}
@@ -9604,6 +9604,230 @@ document.addEventListener('click',e=>{if(CPY&&e.target.closest&&e.target.closest
   if(q[2]){const busy=tc!==AIR&&tc!==WATER;ctx.globalAlpha=busy?.2:.62;ctx.save();if(q[3]){shPath(ctx,q[3],x,y,T);ctx.clip()}drawGhostTile(q[2],x,y);ctx.restore()}}
  ctx.globalAlpha=1;ctx.fillStyle='rgba(110,170,255,.10)';ctx.fillRect(ax*T,ay*T,B.w*T,B.h*T);ctx.strokeStyle=far?'#ff5a4a':'#8ec0ff';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.strokeRect(ax*T+1,ay*T+1,B.w*T-2,B.h*T-2);ctx.restore()}}
 {const st=document.createElement('style');st.textContent='#buildUI i.cpy{background:none;border:2px dashed #8ec0ff;border-radius:2px;width:13px;height:11px;box-shadow:3px 3px 0 -1px #8ec0ff}';document.head.appendChild(st)}
+
+// ===== bouw10: werkkamers (grote bouwupdate 2, stap 1) =====
+// Een kamer (deur, licht, dicht) met het juiste hart-meubel en de juiste spullen wordt een werkkamer met een echte functie.
+// Kwaliteit: brons, zilver of goud (grootte, muren, licht, verf, sier). Zilver kan na 1 uitgespeelde wereld, goud na 3.
+// Staat: G.wk[planeet][soort]={c,r,t} (gevonden kamers), G.smd (gesmede uitrusting), G.elx (actieve elixers), G.wkd (dagelijkse oogst), G.wkIntro.
+const BK_AAMB=224,BK_KETEL=225,BK_TAKEL=226,BK_SOKKEL=227,BK_TELESC=228,BK_VERBAND=229,BK_KWEEK=231,BK_KLUIS=232,BK_TRWK=233,BK_TROW=237;
+const BK10L=[['aamb','Aambeeld',BK_AAMB],['ketel','Brouwketel',BK_KETEL],['takel','Takel',BK_TAKEL],['sokkel','Sokkel',BK_SOKKEL],['telesc','Telescoop',BK_TELESC],
+ ['verband','Verbandkast',BK_VERBAND],['kweek','Kweekbak',BK_KWEEK],['kluis','Kluis',BK_KLUIS]];
+const BK10TR=[['winterkern','tr_winterkern','Winterkern in ijs',BK_TRWK,'Het koude hart van Borea, nog altijd ijzig.'],['oerwortel','tr_oerwortel','Oerwortelknoest',BK_TROW,'Een gloeiende knoest van de Oerwortel uit Mycora.']];
+const BK10=new Set([...BK10L.map(b=>b[2]),BK_TRWK,BK_TROW]);
+for(const b of [...BK10L,...BK10TR.map(x=>[x[1],x[2],x[3]])]){PASS[b[2]]=1;FTH_SKIP.add(b[2]);BK5.add(b[2]);BK5F.add(b[2]);BKS.push(b);BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b);BNAME[b[2]]=b[1]}
+BK5F.delete(BK_TRWK);BK5F.delete(BK_TROW);
+for(const x of BK10TR){TRL.push(x);BK7TR.add(x[3])}
+RCP.push(['aamb',1,{stone:6,staaf:3,cash:800}],['ketel',1,{metal:2,glass:2,cash:600}],['takel',1,{wood:4,staaf:2,metal:1,cash:600}],['sokkel',1,{stone:4,brick:2,cash:400}],
+ ['telesc',1,{glass:2,staaf:2,wood:2,cash:900}],['verband',1,{wood:4,glass:1,cash:300}],['kweek',1,{wood:4,dirt:6,glass:1}],['kluis',1,{metal:6,staaf:4,cash:2500}]);
+{const i=BCAT.findIndex(C=>C[0]==='basis');BCAT.splice(i<0?BCAT.length:i+1,0,['werk','Werkkamers',BK10L.map(b=>b[0])])}
+
+// ---------- de soorten werkkamers ----------
+const WKM=[0,1,1.5,2],WKN=['','Brons','Zilver','Goud'],WKC=['#a08a70','#d9a066','#d8dde4','#ffd24a'];
+const STONEISH=new Set([BK_STONE,BK_BRICK,BK_METAL]),SW_STONE=new Set(['s','b','m','t']);
+// need(o): lijst van wat ontbreekt (leeg = in orde). o.cnt[tegel]=aantal in de kamer, o.bnd[tegel]=aantal in de rand, o.wc[code]=muren.
+const WK=[
+ {id:'smid',n:'Smederij',key:BK_AAMB,d:'Smeed blijvende uitrusting: pantserplaten, een wachterbreker en een hittemantel.',
+  need:o=>[o.cnt[BK_OVEN]?'':'een smeltoven',(o.stone>=8)?'':'8 stenen, bakstenen of metalen blokken of muren ('+o.stone+')'].filter(Boolean)},
+ {id:'lab',n:'Laboratorium',key:BK_KETEL,d:'Brouw elixers die je een tijd lang sterker maken.',
+  need:o=>[o.cnt[BK_KAST]?'':'een boekenkast',o.glass>=1?'':'glas (een glazen blok of glaswand)'].filter(Boolean)},
+ {id:'gar',n:'Garage',key:BK_TAKEL,d:'Zuiniger rijden, en vanaf zilver een extra moduleslot.',
+  need:o=>[o.cnt[BK_BENCH]?'':'een werkbank',o.metal>=2?'':'2 metaalplaten of metalen wanden ('+o.metal+')'].filter(Boolean)},
+ {id:'trof',n:'Trofeeënzaal',key:BK_SOKKEL,d:'Elke trofee die hier hangt geeft een blijvende bonus.',
+  need:o=>[o.trophies?'':'minstens één trofee'].filter(Boolean)},
+ {id:'kaart',n:'Kaartkamer',key:BK_TELESC,d:'Tekent elke dag kisten, ruïnes en zeldzaam erts rond je kever op je kaart.',
+  need:o=>[o.cnt[BK_MAPT]?'':'een kaarttafel',o.cnt[BK_KAST]?'':'een boekenkast'].filter(Boolean)},
+ {id:'zieken',n:'Ziekenboeg',key:BK_VERBAND,d:'Als je kever het begeeft, houd je een deel van je vracht en betaal je minder.',
+  need:o=>[(o.cnt[BK_BED]||0)>=2?'':'2 bedden ('+(o.cnt[BK_BED]||0)+')'].filter(Boolean)},
+ {id:'kas',n:'Kas',key:BK_KWEEK,d:'Kweekt elke dag jerrycans en reparatiekits.',
+  need:o=>[((o.cnt[BK_BLOEM]||0)+(o.cnt[BK_POT]||0))>=2?'':'2 bloembakken of bloempotten',o.glass>=2?'':'2 glazen blokken of glaswanden ('+o.glass+')'].filter(Boolean)},
+ {id:'kluis',n:'Schatkelder',key:BK_KLUIS,d:'Meer vrachtruimte voor je kever, en de kluis beschermt een deel van je geld.',
+  need:o=>[(o.cnt[BK_STORE]||0)>=2?'':'2 opslagkisten ('+(o.cnt[BK_STORE]||0)+')',o.under?'':'de kamer moet onder de grond liggen'].filter(Boolean)}];
+const WKK={};for(const D of WK)WKK[D.key]=D;const WKI={};for(const D of WK)WKI[D.id]=D;
+const WK_DECO=new Set([BK_TAFEL,BK_STOEL,BK_KAST,BK_SCHILD,BK_KLOK,BK_KROON,BK_VAT,BK_HAARD,BK_BLOEM,BK_POT,BK_BANNER,BK_CRYS,BK_LAMP,BK_RAAM,...BK7TR]);
+const WK_LIGHT=new Set([BK_LAMP,BK_CRYS,TORCH,BK_BEACON,BK_KROON,BK_HAARD,BK_LANT]);
+function wkCap(){const w=worldsDone();return w>=3?3:w>=1?2:1}
+
+// ---------- een kamer beoordelen ----------
+function wkEval(c,r){const D=WKK[tileAt(c,r)];if(!D)return null;const o={D,c,r,ok:false,miss:[],tier:0,score:0,tips:[],cnt:{},stone:0,glass:0,metal:0,trophies:0,trs:[],under:true,n:0};
+ const R=roomAt(c,r);if(!R||R.big||!R.cells){o.miss.push('een dichte kamer: zet muren of blokken om het meubel heen');return o}
+ o.n=R.n;if(!R.door)o.miss.push('een deur');if(!R.lit)o.miss.push('licht (een lamp, kroonluchter of haard)');if(R.n<6)o.miss.push('minstens 6 vakken ruimte');
+ let nw=0,painted=0,lights=0;const deco=new Set(),bnd=new Set();
+ for(const i of R.cells){const t=G.tiles[i],cc=i%W,rr=(i/W)|0;o.cnt[t]=(o.cnt[t]||0)+1;if(rr<S)o.under=false;
+  const v=wallAt(cc,rr);if(v){nw++;if(SW_STONE.has(v))o.stone++;if(v==='g')o.glass++;if(v==='m')o.metal++;if(pnwAt(cc,rr))painted++}
+  if(WK_LIGHT.has(t))lights++;if(WK_DECO.has(t))deco.add(t);if(BK7TR.has(t)){o.trophies++;o.trs.push(t)}
+  for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=(rr+dr)*W+cc+dc;if(R.cells.has(j)||bnd.has(j))continue;bnd.add(j)}}
+ for(const j of bnd){const t=G.tiles[j];if(STONEISH.has(t))o.stone++;if(t===BK_GLASS||t===BK_RAAM||t===(typeof BK_GLASW!=='undefined'?BK_GLASW:-1))o.glass++;if(t===BK_METAL)o.metal++;if(t===BK_RAAM)deco.add(t);
+  if(pnbAt(j%W,(j/W)|0))painted++}
+ o.miss.push(...D.need(o));if(o.miss.length)return o;o.ok=true;
+ const wl=nw/R.n,extra=[...deco].filter(t=>!(t===BK_OVEN||t===BK_KAST&&(D.id==='lab'||D.id==='kaart'))).length;
+ const pts=[[R.n>=12,'maak de kamer groter (12 vakken)'],[R.n>=20,'maak de kamer nog groter (20 vakken)'],[wl>=.8,'zet achterwanden in de kamer (80%)'],[wl>=.99,'achterwanden in de hele kamer'],
+  [lights>=2,'een tweede lichtbron'],[painted>0,'verf een muur of blok'],[extra>=1,'sier: een meubel of plant erbij'],[extra>=2,'nog meer sier (2 soorten)'],[extra>=3,'nog meer sier (3 soorten)']];
+ o.score=pts.filter(p=>p[0]).length;o.tips=pts.filter(p=>!p[0]).map(p=>p[1]);
+ const raw=o.score>=7?3:o.score>=4?2:1;o.raw=raw;o.tier=Math.min(raw,wkCap());return o}
+
+// ---------- zoeken naar werkkamers op deze planeet ----------
+function wkS(){if(!G.wk||typeof G.wk!=='object')G.wk={};const k=String(CURPL);if(!G.wk[k]||typeof G.wk[k]!=='object')G.wk[k]={};return G.wk[k]}
+const WK_IS=new Uint8Array(256);for(const D of WK)WK_IS[D.key]=1;
+let wkSeen=[];
+function wkScan(){if(!G||!G.build)return;const found={},list=[],T0=G.tiles,n=T0.length;for(let i=0;i<n;i++)if(WK_IS[T0[i]]){const c=i%W,r=(i/W)|0,o=wkEval(c,r);if(!o)continue;list.push(o);
+  if(o.ok){const f=found[o.D.id];if(!f||o.tier>f.t)found[o.D.id]={c,r,t:o.tier}}}
+ const S0=wkS(),old=JSON.stringify(S0);for(const k in S0)delete S0[k];Object.assign(S0,found);wkSeen=list;
+ if(old!==JSON.stringify(S0)){for(const id in found){const was=JSON.parse(old)[id];if(!was||was.t<found[id].t){const D=WKI[id];sfx('mission');toast(D.n+' '+(was?'is nu ':'is klaar: ')+WKN[found[id].t].toLowerCase()+'! '+(was?'':'Ga op het '+BNAME[D.key].toLowerCase()+' staan om hem te gebruiken.'),'good')}}
+  try{wkSlotsFix()}catch(e){}}}
+function wkTier(id){if(!G||!G.wk)return 0;let t=0;for(const pl in G.wk){const o=G.wk[pl]&&G.wk[pl][id];if(o&&o.t>t)t=o.t}return t}
+const wkM=id=>WKM[wkTier(id)];
+{let t=0;const _ub=updateBuild;updateBuild=function(dt){_ub(dt);t-=dt;if(t<=0){t=buildMode?1.2:4;try{wkScan()}catch(e){}}
+ if(G&&G.build&&!G.wkIntro&&!overlayOpen()){G.wkIntro=1;setTimeout(()=>toast('Nieuw: werkkamers. Bouw een kamer rond een aambeeld, ketel of ander hart-meubel en hij krijgt een echte functie. Kijk in de Bouwkist onder Werkkamers.','good'),2500)}}}
+
+// ---------- de bonussen (via de bestaande haken KKB en KKA) ----------
+function trofOn(k){const T0=wkS0('trof');return T0&&T0.trs&&T0.trs.includes(k)}
+function wkS0(id){return WKTR[id]}
+let WKTR={};// trofeeën in de beste zaal, bijgewerkt bij elke scan
+{const _sc=wkScan;wkScan=function(){_sc();const z={};for(const o of wkSeen)if(o.ok&&o.D.id==='trof'){if(!z.trof||o.tier>z.trof.tier)z.trof={tier:o.tier,trs:o.trs.map(t=>BK_OF[t].slice(3))}}
+ if(z.trof){G.wkTr=G.wkTr||{};G.wkTr[CURPL]=z.trof}else if(G.wkTr)delete G.wkTr[CURPL];}}
+function trofBest(){const A=G&&G.wkTr;if(!A)return null;let b=null;for(const k in A){const o=A[k];if(o&&(!b||o.tier>b.tier||o.tier===b.tier&&o.trs.length>b.trs.length))b=o}return b}
+const TROF_FX={worm:['hull',.06,'romp +6%'],koningin:['lamp',.08,'lamp +8%'],inktvis:['air',.08,'lucht, warmte en licht +8%'],uurwerk:['fuel',-.05,'brandstof -5%'],
+ stormoog:['cargo',1,'vracht +1'],winterkern:['dmg',-.04,'schade -4%'],oerwortel:['boss',.06,'wachterschade +6%']};
+function trofFx(k){const b=trofBest();if(!b)return 0;const m=WKM[b.tier];let v=0;for(const n of b.trs){const f=TROF_FX[n];if(f&&f[0]===k)v+=k==='cargo'?Math.round(f[1]*m):f[1]*m}return v}
+function smd(){if(!G.smd||typeof G.smd!=='object')G.smd={};return G.smd}
+function elxOn(k){return !!(G&&G.elx&&G.elx[k]>0)}
+{const _k=KKB;KKB=function(k){let v=_k(k);if(typeof v!=='number')v=1;if(!G)return v;const S0=G.smd||{};
+ if(k==='hull')v*=(1+.1*(S0.pant||0))*(1+[0,0,.04,.08][wkTier('gar')])*(1+trofFx('hull'));
+ else if(k==='air')v*=(1+.12*(S0.mantel||0))*(elxOn('adem')?1.4:1)*(1+trofFx('air'));
+ else if(k==='lamp')v*=(elxOn('lamp')?1.35:1)*(1+trofFx('lamp'));
+ else if(k==='fuel')v*=(1-[0,.08,.12,.16][wkTier('gar')])*(1+trofFx('fuel'));
+ else if(k==='tank')v*=1;
+ else if(k==='dmg')v*=(S0.meester?.88:1)*(elxOn('pantser')?.75:1)*(1+trofFx('dmg'));
+ return v}}
+{const _a=KKA;KKA=function(k){let v=_a(k);if(k==='cargo'&&G)v+=[0,1,2,3][wkTier('kluis')]+trofFx('cargo');return v}}
+{const _d=damageBoss;damageBoss=function(n,x,y,src){const S0=(G&&G.smd)||{};return _d.call(this,n*(1+.15*(S0.brek||0))*(1+trofFx('boss')),x,y,src)}}
+{const _m=mkt;mkt=function(id){const v=_m(id);if(!G)return v;const f=(elxOn('geluk')?1.2:1)*(trofBest()&&trofBest().trs.length>=7?1.05:1);return f===1?v:Math.round(v*f*100)/100}}
+// garage: een extra moduleslot vanaf zilver
+{const _sv=skinV;const cache=new WeakMap();skinV=function(v){const r=_sv(v);if(!G||wkTier('gar')<2||!r)return r;let o=cache.get(r);if(!o){o=Object.assign({},r);o.slots=(r.slots||2)+1;cache.set(r,o)}return o}}
+function wkSlotsFix(){if(G&&G.slots&&G.slots.length>slotsN()){const k=G.slots.pop();toast('De garage is minder goed geworden: '+((MODS[k]||{}).n||'een module')+' is uitgebouwd.','')}}
+// ziekenboeg: deel van de vracht en het geld terug na een wrak
+{const _rs=rescue;rescue=function(reason){const t=wkTier('zieken'),kz=wkTier('kluis');if(!t&&!kz)return _rs.apply(this,arguments);
+ const cargo=G.cargo.slice(),cash=G.cash;_rs.apply(this,arguments);const lost=Math.max(0,cash-G.cash);let msg=[];
+ if(t){const keep=Math.floor(cargo.length*[0,.5,.65,.8][t]);if(G.cargo.length<keep){G.cargo=cargo.slice(0,keep);msg.push('de ziekenboeg redde '+keep+' stuks vracht')}}
+ const back=Math.round(lost*Math.min(.85,[0,.3,.5,.7][t]+[0,.1,.15,.2][kz]));if(back>0){G.cash+=back;msg.push(fmt(back)+' terug uit '+(t?'de ziekenboeg':'de kluis'))}
+ if(msg.length)setTimeout(()=>toast('Gelukkig: '+msg.join(' en ')+'.','good'),1600)}}
+
+// ---------- elixers ----------
+const ELX=[['adem','Ademdrank','Lucht, warmte en licht gaan 40% langer mee.',{glass:2,cash:600},1],['lamp','Lampolie','Je lamp schijnt 35% verder.',{glass:1,wood:2,cash:500},1],
+ ['pantser','Pantserdrank','Je kever krijgt 25% minder schade.',{metal:2,cash:900},2],['herstel','Herstelsap','Je romp herstelt langzaam vanzelf.',{wood:3,glass:1,cash:1000},2],
+ ['geluk','Geluksdrank','Erts brengt 20% meer op.',{staaf:2,glass:2,cash:1500},3]];
+function elxDur(){return 600*[1,1,1.25,1.5][wkTier('lab')]}
+function elxMax(){return wkTier('lab')}
+{const _u=update;update=function(dt){_u(dt);if(!G||!G.elx)return;let any=false;for(const k in G.elx){if(G.elx[k]>0){G.elx[k]-=dt;any=true;if(G.elx[k]<=0){delete G.elx[k];toast(((ELX.find(e=>e[0]===k)||[0,k])[1])+' is uitgewerkt.','')}}}
+ if(elxOn('herstel')&&G.p&&G.p.hull<maxHull())G.p.hull=Math.min(maxHull(),G.p.hull+maxHull()*.008*dt);elxHud()}}
+let elxHudS='';function elxHud(){let el=document.getElementById('elxHud');const L=G&&G.elx?Object.entries(G.elx).filter(([k,v])=>v>0):[];const s=L.map(([k,v])=>k+Math.ceil(v/60)).join();if(s===elxHudS)return;elxHudS=s;
+ if(!el){el=document.createElement('div');el.id='elxHud';document.getElementById('game').appendChild(el)}el.hidden=!L.length;
+ el.innerHTML=L.map(([k,v])=>`<span><i style="background:${ELXC[k]}"></i>${(ELX.find(e=>e[0]===k)||[0,k])[1]} ${Math.ceil(v/60)} min</span>`).join('')}
+const ELXC={adem:'#7fd8f5',lamp:'#ffd890',pantser:'#c8ccd4',herstel:'#74dc96',geluk:'#ffb432'};
+{const st=document.createElement('style');st.textContent=`#elxHud{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 168px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;z-index:2}
+#elxHud span{font:600 12px var(--fb);background:rgba(18,12,9,.78);border:1px solid #3e2f23;border-radius:12px;padding:2px 9px 2px 6px;display:flex;align-items:center;gap:6px}#elxHud i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor}
+@media (max-width:560px){#elxHud{top:calc(env(safe-area-inset-top,0px) + 138px)}}body.on-title #elxHud{visibility:hidden}`;document.head.appendChild(st)}
+
+// ---------- smederij: blijvende uitrusting ----------
+const SMD=[['pant','Pantserplaten','Maximale romp +10% per niveau.',3],['brek','Wachterbreker','Je doet 15% meer schade aan wachters per niveau.',3],['mantel','Hittemantel','Lucht, warmte en licht gaan 12% langer mee per niveau.',3],
+ ['meester','Meesterpantser','Je kever krijgt 12% minder schade. Alleen in een gouden smederij.',1]];
+function smdCost(k,L){const b=k==='meester'?4:L;return{staaf:[0,4,8,14,20][b],metal:[0,4,8,14,20][b],cash:[0,3000,12000,40000,90000][b],wacht:[0,6,12,20,26][b]}}
+function wachtN(){return G&&G.bosses?Object.keys(G.bosses).filter(k=>G.bosses[k]).length:0}
+function smdCan(k){const L=(smd()[k]||0)+1,D=SMD.find(x=>x[0]===k);if(L>D[3])return'max';if(k==='meester'?wkTier('smid')<3:L>wkTier('smid'))return'tier';const c=smdCost(k,L),inv=blkInv();
+ if(wachtN()<c.wacht)return'wacht';if((inv.staaf||0)<c.staaf||(inv.metal||0)<c.metal||G.cash<c.cash)return'mat';return''}
+
+// ---------- panelen ----------
+{const _fz=findZone;findZone=function(){const z=_fz();if(z||!G||!G.build)return z;const p=G.p;if(Math.abs(p.vy)>5||p.lad)return z;const cc=Math.floor((p.x+PW/2)/T),rr=Math.floor((p.y+PH-2)/T);
+ for(const c of [cc,cc-1,cc+1]){const D=WKK[tileAt(c,rr)];if(D&&Math.abs((c+.5)*T-(p.x+PW/2))<T*.8)return{id:'wkamer',n:D.n,key:'wk'+c+'_'+rr,post:{c,r:rr}}}return z}}
+function wkTierLine(o){if(!o.ok)return`<div class="row"><div><b style="color:#ffb0a0">Nog geen ${o.D.n.toLowerCase()}</b><small>Nog nodig: ${o.miss.join(', ')}.</small></div></div>`;
+ const cap=wkCap(),nx=o.tier<3?(o.raw>o.tier?`Je kamer is al ${WKN[o.raw].toLowerCase()}, maar ${WKN[o.tier+1].toLowerCase()} kan pas na ${o.tier+1===2?'1 uitgespeelde wereld':'3 uitgespeelde werelden'}.`:`Voor ${WKN[o.tier+1].toLowerCase()}: ${o.tips.slice(0,3).join(', ')}.`):'Mooier kan niet. Dit is een gouden werkkamer.';
+ return`<div class="row" style="border-color:${WKC[o.tier]}"><div><b style="color:${WKC[o.tier]}">${WKN[o.tier]} · ${o.score} van 9 punten</b><small>${nx}</small><div class="pips">${[1,2,3].map(i=>`<i class="${i<=o.tier?'on':''}"></i>`).join('')}</div></div></div>`}
+function costTxt(c){const inv=blkInv(),bits=[];for(const k in c){if(k==='wacht')continue;const v=c[k];if(!v)continue;const ok=k==='cash'?G.cash>=v:(inv[k]||0)>=v;bits.push(`<span class="${ok?'have':'lack'}">${k==='cash'?fmt(v):v+' '+((BW_MAT&&BW_MAT[k])?BW_MAT[k][v>1?1:0]:k)}</span>`)}return bits.join(' + ')}
+function wkPanel(){const P=panelArg,o=wkEval(P.c,P.r);if(!o)return head('Werkkamer','Hier staat niets meer.');const D=o.D,t=o.ok?o.tier:0;
+ let h=head(D.n,D.d)+'<div class="rows">'+wkTierLine(o);
+ if(!o.ok){h+='</div><p class="note">Een werkkamer is een dichte kamer met een deur en licht, met het '+BNAME[D.key].toLowerCase()+' erin. Hoe mooier je hem maakt, hoe sterker hij werkt: brons, zilver of goud.</p>';return h}
+ if(D.id==='smid'){const S0=smd();h+=`<div class="row"><div><b>Wachters verslagen: ${wachtN()}</b><small>Hoe meer wachters je verslaat, hoe sterker je kunt smeden. Staven maak je in de smeltoven.</small></div></div>`;
+  for(const [k,n,d,mx] of SMD){const L=S0[k]||0,w=smdCan(k),c=smdCost(k,L+1);
+   const why={max:'Klaar',tier:k==='meester'?'Gouden kamer nodig':WKN[L+1]+' nodig',wacht:c.wacht+' wachters nodig',mat:'Smeden',"":'Smeden'}[w];
+   h+=`<div class="row"><div><b>${n} ${mx>1?`<span style="color:var(--muted);font-weight:400">niveau ${L} van ${mx}</span>`:L?'<span style="color:var(--ok);font-weight:400">gesmeed</span>':''}</b><small>${d}${w==='max'?'':' Kost: '+costTxt(c)+(c.wacht?', en '+c.wacht+' verslagen wachters':'')+'.'}</small></div><button class="btn" data-act="bx:wk:smd:${k}" ${w?'disabled':''}>${why}</button></div>`}}
+ else if(D.id==='lab'){const n=Object.values(G.elx||{}).filter(v=>v>0).length,mx=elxMax();h+=`<div class="row"><div><b>Actief: ${n} van ${mx}</b><small>Een elixer werkt ${Math.round(elxDur()/60)} minuten. In een betere kamer werkt hij langer en kun je er meer tegelijk gebruiken.</small></div></div>`;
+  for(const [k,nm,d,c,lv] of ELX){const on=elxOn(k),inv=blkInv();let ok=!on&&n<mx&&t>=lv&&G.cash>=c.cash;for(const m in c)if(m!=='cash'&&(inv[m]||0)<c[m])ok=false;
+   h+=`<div class="row"><div><b>${nm}${on?` <span style="color:var(--ok);font-weight:400">nog ${Math.ceil(G.elx[k]/60)} min</span>`:''}</b><small>${d} Kost: ${costTxt(c)}.</small></div><button class="btn" data-act="bx:wk:elx:${k}" ${ok?'':'disabled'}>${t<lv?WKN[lv]+' nodig':on?'Werkt al':n>=mx?'Vol':'Brouwen'}</button></div>`}}
+ else if(D.id==='gar'){h+=`<div class="row"><div><b>Wat de garage doet</b><small>Je kever gebruikt ${Math.round([0,8,12,16][t])}% minder brandstof${t>=2?', heeft een extra moduleslot':''}${t>=2?' en ' + [0,0,4,8][t]+'% meer romp':''}. ${t<2?'Een zilveren garage geeft een extra moduleslot.':''}</small></div></div>`}
+ else if(D.id==='trof'){const b={tier:t,trs:o.trs.map(x=>BK_OF[x].slice(3))};h+=`<div class="row"><div><b>${o.trophies} ${o.trophies===1?'trofee':'trofeeën'} in deze zaal</b><small>Elke trofee geeft een bonus. In een zilveren zaal ×1,5, in een gouden zaal ×2. Met alle zeven: erts brengt 5% meer op.</small></div></div>`;
+  for(const x of TRL){const k=x[0],f=TROF_FX[k];if(!f)continue;const here=b.trs.includes(k),got=G.bw&&G.bw.tr&&G.bw.tr[k];
+   h+=`<div class="row"><div><b>${here?'✓ ':''}${x[2]}</b><small>${f[2]}${here&&t>1?' (×'+String(WKM[t]).replace('.',',')+')':''}. ${here?'Hangt hier.':got?'Hang hem in deze zaal.':'Versla eerst de eindbaas van die wereld.'}</small></div></div>`}}
+ else if(D.id==='kaart'){const done=(G.wkd||{}).kaart===dayN();h+=`<div class="row"><div><b>Verkenning</b><small>De kaartkamer tekent kisten, ruïnes en zeldzaam erts tot ${[0,50,75,100][t]} vakken rond je kever op je kaart. Eén keer per dag, op de planeet waar je bent.</small></div><button class="btn" data-act="bx:wk:kaart" ${done?'disabled':''}>${done?'Morgen weer':'Verkennen'}</button></div>`}
+ else if(D.id==='zieken'){h+=`<div class="row"><div><b>Als je kever het begeeft</b><small>Je houdt ${[0,50,65,80][t]}% van je vracht en krijgt ${[0,30,50,70][t]}% van de bergingskosten terug.</small></div></div>`}
+ else if(D.id==='kas'){const done=(G.wkd||{}).kas===dayN(),y=kasYield(t);h+=`<div class="row"><div><b>Oogst van vandaag</b><small>${done?'Morgen is er weer een nieuwe oogst.':y}</small></div><button class="btn" data-act="bx:wk:kas" ${done?'disabled':''}>${done?'Geoogst':'Oogsten'}</button></div>`}
+ else if(D.id==='kluis'){h+=`<div class="row"><div><b>Wat de schatkelder doet</b><small>Je kever kan ${[0,1,2,3][t]} ${t>1?'stuks':'stuk'} meer vracht dragen, en na een wrak krijg je ${[0,10,15,20][t]}% van de bergingskosten terug.</small></div></div>`}
+ return h+'</div>'}
+function kasYield(t){return [0,'1 jerrycan','2 jerrycans en 1 reparatiekit','3 jerrycans en 2 reparatiekits'][t]}
+{const _rp=renderPanel;renderPanel=function(){if(panel==='wkamer'){card.innerHTML=wkPanel();card.parentElement.classList.remove('titlebg');return}return _rp.apply(this,arguments)}}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='wk')return _bx(a);const P=panelArg,o=P&&wkEval(P.c,P.r);if(!o||!o.ok)return;if(({smd:'smid',elx:'lab',kaart:'kaart',kas:'kas'})[q[2]]!==o.D.id)return;const inv=blkInv();
+ if(q[2]==='smd'){const k=q[3];if(smdCan(k))return;const S0=smd(),c=smdCost(k,(S0[k]||0)+1);inv.staaf-=c.staaf;inv.metal-=c.metal;G.cash-=c.cash;S0[k]=(S0[k]||0)+1;sfx('buy');
+  const D=SMD.find(x=>x[0]===k);toast(D[1]+(D[3]>1?' niveau '+S0[k]:'')+' is gesmeed!','good');if(k==='pant')G.p.hull=Math.min(maxHull(),G.p.hull+maxHull()*.1);updateHUD()}
+ else if(q[2]==='elx'){const E=ELX.find(e=>e[0]===q[3]);if(!E||elxOn(E[0]))return;const c=E[3];if(G.cash<c.cash)return;for(const m in c)if(m!=='cash'&&(inv[m]||0)<c[m])return;
+  if(Object.values(G.elx||{}).filter(v=>v>0).length>=elxMax()||o.tier<E[4])return;for(const m in c)if(m==='cash')G.cash-=c[m];else inv[m]-=c[m];G.elx=G.elx||{};G.elx[E[0]]=elxDur();sfx('fill');toast(E[1]+' werkt nu '+Math.round(elxDur()/60)+' minuten.','good');updateHUD()}
+ else if(q[2]==='kaart'){G.wkd=G.wkd||{};if(G.wkd.kaart===dayN())return;G.wkd.kaart=dayN();const n=wkReveal([0,50,75,100][o.tier]);sfx('mission');toast(n?'De kaartkamer tekende '+n+' plekken op je kaart: kisten, ruïnes en zeldzaam erts.':'Rond je kever is niets nieuws te vinden. Probeer het morgen ergens anders.','good')}
+ else if(q[2]==='kas'){G.wkd=G.wkd||{};if(G.wkd.kas===dayN())return;G.wkd.kas=dayN();const t=o.tier,a=giveIt('fuel',t),b=t>1?giveIt('rep',t-1):'';sfx('buy');toast('Oogst uit de kas: '+a+(b?' en '+b:'')+'.','good');try{updateItemBar()}catch(e){}}
+ renderPanel()}}
+function wkReveal(R){const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);let n=0;const rare=t=>isOre(t)&&ORES[t]&&(ORES[t].v||0)>=200;
+ for(let r=Math.max(0,pr-R);r<=Math.min(H-1,pr+R);r++)for(let c=Math.max(0,pc-R);c<=Math.min(W-1,pc+R);c++){const i=r*W+c,t=G.tiles[i];if(G.seenMap[i])continue;
+  if(t===CHEST||t===GCHEST||t===RELIC||t===BCHEST||t===RUIN&&hash(c,r,13)<.12||rare(t)){n++;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const j=(r+dr)*W+c+dc;if(j>=0&&j<G.seenMap.length)G.seenMap[j]=1}}}
+ try{if(typeof miniDirty!=='undefined')miniDirty=true}catch(e){}return n}
+
+// ---------- in bouwmodus: bordjes boven elke werkkamer ----------
+{const _dg=drawGhost;drawGhost=function(){_dg();if(!G||!G.build)return;const near=!buildMode;const p=G.p;
+ for(const o of wkSeen){if(o.c*T<cam.x-80||o.c*T>cam.x+view.w+80||o.r*T<cam.y-60||o.r*T>cam.y+view.h+60)continue;
+  if(near&&Math.hypot((o.c+.5)*T-(p.x+PW/2),(o.r+.5)*T-(p.y+PH/2))>4*T)continue;
+  const txt=o.ok?o.D.n+' · '+WKN[o.tier]:o.D.n+': '+o.miss[0],x=(o.c+.5)*T,y=o.r*T-8;ctx.save();ctx.font='700 11px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=Math.min(ctx.measureText(txt).width,260)+16;ctx.fillStyle='rgba(20,14,10,.86)';ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,19,5);ctx.fill();ctx.strokeStyle=o.ok?WKC[o.tier]:'#a86a5a';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle=o.ok?WKC[o.tier]:'#ffc8b8';ctx.fillText(txt,x,y,250);ctx.restore()}}}
+// hart-meubels staan op de grond
+{const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v)return v;const t=BKEY_T(k);if(t!=null&&WKK[t]&&!solid(c,r+1)&&tileAt(c,r+1)!==BK_PLAT)return'ground';return v}}
+{const _tp=tryPlace;tryPlace=function(c,r){if(buildMode){const t=BKEY_T(buildSel);if(t!=null&&WKK[t]&&tileAt(c,r)===AIR&&!solid(c,r+1)&&tileAt(c,r+1)!==BK_PLAT){hint('Dit meubel moet op de grond staan.');return true}}return _tp(c,r)}}
+// uitleg in de Bouwkist
+{const _bp=bkPanel;bkPanel=function(){let h=_bp();const i=h.indexOf('<h3>Werkkamers</h3>');if(i>=0){const j=h.indexOf('<div class="bkgrid">',i);
+  if(j>=0)h=h.slice(0,j)+'<p class="note" style="margin:0 0 6px">Zet een van deze hart-meubels in een dichte kamer met deur en licht, met de spullen die erbij horen. Dan krijgt de kamer een functie. Ga erop staan om hem te gebruiken. Mooier bouwen maakt hem sterker: brons, zilver of goud.</p>'+h.slice(j)}return h}}
+{const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(BK10.has(t))return '#e8c060';return _tc(c,r)}}
+
+// ---------- tekenen ----------
+{const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(!BK10.has(t))return _d5(g,t,x,y,c,r,ic);const tm=ic?0:(G?G.time:0);g.save();g.translate(x,y);
+ const ln='#2a1a10',st=(c2,w)=>{g.strokeStyle=c2||ln;g.lineWidth=w||1.2;g.stroke()},rr=(x0,y0,w,h,col,rad)=>{g.beginPath();g.roundRect(x0,y0,w,h,rad||1.5);g.fillStyle=col;g.fill();st()};
+ const tier=ic?0:(()=>{const D=WKK[t];if(!D)return 0;const o=(G.wk&&G.wk[CURPL]&&G.wk[CURPL][D.id]);return o&&o.c===c&&o.r===r?o.t:0})();
+ if(t===BK_AAMB){rr(12,30,16,10,'#4a3a2e');g.fillStyle='#5a4a3e';g.fillRect(14,30,12,3);g.beginPath();g.moveTo(5,18);g.lineTo(33,18);g.quadraticCurveTo(38,19,38,22);g.lineTo(28,24);g.lineTo(26,30);g.lineTo(14,30);g.lineTo(12,24);g.lineTo(6,24);g.closePath();
+  g.fillStyle='#5c626c';g.fill();st();g.fillStyle='rgba(255,255,255,.28)';g.fillRect(7,18.5,25,1.6);g.fillStyle='#3a3e46';g.fillRect(12,24,16,1.4);
+  g.save();g.translate(28,12);g.rotate(-.5);g.fillStyle='#6a4220';g.fillRect(-1,0,2.4,12);g.fillStyle='#8a909a';g.fillRect(-4,-3,8,4);g.restore();
+  if(!ic&&tier){g.globalAlpha=.25+.08*Math.sin(tm*1.4);g.drawImage(glow('#ffa040'),2,4,36,26);g.globalAlpha=1}}
+ else if(t===BK_KETEL){g.fillStyle='#3a2a1e';g.fillRect(9,34,22,6);g.fillStyle='#e8601a';g.beginPath();g.moveTo(12,38);g.quadraticCurveTo(15,32+Math.sin(tm*4),17,34);g.quadraticCurveTo(20,30,23,34);g.quadraticCurveTo(26,31-Math.sin(tm*4),28,38);g.closePath();g.fill();
+  g.beginPath();g.moveTo(8,16);g.lineTo(32,16);g.quadraticCurveTo(36,30,26,34);g.lineTo(14,34);g.quadraticCurveTo(4,30,8,16);g.closePath();g.fillStyle='#4a5a52';g.fill();st();
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(10,18,3,12);g.fillStyle='#3a4a42';g.fillRect(7,14,26,3);g.fillStyle='#6ae0a0';g.beginPath();g.ellipse(20,16,11,2.2,0,0,6.283);g.fill();
+  for(let k=0;k<3;k++){const ph=(tm*.7+k*.33)%1;g.globalAlpha=ic?.7:(1-ph)*.8;g.fillStyle='#b8ffd8';g.beginPath();g.arc(15+k*5,ic?10-k*2:14-ph*12,1.6+ph*1.4,0,6.283);g.fill()}g.globalAlpha=1;
+  if(!ic){g.globalAlpha=.22+.06*Math.sin(tm*2);g.drawImage(glow('#6ae0a0'),0,-6,40,36);g.globalAlpha=1}}
+ else if(t===BK_TAKEL){g.fillStyle='#4a4e58';g.fillRect(4,2,32,4);g.strokeStyle=ln;g.lineWidth=1;g.strokeRect(4,2,32,4);rr(5,6,3,34,'#5a5e68');rr(32,6,3,34,'#5a5e68');
+  const yy=ic?22:22+Math.sin(tm*.8)*3;g.strokeStyle='#9a9488';g.lineWidth=1.2;g.beginPath();g.moveTo(20,6);g.lineTo(20,yy);g.stroke();g.fillStyle='#c8a040';g.beginPath();g.arc(20,6.5,3,0,6.283);g.fill();
+  g.strokeStyle='#8a909a';g.lineWidth=2;g.beginPath();g.arc(20,yy+4,3.4,-1.2,3.6);g.stroke();rr(12,33,16,7,'#3a3e46');g.fillStyle='#c8402a';g.fillRect(14,35,5,3);g.fillStyle='#c8ccd4';g.fillRect(21,35,5,3)}
+ else if(t===BK_SOKKEL){rr(8,26,24,14,'#9a9488');g.fillStyle='#b8b2a6';g.fillRect(9,27,22,2);rr(6,22,28,5,'#c8c2b6');rr(6,38,28,2,'#7a7468');g.fillStyle='rgba(0,0,0,.15)';g.fillRect(25,28,5,10);
+  g.fillStyle='#c8a040';g.beginPath();g.moveTo(14,22);g.lineTo(26,22);g.lineTo(24,14);g.quadraticCurveTo(20,8,16,14);g.closePath();g.fill();st('#6a4a10');g.fillStyle='#ffe6a0';g.fillRect(17,15,2,4);
+  if(!ic){g.globalAlpha=.3+.08*Math.sin(tm*1.3);g.drawImage(glow('#ffd890'),4,0,32,30);g.globalAlpha=1}}
+ else if(t===BK_TELESC){g.strokeStyle='#4a3a2a';g.lineWidth=2;g.beginPath();g.moveTo(20,22);g.lineTo(11,40);g.moveTo(20,22);g.lineTo(29,40);g.moveTo(20,22);g.lineTo(20,40);g.stroke();
+  g.save();g.translate(20,20);g.rotate(-.55+(ic?0:Math.sin(tm*.2)*.08));rr(-14,-4,26,8,'#b08040',3);rr(10,-5,6,10,'#8a6030',2);g.fillStyle='#7fd8f5';g.beginPath();g.arc(16,0,3,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-12,-3,20,1.6);g.restore();
+  g.fillStyle='#c8a040';g.beginPath();g.arc(20,21,2.4,0,6.283);g.fill()}
+ else if(t===BK_VERBAND){rr(8,4,24,36,'#e8e4dc');g.fillStyle='#d0ccc4';g.fillRect(10,6,20,32);g.fillStyle='#c8302a';g.fillRect(17.5,10,5,14);g.fillRect(13,14.5,14,5);g.strokeStyle='#9a968e';g.lineWidth=1;g.beginPath();g.moveTo(20,26);g.lineTo(20,38);g.stroke();
+  g.fillStyle='#9a968e';g.fillRect(17,30,2,3);g.fillRect(21,30,2,3)}
+ else if(t===BK_KWEEK){rr(3,26,34,14,'#7a5232');g.fillStyle='#4a2e18';g.fillRect(5,26,30,3);for(let k=0;k<6;k++){const xx=6+k*5.6,h=8+((ic?k*3:hash(c+k,r,31)*8)|0);g.strokeStyle='#4a9a42';g.lineWidth=1.6;g.beginPath();g.moveTo(xx,27);g.quadraticCurveTo(xx+(ic?0:Math.sin(tm*.9+k))*1.2,27-h/2,xx,27-h);g.stroke();
+   g.fillStyle=k%2?'#6ac85a':'#8ad86a';g.beginPath();g.ellipse(xx+2,27-h*.6,2.4,1.2,-.5,0,6.283);g.fill();if(k%3===1){g.fillStyle='#e8402a';g.beginPath();g.arc(xx,27-h,1.8,0,6.283);g.fill()}}
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(4,30,32,1.5)}
+ else if(t===BK_KLUIS){rr(5,8,30,32,'#4a4e58',3);g.fillStyle='#3a3e46';g.fillRect(8,11,24,26);g.strokeStyle='#6a707a';g.lineWidth=1;g.strokeRect(8,11,24,26);g.fillStyle='#8a909a';g.beginPath();g.arc(20,24,6,0,6.283);g.fill();st('#2a2e36');
+  g.strokeStyle='#2a2e36';g.lineWidth=1.4;const a=ic?0:tm*.3;for(let k=0;k<4;k++){g.beginPath();g.moveTo(20,24);g.lineTo(20+Math.cos(a+k*1.571)*5,24+Math.sin(a+k*1.571)*5);g.stroke()}
+  g.fillStyle='#c8a040';g.fillRect(28,20,3,8);for(const yy of [13,33]){g.fillStyle='#9a9488';g.beginPath();g.arc(10,yy,1.2,0,6.283);g.arc(30,yy,1.2,0,6.283);g.fill()}}
+ else if(t===BK_TRWK){rr(5,7,30,26,'#6a5030',3);rr(8,10,24,20,'#3a5a7a',2);g.fillStyle='rgba(200,235,255,.85)';g.beginPath();g.moveTo(20,12);g.lineTo(27,20);g.lineTo(20,28);g.lineTo(13,20);g.closePath();g.fill();st('#4a8ac0',1);
+  g.fillStyle='#e8f6ff';g.beginPath();g.arc(20,20,2.4,0,6.283);g.fill();if(!ic){g.globalAlpha=.3+.08*Math.sin(tm*1.6);g.drawImage(glow('#a8e0ff'),2,2,36,36);g.globalAlpha=1}}
+ else if(t===BK_TROW){rr(5,7,30,26,'#5a3a20',3);g.fillStyle='#7a5a3a';g.beginPath();g.moveTo(10,28);g.quadraticCurveTo(12,16,20,13);g.quadraticCurveTo(28,16,30,28);g.closePath();g.fill();st('#3a2410',1);
+  for(const [xx,yy] of [[15,20],[24,18],[20,25]]){g.fillStyle='#9a6ad8';g.beginPath();g.arc(xx,yy,2,0,6.283);g.fill()}if(!ic){g.globalAlpha=.3+.08*Math.sin(tm*1.2);g.drawImage(glow('#b08aff'),2,2,36,36);g.globalAlpha=1}}
+ if(!ic&&tier&&WKK[t]){g.fillStyle=WKC[tier];g.beginPath();g.arc(35,5,3.2,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.stroke()}
+ g.restore()}}
 
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
