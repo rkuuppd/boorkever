@@ -14495,7 +14495,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
 
 // --- HD voor de nieuwe bazen: materiaal per planeet, donkere contour, zachte gloed (alle wachters behalve de 8 oude HD-bazen)
 {const OLD=new Set(['stofduivel','zandhaai','aasgier','basaltreus','glasschorpioen','stofkern','koningin','fladder','klont','rog','worm','kolos','zandworm','spin','veenreus','zeeslang']);
- const fam=t=>{try{if(VW[t]||t==='galm'||t==='tweeling')return 'kristal';if(TW[t]||t==='inktvis'||t==='paling')return 'schub';if(isFW(t))return 'metaal';if(typeof BW!=='undefined'&&(BW[t]||t==='winterkern'||t==='vorstreus'||(typeof BX!=='undefined'&&BX[t])))return 'ijs';if(isNW(t))return 'veer';if(typeof isVW8!=='undefined'&&(isVW8(t)||t==='naadwachter'))return 'vlees';if((typeof isMW!=='undefined'&&isMW(t))||t==='lichtvreter'||(typeof MX!=='undefined'&&MX[t]))return 'zwam'}catch(e){}return 'kristal'};
+ const fam=t=>{try{if(VW[t]||t==='galm'||t==='tweeling')return 'kristal';if(TW[t]||t==='inktvis'||t==='paling')return 'schub';if(isFW(t))return 'metaal';if(typeof BW!=='undefined'&&(BW[t]||t==='winterkern'||t==='vorstreus'||(typeof BX!=='undefined'&&BX[t])))return 'ijs';if(typeof isVW8!=='undefined'&&(isVW8(t)||t==='naadwachter'))return 'vlees';if(isNW(t))return 'veer';if((typeof isMW!=='undefined'&&isMW(t))||t==='lichtvreter'||(typeof MX!=='undefined'&&MX[t]))return 'zwam'}catch(e){}return 'kristal'};
  const GLOW={vlees:.045,kristal:.035,schub:.03,metaal:0,ijs:.04,veer:.04,zwam:.05};
  let BC=null,BG2=null,QC=null,QG=null;const TEX={};
  function tex(f){if(TEX[f])return TEX[f];const N=128,c=mkc(N),g=c.getContext('2d'),R=rng(f.length*977+13);
@@ -15480,6 +15480,27 @@ try{const m=/[#&]samen=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){C.role='gue
 addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'})}catch(e){}});
 })();
 // ===== einde COOP =====
+// --- HD nieuwe wezens: de vleermuizen en motten van Nimbus/Borea/Mycora/Vorm/Braakland krijgen het HD-lijf van de Grotfladder en de Gloeimot, in hun eigen kleur, met eigen kenmerk
+{const MAP={};const add=(k,src,col,a,feat)=>{if(typeof k==='number'&&k>=0)MAP[k]={src,col,a,feat}};
+ let A=null,AG=null,B=null,BG=null;
+ const _dc=drawCreature;drawCreature=function(e){const M=MAP[e.type];if(!M||!HD||GFXLO)return _dc(e);
+  const m=ctx.getTransform(),sc=Math.hypot(m.a,m.b)||1,el=e.elite?1.25:1,R=Math.ceil(30*1.25*el*sc),N=R*2;
+  if(!A||A.width<N||A.height<N){A=mkc(N,N);AG=A.getContext('2d');B=mkc(N,N);BG=B.getContext('2d')}
+  AG.setTransform(1,0,0,1,0,0);AG.globalCompositeOperation='source-over';AG.globalAlpha=1;AG.clearRect(0,0,N,N);AG.setTransform(sc*el,0,0,sc*el,R,R);
+  const main=ctx;ctx=AG;try{_dc(Object.assign({},e,{type:M.src,x:0,y:0,elite:0}))}finally{ctx=main}
+  // eigen kleur: kleurtint met behoud van licht en schaduw
+  BG.setTransform(1,0,0,1,0,0);BG.globalCompositeOperation='copy';BG.drawImage(A,0,0);
+  AG.setTransform(1,0,0,1,0,0);AG.globalCompositeOperation='color';AG.globalAlpha=M.a;AG.fillStyle=M.col;AG.fillRect(0,0,N,N);AG.globalAlpha=1;AG.globalCompositeOperation='destination-in';AG.drawImage(B,0,0);AG.globalCompositeOperation='source-over';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0,N,N,m.a*e.x+m.c*e.y+m.e-R,m.b*e.x+m.d*e.y+m.f-R,N,N);ctx.restore();
+  if(M.feat){ctx.save();ctx.translate(e.x,e.y);ctx.scale((e.vx<0?-1:1)*1.25*el,1.25*el);try{M.feat(e)}catch(_){}ctx.restore()}};
+ const ro=e=>e.st==='roost';
+ try{add(BE1,1,'#dceeff',.9,null);
+  add(BE1+1,0,'#9cc4ec',.92,e=>{if(ro(e))return;ctx.fillStyle='rgba(240,250,255,.95)';for(const [x,h] of[[-2.6,4],[0,5],[2.6,4]]){ctx.beginPath();ctx.moveTo(x-1,-4.5);ctx.lineTo(x,-4.5-h);ctx.lineTo(x+1,-4.5);ctx.closePath();ctx.fill()}});
+  add(ME1+1,0,'#8a72c8',.9,e=>{if(ro(e))return;for(const s of[-1,1]){ctx.fillStyle='#e6e0f4';ctx.fillRect(s*2.4-.4,-8.5,.8,3);const g=ctx.createRadialGradient(s*2.4-.6,-9.6,.2,s*2.4,-9,2.4);g.addColorStop(0,'#ffd8f4');g.addColorStop(1,'#c07ac8');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(s*2.4,-9,2.3,1.4,0,Math.PI,0);ctx.fill()}});
+  add(VME1+1,1,'#e88aa8',.85,null);
+  add(BRE1+1,0,'#c07848',.88,e=>{if(ro(e))return;ctx.fillStyle='rgba(60,30,14,.55)';for(const [x,y] of[[-9,-1],[9,-1.5],[-5,2]]){ctx.beginPath();ctx.arc(x,y,.9,0,6.283);ctx.fill()}});
+ }catch(e){}}
+
 </script>
 </body></html>
 
