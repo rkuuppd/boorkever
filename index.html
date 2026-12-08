@@ -13788,9 +13788,9 @@ function silPat(b){if(fsil[b])return fsil[b];const L=layers(b),c=mkc(SZ),g=c.get
 function hdFore(sc,pcy){const cw=cv.width,ch=cv.height;let air=0,n=0;const c0=Math.floor(cam.x/T),r0=Math.floor(cam.y/T);for(let r=r0;r<r0+view.h/T;r+=2)for(let c=c0;c<c0+view.w/T;c+=2){n++;if(!solid(c,r))air++}
  const want=pcy>S+6&&air/n>.33&&CURPL!==4?1:0;foreA+=(want-foreA)*.05;if(foreA<.02)return;const hw=Math.ceil(cw/2),hh=Math.ceil(ch/2);if(fc.width!==hw||fc.height!==hh){fc.width=hw;fc.height=hh}
  fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,hw,hh);const pt=silPat(biomeAtCam()),s2=sc*.5,k=2.1;
- pt.setTransform(new DOMMatrix([s2*k,0,0,s2*k,-cam.x*1.35*s2,-cam.y*1.35*s2-hh*.35]));fg.fillStyle=pt;fg.fillRect(0,0,hw,hh);
- fg.globalCompositeOperation='destination-in';const g=fg.createLinearGradient(0,0,0,hh);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.16,'rgba(0,0,0,.9)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.82,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');fg.fillStyle=g;fg.fillRect(0,0,hw,hh);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=foreA*.92;ctx.drawImage(fc,0,0,cw,ch);ctx.globalAlpha=1}
+ pt.setTransform(new DOMMatrix([s2*k,0,0,s2*k,-cam.x*1.35*s2,-cam.y*1.35*s2-hh*.35]));fg.fillStyle=pt;const bA=Math.min(hh,Math.ceil(hh*.3)+2),bB=Math.max(0,Math.floor(hh*.82)-2);fg.fillRect(0,0,hw,bA);fg.fillRect(0,bB,hw,hh-bB);
+ fg.globalCompositeOperation='destination-in';const g=fg.createLinearGradient(0,0,0,hh);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.16,'rgba(0,0,0,.9)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.82,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');fg.fillStyle=g;fg.fillRect(0,0,hw,bA);fg.fillRect(0,bB,hw,hh-bB);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=foreA*.92;{const kx=cw/hw,ky=ch/hh;ctx.drawImage(fc,0,0,hw,bA,0,0,hw*kx,bA*ky);ctx.drawImage(fc,0,bB,hw,hh-bB,0,bB*ky,hw*kx,(hh-bB)*ky)}ctx.globalAlpha=1}
 // ===== Fase 3: HD-materialen (gesteentelagen, ertsaders, keien, fossielen), gebakken per brok =====
 function fbmW(x,y,s,o){let t=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){t+=a*vnoise(x*f,y*f,s+i*13);n+=a;a*=.5;f*=2.03}return t/n}
 let mkM=null,mkL=null;
@@ -13885,7 +13885,7 @@ function hdMist(sc,shx,shy){if(GFXLO)return;const p=G.p,deep=p.y/T>S+5,dt=Math.m
  mg3.globalAlpha=.55;F.p2.setTransform(new DOMMatrix([s3*1.5,0,0,s3*1,-(cam.x*1.05+t*11)*s3,-cam.y*1.05*s3+40]));mg3.fillStyle=F.p2;mg3.fillRect(0,0,hw,hh);mg3.globalAlpha=1;
  mg3.globalCompositeOperation='source-in';mg3.fillStyle=mix(mix(B.tun,B.base,.6),CURPL===3?'#f0dcc4':CURPL===2?'#d4f0ff':CURPL?'#e6d8ff':'#e8e2d8',.55);mg3.fillRect(0,0,hw,hh);
  mg3.globalCompositeOperation='destination-in';mg3.imageSmoothingEnabled=true;const x0=((c0+.5)*T-cam.x+shx)*s3-.5*T*s3,y0=((r0+.5)*T-cam.y+shy)*s3-.5*T*s3;mg3.drawImage(mm,x0,y0,nc*T*s3,nr*T*s3);
- ctx.globalAlpha=.5*mistA;ctx.drawImage(mc2,0,0,cw,ch);ctx.globalAlpha=1}
+ ctx.globalAlpha=.5*mistA;const q3=ctx.imageSmoothingQuality;ctx.imageSmoothingQuality='low';ctx.drawImage(mc2,0,0,cw,ch);ctx.imageSmoothingQuality=q3;ctx.globalAlpha=1}
 function hdShafts(sc,shx,shy,nt){if((GFXLO&&!LITEFX)||CURPL===2)return;const day=1-Math.min(1,nt*1.6);if(day<.05)return;const c0=Math.floor(cam.x/T)-4,c1=Math.ceil((cam.x+view.w)/T)+1;
  const top0=c=>(c<0||c>=W)?S:(CURPL!==2&&CURPL!==4&&SURF[c]<S?SURF[c]:S),run=c=>{if(c<0||c>=W)return 0;const sr=top0(c);if(solid(c,sr-1))return 0;let n=0;for(let r=sr;r<sr+40&&r<H;r++){if(solid(c,r)||G.tiles[r*W+c]===WATER)break;n++}return n};
  let c=c0;ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
