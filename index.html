@@ -10562,6 +10562,11 @@ window.brkOnBoss=function(k){if(!G)return;const B=brkS();B.won=B.won||{};if(B.wo
  if(k==='stofkern')setTimeout(()=>toast('De Stofkern is stil. Braakland is van jou en je kolonisten: je kolonie '+(rk.i>=4?'is nu echt een stad.':'kan uitgroeien tot een stad. Bouw je winkels beter voor een hogere rang.'),'good'),2500);
  else if(brkColony())setTimeout(()=>toast('Je kolonie heeft het gehouden. De kolonisten komen naar buiten om je te bedanken.','good'),2500)};
 
+// ===== bouw20: Chrome op Android tekende in lange winkellijsten (Smidse) soms de beschrijving en ertseisen niet =====
+// Oorzaak (vermoedelijk): elk klein icoontje had een eigen CSS-filter (drop-shadow); met tientallen tegelijk raakt de GPU-laag
+// op sommige telefoons vol en vallen tekstregels weg. De icoontjes hebben al eigen schaduw in de tekening, dus de filter mag weg.
+{const st=document.createElement('style');st.textContent=`#ov img.hdic,#ov img.hdic2{filter:none!important}#ov .row{isolation:auto}`;document.head.appendChild(st)}
+
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
 // Veyra: Ringregen (ringscherf valt), Thalassa: Vloedgolf (schelpenkist spoelt aan), Ferrum: Raderzon (vonkkern valt),
