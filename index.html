@@ -13251,6 +13251,68 @@ function pz2DrawTop(){if(!G.puz||!G.puz[CURPL])return;for(const P of G.puz[CURPL
 // achtergrond onder de kever: via drawPots (HD vervangt drawPots pas na het laden), net als de kerkers
 setTimeout(()=>{const _dp=drawPots;drawPots=function(){const r=_dp.apply(this,arguments);try{pz2Draw()}catch(e){}return r};const _dt=drawPuzTop;drawPuzTop=function(){const r=_dt.apply(this,arguments);try{pz2DrawTop()}catch(e){}return r}},0);
 
+// ===== Ruïnes met een eigen versie per planeet (Roelant, 8 dec) =====
+// De 45 ruïnes per planeet (hendels, drukplaat, vuurschalen) komen uit de bevroren generatie. Hier krijgen ze tijdens het spel
+// een eigen regel per planeet. Alleen nog niet opgeloste ruïnes veranderen; wat je al open hebt blijft open.
+// Hendelzaal: rev = kerfteken van rechts naar links lezen, four = vier hendels, tt = alle hendels binnen tt seconden, dark = kerfteken alleen dichtbij zichtbaar.
+// Vuurzaal:   ft = tijd, order = van links naar rechts aansteken, out = om de zoveel seconden dooft er een, ice = eerst ijs smelten (twee keer aanraken), beat = alleen op de hartslag, dark = schalen alleen dichtbij zichtbaar.
+const DR2_TW={
+ 0:{n:'Ruïne',deep4:1},
+ 1:{n:'Kristalruïne',rev:1,order:1,lt:'Op Veyra is het kerfteken in spiegelschrift gekerfd: haal de hendels om van rechts naar links.',ft2:'Kristalvuren moet je van links naar rechts aansteken. Een verkeerde dooft ze allemaal.'},
+ 2:{n:'Wrakzaal',four:1,out:5,ft:28,lt:'Vier hendels in dit wrak. Lees het kerfteken goed.',ft2:'Er druppelt zeewater: om de vijf seconden dooft er een schaal. Wees snel.'},
+ 3:{n:'Machinehal',tt:9,ft:15,lt:'Een machinehal: haal alle hendels om binnen negen seconden, anders springen ze terug.',ft2:'De ovens koelen snel af: je hebt maar 15 seconden.'},
+ 4:{n:'Wolkentempel',four:1,out:4.5,ft:26,lt:'Vier hendels in de wolkentempel. Lees het kerfteken goed.',ft2:'De wind blaast om de paar seconden een schaal uit. Wees snel.'},
+ 5:{n:'IJsruïne',rev:1,tt:12,ice:1,lt:'Op Borea lees je het kerfteken van rechts naar links, en je hebt maar 12 seconden.',ft2:'De schalen zitten vast in het ijs: raak ze een keer aan om het ijs te smelten, en daarna nog een keer om ze aan te steken.'},
+ 6:{n:'Sporenruïne',four:1,dark:1,ft:26,lt:'Het is hier donker: het kerfteken zie je pas als je er dichtbij bent. En er zijn vier hendels.',ft2:'De vuurschalen zie je alleen in het licht van je lamp.'},
+ 7:{n:'Hartkamer',four:1,tt:14,beat:1,lt:'Vier hendels, en Vorm wacht niet: binnen 14 seconden, anders springen ze terug.',ft2:'De schalen branden alleen op de hartslag: raak ze aan als ze oplichten.'},
+ 8:{n:'Mijnhal',rev:1,four:1,out:5,lt:'Vier hendels, en het kerfteken lees je van rechts naar links (zo schreven de mijnwerkers).',ft2:'De stofwind blaast om de vijf seconden een schaal uit. Wees snel.'}};
+function dr2Tw(D){return DR2_TW[D.tw-1]||DR2_TW[0]}
+const DR2_DEEP=(D)=>D.r0-S>(DEPTH-110)*.5;
+function dr2Fix(){if(!G||!G.dung)return;const pl=CURPL,tw=DR2_TW[pl]||DR2_TW[0];
+ for(const D of G.dung){if(D.tw||D.solved)continue;D.tw=pl+1;const four=tw.four||(tw.deep4&&DR2_DEEP(D));
+  if(D.kind==='lever'&&four&&D.lev&&D.lev.length===3){const c=D.c0+14,r=D.r0+2;if(tileAt(c,r)===AIR&&!D.seq.length){setTile(c,r,LEVER);D.lev.push({c,r,s:3});
+    const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const sy=sh([0,1,2,3]);D.lev.forEach((L,i)=>L.s=sy[i]);D.ord=sh([0,1,2,3])}}}}
+{const _e=ensureBossWorld;ensureBossWorld=function(){const r=_e.apply(this,arguments);try{if(G&&G.dung&&!G.dung.__dr2){G.dung.__dr2=1;dr2Fix()}}catch(e){}return r}}
+const DR2T={cell:-1,warn:0};
+function dr2Want(D){const o=D.ord;return dr2Tw(D).rev?o.slice().reverse():o}
+function dr2ResetLev(D,msg,dmg){D.seq=[];D.tt0=0;forD(D,(c,r,j)=>{if(G.tiles[j]===LEVERON)G.tiles[j]=LEVER});if(dmg)hurt(5,'Een pijlval in de ruïne raakte je kever.');sfx('clank');toast(msg,'danger')}
+function dr2Pre(dt){const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T),i=pr*W+pc,t=G.tiles[i],D=dungAt(pc,pr);const moved=i!==DR2T.cell;DR2T.cell=i;let undo=null;
+ if(D&&D.tw&&!D.seen){D.seen=1;const tw=dr2Tw(D),k=D.kind;sfx('radio');
+  toast(k==='lever'?(tw.n+'! '+(tw.lt||(D.lev.length>3?'Vier hendels. Druk omlaag om er een over te halen; het kerfteken in het plafond geeft de volgorde.':DHINT.lever))):k==='fire'?(tw.n+'! '+(tw.ft2?DHINT.fire+' '+tw.ft2:DHINT.fire)):tw.n+'. '+DHINT.plate)}
+ if(D&&D.tw&&!D.solved){const tw=dr2Tw(D);
+  if(D.kind==='lever'&&t===LEVER&&K.down&&p.vy===0&&D.block!==i&&!D.reset&&(tw.rev||D.lev.length>3||tw.tt)){const L=D.lev.find(l=>l.c===pc&&l.r===pr);if(L){G.tiles[i]=LEVERON;sfx('clank');sparks((pc+.5)*T,(pr+.5)*T,5,'#9ff0ff',-Math.PI/2,1.2,150);D.seq.push(L.s);if(D.seq.length===1)D.tt0=G.time;
+    const want=dr2Want(D);if(want[D.seq.length-1]!==L.s){D.reset=.6;D.block=i}else if(D.seq.length===want.length)solveDung(D)}}
+  if(D.kind==='fire'&&t===BRAZ){
+   if(tw.order||tw.ice||tw.beat){let ok=true,msg='';
+    if(tw.ice){D.ice=D.ice||{};if(!D.ice[i]){if(moved){D.ice[i]=1;sfx('fire');smoke((pc+.5)*T,(pr+.3)*T,6,'#dff4ff');toast('Het ijs smelt. Raak de schaal nog een keer aan.')}ok=false}else if(moved)ok=true;else ok=false}
+    if(ok&&tw.beat&&!dr2Beat()){ok=false;if(moved&&DR2T.warn<=0){DR2T.warn=3;toast('Wacht op de hartslag: de schalen branden alleen als ze oplichten.')}}
+    if(ok&&tw.order){let first=null;forD(D,(c,r,j)=>{if(G.tiles[j]===BRAZ&&(first===null||c<first))first=c});if(pc!==first){ok=false;if(moved){let n=0;forD(D,(c,r,j)=>{if(G.tiles[j]===BRAZON){G.tiles[j]=BRAZ;n++;smoke((c+.5)*T,(r+.5)*T,4,'#3a3430')}});D.t=0;tone(110,.4,'sawtooth',.05);toast(n?'Verkeerde schaal: alle vuren doven. Van links naar rechts!':'Begin met de schaal het meest links.','danger')}}}
+    if(!ok){G.tiles[i]=BRAZON;undo=i}}}}
+ return undo}
+function dr2Beat(){return (G.time%2)<.75}
+function dr2Post(dt,undo,pre){if(undo!==null)G.tiles[undo]=BRAZ;if(DR2T.warn>0)DR2T.warn-=dt;
+ for(const E of G.dung){if(!E.tw||E.solved)continue;const tw=dr2Tw(E);
+  if(E.kind==='fire'){if(pre.get(E)===0&&E.t>21&&E.t<=22&&tw.ft)E.t=tw.ft-(22-E.t);
+   if(tw.out&&E.t>0){E.ot=(E.ot||0)+dt;if(E.ot>=tw.out){E.ot=0;const lit=[];forD(E,(c,r,j)=>{if(G.tiles[j]===BRAZON)lit.push([c,r,j])});if(lit.length>1){const [c,r,j]=lit[Math.floor(Math.random()*lit.length)];G.tiles[j]=BRAZ;smoke((c+.5)*T,(r+.5)*T,5,E.tw===3?'#9fd0e8':'#a89880');sfx('fire')}}}else E.ot=0;
+   }
+  if(E.kind==='lever'&&tw.tt&&E.seq.length&&!E.reset){const left=tw.tt-(G.time-(E.tt0||G.time));const p=G.p;
+   if(left<=0)dr2ResetLev(E,'Te langzaam! De hendels springen terug.',false);else if(Math.ceil(left)!==Math.ceil(left+dt)&&left<6)floatText(p.x+PW/2,p.y-14,String(Math.ceil(left)),'#ffb02e')}}}
+{const _u=updateDungeons;updateDungeons=function(dt){if(!G||!G.dung||!G.p)return _u.apply(this,arguments);let undo=null;const pre=new Map();
+ try{for(const E of G.dung)if(E.kind==='fire'&&E.tw)pre.set(E,E.t||0);undo=dr2Pre(dt)}catch(e){}
+ const r=_u.apply(this,arguments);try{dr2Post(dt,undo,pre)}catch(e){if(undo!==null)G.tiles[undo]=BRAZ}return r}}
+// tekenen: vierde symbool, pijl voor spiegelschrift, ijs, hartslag en donker
+{const _s=drawSym;drawSym=function(s,x,y,r,col){if(s!==3)return _s.apply(this,arguments);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-r*.8,y);ctx.lineTo(x+r*.8,y);ctx.moveTo(x,y-r*.8);ctx.lineTo(x,y+r*.8);ctx.stroke()}}
+function dr2Deco(list){const p=G.p,px=p.x+PW/2,py=p.y+PH/2;
+ for(const [t,c,r] of list){if(t!==TABLET&&t!==BRAZ&&t!==BRAZON)continue;const D=dungAt(c,r);if(!D||!D.tw||D.solved)continue;const tw=dr2Tw(D),x=c*T,y=r*T;
+  if(t===TABLET&&D.ord){if(D.ord.length>3){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-4,y+12,48,16);const pul=.75+.25*Math.sin(G.time*4);D.ord.forEach((s,k)=>drawSym(s,x+3+k*11,y+20,4,`rgba(110,240,220,${pul})`))}
+   if(tw.rev){ctx.strokeStyle='rgba(255,210,120,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+34,y+33);ctx.lineTo(x+6,y+33);ctx.moveTo(x+11,y+29);ctx.lineTo(x+6,y+33);ctx.lineTo(x+11,y+37);ctx.stroke()}
+   if(tw.dark){const d=Math.hypot(x+20-px,y+20-py)/T,a=clamp((d-4)/3,0,1);if(a>0){ctx.fillStyle=`rgba(10,6,16,${.92*a})`;ctx.fillRect(x-5,y+10,50,20)}}}
+  if(t===BRAZ){if(tw.ice&&!(D.ice&&D.ice[r*W+c])){ctx.fillStyle='rgba(200,236,255,.55)';ctx.beginPath();ctx.moveTo(x+6,y+T-10);ctx.lineTo(x+10,y+T-26);ctx.lineTo(x+20,y+T-30);ctx.lineTo(x+30,y+T-25);ctx.lineTo(x+34,y+T-10);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.stroke()}
+   if(tw.beat){const on=dr2Beat(),a=on?.45:.08;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.drawImage(glow('#ff8a9a'),x-6,y+T-44,52,52);ctx.restore()}
+   if(tw.order){let first=null;forD(D,(cc,rr,j)=>{if(G.tiles[j]===BRAZ&&(first===null||cc<first))first=cc});if(c===first){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3;ctx.drawImage(glow('#9ff0ff'),x-6,y+T-44,52,52);ctx.restore()}}
+   if(tw.dark){const d=Math.hypot(x+20-px,y+20-py)/T,a=clamp((d-3.5)/3,0,1);if(a>0){ctx.fillStyle=`rgba(8,5,14,${.9*a})`;ctx.fillRect(x+4,y+T-26,32,26)}}}}}
+{const _dd=drawDeco;drawDeco=function(list){const r=_dd.apply(this,arguments);try{dr2Deco(list)}catch(e){}return r}}
+
 // ===== einde XW =====
 // ===== v46: pittigere bazen, schokgranaat in balans, bronnen in de arena
 // Roelant 6 dec: bazen op Aarde te makkelijk, op andere werelden mogen gevechten langer duren dan je lucht/warmte/licht
