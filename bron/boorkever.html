@@ -9626,7 +9626,7 @@ const WKM=[0,1,1.5,2],WKN=['','Brons','Zilver','Goud'],WKC=['#a08a70','#d9a066',
 const STONEISH=new Set([BK_STONE,BK_BRICK,BK_METAL]),SW_STONE=new Set(['s','b','m','t']);
 // need(o): lijst van wat ontbreekt (leeg = in orde). o.cnt[tegel]=aantal in de kamer, o.bnd[tegel]=aantal in de rand, o.wc[code]=muren.
 const WK=[
- {id:'smid',n:'Smederij',key:BK_AAMB,d:'Smeed blijvende uitrusting: pantserplaten, een wachterbreker en een hittemantel.',
+ {id:'smid',n:'Smederij',key:BK_AAMB,d:'Smeed blijvende uitrusting, en wapens die het pantser van wachters breken.',
   need:o=>[o.cnt[BK_OVEN]?'':'een smeltoven',(o.stone>=8)?'':'8 stenen, bakstenen of metalen blokken of muren ('+o.stone+')'].filter(Boolean)},
  {id:'lab',n:'Laboratorium',key:BK_KETEL,d:'Brouw elixers die je een tijd lang sterker maken.',
   need:o=>[o.cnt[BK_KAST]?'':'een boekenkast',o.glass>=1?'':'glas (een glazen blok of glaswand)'].filter(Boolean)},
@@ -10374,6 +10374,79 @@ function tbBuild(T0){const h=T0.m.length,w=T0.m[0].length,cells=[];
   g.beginPath();g.moveTo(38,4);g.lineTo(24,4);g.quadraticCurveTo(26+sw,24,22+sw,40);g.lineTo(38,40);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=1;for(const xx of [6,10,30,34]){g.beginPath();g.moveTo(xx,5);g.lineTo(xx,39);g.stroke()}}
  g.restore()}}
 {const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(t>=BK_ZUIL&&t<=BK_GORD)return t===BK_ZUIL?'#b8b2a6':'#9a5a3a';return _tc(c,r)}}
+
+// ===== bouw17: smidsewapens, pantser en bouwfases (grote bouwupdate 2, deel B) =====
+// Pantser: Echo-bazen (oproepaltaar) en eindbazen vanaf wereld 8 dragen pantser. Zolang het heel is, doen nagels bijna niets.
+// Nieuwe planeten geven hun bazen pantser met (window.SMW_ARMOR=window.SMW_ARMOR||new Set()).add('sleutel') (dan breken alleen smidsewapens het pantser echt).
+// Smidsewapens (in de smederij, naast de bestaande uitrusting): Vonknagels, Vonkboor, Scherfschild.
+// Bouwfase: halverwege het gevecht laat een Echo (of een gepantserde eindbaas) het plafond instorten of stuurt een schokgolf.
+// Je krijgt een paar tellen om een dak of een muur te bouwen (de arenakit helpt). Nieuwe bazen kunnen bfStart('dak'|'muur') gebruiken.
+// Echoset: versla de Echo van alle zes oproepbare wachters op Aarde voor de Echokroon. Staat: G.alt.ek (verslagen Echo's per wachter).
+const SMW_ARMOR=window.SMW_ARMOR=window.SMW_ARMOR||new Set();
+SMD.push(['vonk','Vonknagels','Je nagels breken het pantser van wachters. Elk niveau breekt het sneller.',3],
+ ['vboor','Vonkboor','Sta met je boor tegen een wachter aan en je boor maalt zijn pantser en romp weg. Pas op: hij raakt jou ook.',2],
+ ['schild','Scherfschild','In een gevecht met een wachter vangt een glazen schild een deel van de klappen op. Het laadt vanzelf weer op.',3]);
+{const i=SMD.findIndex(x=>x[0]==='meester');if(i>=0)SMD.push(SMD.splice(i,1)[0])}
+function smv(k){return (G&&G.smd&&G.smd[k])||0}
+function ekS(){const A=altS();if(!A.ek||typeof A.ek!=='object')A.ek={};return A.ek}
+function ekKroon(){const E=ekS();return Object.keys(SUMM).every(k=>E[k])}
+function armHard(){return !!(boss&&SMW_ARMOR.has(boss.type))}
+function armOn(){return !!(boss&&boss.armMax>0&&boss.arm>0)}
+// pantser opzetten zodra een gepantserde baas verschijnt
+function armInit(){if(!boss||boss.armInit)return;boss.armInit=1;if(!(boss.echo||armHard()))return;boss.armMax=boss.arm=Math.round(boss.max*(armHard()?.4:.3));boss.bf=0;
+ setTimeout(()=>{if(!armOn())return;const v=smv('vonk');toast(v?'Deze wachter draagt pantser. Je vonknagels breken het.':armHard()?'Deze wachter draagt pantser. Je nagels ketsen af: alleen wapens uit je smederij breken het.':'Deze wachter draagt pantser. Nagels doen weinig. Bommen helpen, en vonknagels uit je smederij breken het echt.','danger')},1800)}
+{const _d=damageBoss;damageBoss=function(n,x,y,src){if(!boss)return _d.call(this,n,x,y,src);armInit();
+ if(armOn()&&!(boss.type==='kolos'&&src!=='boom')){const v=smv('vonk'),hard=armHard(),kr=ekKroon()?1.25:1;let a=0,h=0;
+  if(src==='boom'){a=n*(hard?.3:.6);h=n*.5}else if(src==='vboor'){a=n*2.2;h=n*.6}else{if(v){a=n*(.5+.35*v);h=n*.35}else{a=hard?0:n*.12;h=n*(hard?.05:.25)}}
+  a*=kr;boss.arm=Math.max(0,boss.arm-a);if(a<=0||!v&&!src){try{sparks(x,y,5,'#cfd4da',0,3.1,180)}catch(e){}if(!boss.armTip&&!v){boss.armTip=1;sfx('clank')}}
+  else try{sparks(x,y,6,'#9fe8ff',0,3.1,200)}catch(e){}
+  if(boss.arm<=0){boss.arm=0;sfx('boom');try{ring(x,y,90,'#9fe8ff',.6);burst(x,y,'#cfe8ff',24,220)}catch(e){}toast('Het pantser is gebroken! Nu doet alles weer volle schade.','good')}
+  if(h>0)return _d.call(this,h,x,y,src);return}
+ return _d.call(this,n*(boss.armMax>0?1.1:1),x,y,src)}}
+// ---------- vonkboor: tegen de wachter aan staan met je neus naar hem toe ----------
+let vbT=0;function vboorTick(dt){const L=smv('vboor');if(!L||!boss||ride)return;vbT-=dt;if(vbT>0)return;const p=G.p,cx=p.x+PW/2,cy=p.y+PH/2,nx=cx+p.face*PW*.55;
+ const hit=bossPts().find(s=>Math.hypot(s.x-nx,s.y-cy)<s.r+T*.45);if(!hit)return;vbT=.3;damageBoss(L===1?2.2:3.4,hit.x,hit.y,'vboor');try{sparks(nx,cy,8,'#ffd24a',0,3.1,220)}catch(e){}}
+// ---------- scherfschild: laadt in een gevecht steeds weer op ----------
+let shT=0;function schildTick(dt){const L=smv('schild');if(!L||!boss)return;const p=G.p,cap=[0,5,8,11][L]*(1+.1*worldsDone());shT-=dt;if((p.sh||0)>=cap*.99){shT=Math.max(shT,0);return}
+ if(shT<=0){p.sh=cap;shT=[0,18,15,12][L];try{ring(p.x+PW/2,p.y+PH/2,30,'#9fe8ff',.5)}catch(e){}}}
+// ---------- bouwfase ----------
+let BF=null;
+function bfStart(kind){if(!boss||BF)return;const p=G.p;BF={k:kind,t:0,prep:5.5,run:kind==='dak'?6:4.5,side:p.x+PW/2<bossPts()[0].x?1:-1,hits:0,rocks:[]};
+ toast(kind==='dak'?'Het plafond stort zo in! Bouw snel een dak boven je kever.':'Er komt een schokgolf aan van '+(BF.side<0?'links':'rechts')+'! Zet er snel een muur tussen.','danger');sfx('roar');shake=Math.max(shake,6)}
+function bfCover(){const p=G.p,c0=Math.floor((p.x+2)/T),c1=Math.floor((p.x+PW-2)/T),r0=Math.floor(p.y/T);
+ if(BF.k==='dak'){for(let c=c0;c<=c1;c++){let ok=false;for(let r=r0-1;r>=r0-9;r--)if(solid(c,r)){ok=true;break}if(!ok)return false}return true}
+ const rr=[Math.floor((p.y+4)/T),Math.floor((p.y+PH-4)/T)],d=BF.side,cs=d<0?c0:c1;for(const r of rr){let ok=false;for(let k=1;k<=10;k++)if(solid(cs+d*k,r)){ok=true;break}if(!ok)return false}return true}
+function bfTick(dt){if(!boss){BF=null;return}if(!BF){if(boss.armMax>0&&!boss.bf&&boss.hp<boss.max*.6){boss.bf=1;bfStart(Math.random()<.5?'dak':'muur')}return}
+ BF.t+=dt;const p=G.p;if(BF.t<BF.prep)return;const rt=BF.t-BF.prep;
+ if(BF.k==='dak'){if(Math.random()<dt*14)BF.rocks.push({x:p.x+PW/2+(Math.random()-.5)*12*T,y:p.y-9*T,vy:200+Math.random()*120});
+  BF.cd=(BF.cd||0)-dt;if(BF.cd<=0){BF.cd=1;if(!bfCover()){hurt(maxHull()*.05,'Je kever werd bedolven onder vallend gesteente.');BF.hits++}else sfx('clank')}}
+ else{if(BF.wx==null)BF.wx=p.x+PW/2+BF.side*14*T;BF.wx-=BF.side*(14*T/1.4)*dt;
+  const reach=BF.side<0?BF.wx>=p.x:BF.wx<=p.x+PW;if(reach&&!BF.done){BF.done=1;if(!bfCover()){hurt(maxHull()*.18,'Een schokgolf trof je kever.');BF.hits++}else{sfx('clank');try{ring(p.x+PW/2-BF.side*T,p.y+PH/2,50,'#9fe8ff',.5)}catch(e){}}}}
+ for(const r of BF.rocks){r.y+=r.vy*dt;r.vy+=500*dt;const c=Math.floor(r.x/T),rw=Math.floor(r.y/T);if(solid(c,rw)){r.dead=1;try{dust(r.x,r.y,2,'#9a8a70',40,8)}catch(e){}}}BF.rocks=BF.rocks.filter(r=>!r.dead&&r.y<p.y+4*T);
+ if(rt>=BF.run){const ok=!BF.hits;toast(ok?'Goed gebouwd! Je kever bleef helemaal heel.':'De '+(BF.k==='dak'?'instorting':'schokgolf')+' is voorbij.',ok?'good':'');BF=null}}
+function bfDraw(){if(!BF||!boss)return;const p=G.p,tm=G.time||0;ctx.save();
+ if(BF.t<BF.prep){const a=.35+.25*Math.sin(tm*4);ctx.strokeStyle=`rgba(255,200,120,${a})`;ctx.lineWidth=3;ctx.setLineDash([8,8]);
+  if(BF.k==='dak'){const y=p.y-2*T;ctx.beginPath();ctx.moveTo(p.x-T,y);ctx.lineTo(p.x+PW+T,y);ctx.stroke()}
+  else{const x=BF.side<0?p.x-2*T:p.x+PW+2*T;ctx.beginPath();ctx.moveTo(x,p.y-T);ctx.lineTo(x,p.y+PH+T*.3);ctx.stroke()}
+  ctx.setLineDash([]);const s=Math.ceil(BF.prep-BF.t);ctx.font='700 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(20,14,10,.8)';const tx=p.x+PW/2,ty=p.y-3.2*T;ctx.fillRect(tx-80,ty-14,160,22);ctx.fillStyle='#ffd890';ctx.fillText((BF.k==='dak'?'Bouw een dak: ':'Bouw een muur: ')+s,tx,ty+2)}
+ else if(BF.k==='dak'){ctx.fillStyle='#8a7a64';for(const r of BF.rocks){ctx.beginPath();ctx.arc(r.x,r.y,5,0,6.283);ctx.fill()}}
+ else if(BF.wx!=null&&!BF.done){const g=ctx.createLinearGradient(BF.wx-30,0,BF.wx+30,0);g.addColorStop(0,'rgba(159,232,255,0)');g.addColorStop(.5,'rgba(159,232,255,.55)');g.addColorStop(1,'rgba(159,232,255,0)');ctx.fillStyle=g;ctx.fillRect(BF.wx-30,p.y-T*.6,60,PH+T*.8)}
+ ctx.restore()}
+function shDraw(){const p=G.p;if(!boss||!(p.sh>0)||!smv('schild'))return;const x=p.x+PW/2,y=p.y+PH/2,a=.18+.06*Math.sin((G.time||0)*2.5);const g=ctx.createRadialGradient(x,y,PW*.35,x,y,PW*.85);g.addColorStop(0,'rgba(159,232,255,0)');g.addColorStop(.8,`rgba(159,232,255,${a})`);g.addColorStop(1,'rgba(159,232,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,PW*.85,0,6.283);ctx.fill()}
+{const _dg=drawGhost;drawGhost=function(){_dg.apply(this,arguments);try{bfDraw();shDraw()}catch(e){}}}
+// ---------- loop, balk ----------
+{const _u=update;update=function(dt){_u(dt);if(!G)return;if(boss)armInit();try{vboorTick(dt);schildTick(dt);bfTick(dt)}catch(e){}armHud()}}
+let armS='';function armHud(){const bb=document.getElementById('bossbar');if(!bb)return;let el=document.getElementById('bossArm');const on=!!(boss&&boss.armMax>0&&boss.arm>0);const s=on?String(Math.ceil(boss.arm/boss.armMax*50)):'';if(s===armS)return;armS=s;
+ if(!el){el=document.createElement('div');el.id='bossArm';el.innerHTML='<i></i><span>Pantser</span>';bb.appendChild(el)}el.hidden=!on;if(on)el.firstChild.style.width=(boss.arm/boss.armMax*100)+'%'}
+{const st=document.createElement('style');st.textContent=`#bossArm{position:relative;height:9px;margin:4px auto 0;width:100%;max-width:100%;background:rgba(18,12,9,.7);border:1px solid #4a5a66;border-radius:5px;overflow:hidden}
+#bossArm i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#cfe8ff,#7a9ab8);border-radius:4px;transition:width .2s}#bossArm span{position:absolute;right:6px;top:-2px;font:700 9px var(--fb);color:#1a2430;letter-spacing:.06em;text-transform:uppercase}`;document.head.appendChild(st)}
+// ---------- echoset ----------
+{const _bd=bossDie;bossDie=function(){const e=boss&&boss.echo,k=boss&&boss.type,had=ekKroon();BF=null;_bd.apply(this,arguments);if(!e||!k)return;ekS()[k]=1;
+ if(!had&&ekKroon())setTimeout(()=>toast('Echokroon! Je versloeg de Echo van alle zes wachters. Pantser breekt nu 25% sneller en je trofeeën werken sterker.','good'),4200)}}
+{const _t=trofFx;trofFx=function(k){const v=_t(k);return ekKroon()?v*1.25:v}}
+{const _ap=altPanel;altPanel=function(){let h=_ap();const E=ekS(),L=Object.keys(SUMM),n=L.filter(k=>E[k]).length;
+ const row=`<div class="row"><div><b>Echoset ${n}/${L.length}${ekKroon()?' · Echokroon':''}</b><small>${L.map(k=>(E[k]?'✓ ':'')+BOSSES[k].n).join(', ')}. ${ekKroon()?'Pantser breekt 25% sneller en je trofeeën werken 25% sterker.':'Versla de Echo van alle zes voor de Echokroon: pantser breekt sneller en je trofeeën werken sterker.'} Echo's dragen pantser: vonknagels uit je smederij breken het.</small></div></div>`;
+ const i=h.lastIndexOf('</div>');return i>=0?h.slice(0,i)+row+h.slice(i):h+row}}
 
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
