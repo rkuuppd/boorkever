@@ -1550,7 +1550,7 @@ const c0=Math.floor(cam.x/T)-1,c1=Math.ceil((cam.x+view.w)/T)+1,r0=Math.max(0,Ma
   let img;switch(t){case AIR:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null}else img=tl.tun[b][v&1];break;case DIRT:img=r===SURF[c]?(tl.grass[b]||tl.grass[0]):tl.dirt[b][dv];break;case SKYDIRT:img=tl.dirt[SKYB][dv];break;case SKYGRASS:img=tl.grass[6];break;case ROCK:img=HD?hdBare("r",b,0,dv):tl.rock[b][(hash(c,r,29)*3)|0];break;case LOOSE:img=HD?hdLoose(b,!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1)),dv):tl.loose[b];break;case GAS:img=tl.gas[b];break;case LAVA:img=(CURPL&&CURPL<3?tl.acid:tl.lava)[(lf+v)%3];break;
    case CONCRETE:img=tl.concrete;break;case BEDROCK:img=tl.bedrock;break;case RELIC:img=HD?hdBare("l",b,0,dv):tl.relic[b];break;case CHEST:img=HD&&b!==SKYB?hdBare("c",b,0,dv):tl.chest[b];break;case CORE:img=tl.core;break;case BRICK:img=tl.brick;break;case RUIN:img=tl.ruin[hash(c,r,13)<.12?1:0];break;case GATE:img=tl.gate;break;case PLATE:img=tl.plate;break;case GCHEST:img=tl.gchest;break;case TABLET:img=tl.tablet;deco.push([t,c,r]);break;
    case LEVER:case LEVERON:case BRAZ:case BRAZON:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null;deco.push([t,c,r]);break;
-   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 231:case 232:case 233:case 237:case 238:case 239:case 240:case 241:case 242:case 243:case 244:case 245:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
+   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 231:case 232:case 233:case 237:case 238:case 239:case 240:case 241:case 242:case 243:case 244:case 245:case 246:case 247:case 248:case 249:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
   if(WL_ON&&(t===AIR||PASS[t]||t===WATER))wallCell(c,r,x,y,t);const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
   if(t===LOOSE&&shaking.has(r*W+c)){ctx.drawImage(img,x+(Math.random()*4-2),y,E,E)}else if(img){if((t===ROCK||isOre(t))&&hash(c,r,61)<.5){ctx.save();ctx.translate(x+jx+E,y+jy);ctx.scale(-1,1);ctx.drawImage(img,0,0,E,E);ctx.restore()}else ctx.drawImage(img,x+jx,y+jy,E,E)}
   if(isDig){const k=dig.el/dig.dur;ctx.drawImage(TX.crack[Math.min(3,Math.floor(k*4))],x+jx,y+jy,E,E);ctx.fillStyle=`rgba(0,0,0,${k*.18})`;ctx.fillRect(x,y,T,T)}
@@ -10023,6 +10023,9 @@ RCP.push(['altaar',1,{stone:10,staaf:4,glass:2,cash:3000}]);
 {const C=BCAT.find(C=>C[0]==='werk');if(C)C[2].push('altaar','echob')}
 WK_DECO.add(BK_ECHOB);
 function altS(){if(!G.alt||typeof G.alt!=='object')G.alt={};return G.alt}
+// met een Colosseum (monument) mag je twee Echo's per dag oproepen
+function altMax(){return 1+(typeof monOn==='function'&&monOn('colos')?1:0)}
+function altDone(){const S0=altS();return S0.d===dayN()&&(S0.c||1)>=altMax()}
 // de tekening: op 5 stenen, bakstenen of metalen blokken, met licht links en rechts, en ruimte eromheen
 function altCheck(c,r){const o=[];let base=0;for(let dc=-2;dc<=2;dc++){const t=tileAt(c+dc,r+1);if(STONEISH.has(t)||t===BK_STONE)base++}
  o.push([base>=5,'Staat midden op 5 stenen, bakstenen of metalen blokken ('+base+'/5)']);
@@ -10031,7 +10034,7 @@ function altCheck(c,r){const o=[];let base=0;for(let dc=-2;dc<=2;dc++){const t=t
  o.push([open>=30,'Ruimte om te vechten: 7 breed en 5 hoog vrij']);o.push([CURPL===0&&r>=S+3,'Onder de grond op Aarde']);return{ok:o.every(x=>x[0]),list:o}}
 function altBosses(){return Object.keys(SUMM).filter(k=>G.bosses&&G.bosses[k]&&BOSSES[k])}
 function altCost(k){return{staaf:3+worldsDone(),cash:Math.round(BOSSES[k].reward*.4/100)*100}}
-function altPanel(){const P=panelArg,chk=altCheck(P.c,P.r),S0=altS(),done=S0.d===dayN();
+function altPanel(){const P=panelArg,chk=altCheck(P.c,P.r),S0=altS(),done=altDone();
  let h=head('Oproepaltaar','Roep een Echo op: een sterkere versie van een wachter die je al eens versloeg. Hij is taaier en slaat harder, maar geeft bouwspullen en een Echobeeld voor je stad.')+'<div class="rows">';
  h+=`<div class="row" style="border-color:${chk.ok?'#9affc0':'#ffb0a0'}"><div><b>${chk.ok?'Het altaar klopt':'Het altaar is nog niet af'}</b><small style="display:block;line-height:1.6">${chk.list.map(x=>(x[0]?'✓ ':'✗ ')+x[1]).join('<br>')}</small></div></div>`;
  if(chk.ok){const L=altBosses();if(done)h+=`<div class="row"><div><b>Voor vandaag rust het altaar</b><small>Morgen kun je weer een Echo oproepen. Echo's verslagen: ${S0.n||0}.</small></div></div>`;
@@ -10043,7 +10046,7 @@ function altPanel(){const P=panelArg,chk=altCheck(P.c,P.r),S0=altS(),done=S0.d==
 {const _fz=findZone;findZone=function(){const z=_fz();if(z||!G||!G.build||boss)return z;const p=G.p;if(Math.abs(p.vy)>5||p.lad)return z;const cc=Math.floor((p.x+PW/2)/T),rr=Math.floor((p.y+PH-2)/T);
  for(const c of [cc,cc-1,cc+1])if(tileAt(c,rr)===BK_ALTAAR&&Math.abs((c+.5)*T-(p.x+PW/2))<T*.8)return{id:'altaar',n:'Oproepaltaar',key:'alt'+c+'_'+rr,post:{c,r:rr}};return z}}
 {const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='alt')return _bx(a);const P=panelArg,k=q[2];if(!P||boss||!BOSSES[k]||!altBosses().includes(k))return;
- const S0=altS();if(S0.d===dayN()||!altCheck(P.c,P.r).ok)return;const c=altCost(k),inv=blkInv();if(G.cash<c.cash||(inv.staaf||0)<c.staaf)return;G.cash-=c.cash;inv.staaf-=c.staaf;S0.d=dayN();
+ const S0=altS();if(altDone()||!altCheck(P.c,P.r).ok)return;const c=altCost(k),inv=blkInv();if(G.cash<c.cash||(inv.staaf||0)<c.staaf)return;G.cash-=c.cash;inv.staaf-=c.staaf;S0.c=S0.d===dayN()?(S0.c||1)+1:1;S0.d=dayN();
  closePanel();G.arenaBak=G.arenaBak||{};if(!G.arenaBak[k])G.arenaBak[k]=G.arenas[k];G.arenas[k]={c0:P.c-12,c1:P.c+12,r0:P.r-8,r1:P.r,cx:P.c,cy:P.r-4};bossCooldown=0;spawnBoss(k);
  if(boss){boss.summoned=1;boss.echo=1;boss.hp=boss.max=Math.round(boss.max*1.6);try{$('bossName').textContent='ECHO VAN '+BOSSES[k].n.toUpperCase()}catch(e){}}
  const x=(P.c+.5)*T,y=(P.r+.5)*T;for(let i=0;i<40;i++)P2(x,y);sfx('roar')}}
@@ -10052,13 +10055,13 @@ function P2(x,y){try{P({x,y,vx:(Math.random()-.5)*320,vy:-Math.random()*320,life
 {const _k=KKB;KKB=function(k){let v=_k(k);if(k==='dmg'&&boss&&boss.echo)v*=1.25;return v}}
 // beloning
 {const _bd=bossDie;bossDie=function(){const e=boss&&boss.echo,k=boss&&boss.type;_bd.apply(this,arguments);if(!e)return;const S0=altS(),w=worldsDone();S0.n=(S0.n||0)+1;
- const got=giveBlk({staaf:4+w,metal:4+w,glass:4,brick:10,echob:1});setTimeout(()=>toast('Echo verslagen! Je krijgt '+got+'.','good'),2200)}}
+ const m2=typeof monOn==='function'&&monOn('colos')?2:1,got=giveBlk({staaf:(4+w)*m2,metal:(4+w)*m2,glass:4*m2,brick:10*m2,echob:1});setTimeout(()=>toast('Echo verslagen! Je krijgt '+got+'.','good'),2200)}}
 
 // ---------- tekenen ----------
 {const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(t!==BK_ALTAAR&&t!==BK_ECHOB)return _d5(g,t,x,y,c,r,ic);const tm=ic?0:(G?G.time:0);g.save();g.translate(x,y);const ln='#1a1420';
  const rr=(x0,y0,w,h,col,rad)=>{g.beginPath();g.roundRect(x0,y0,w,h,rad||1.5);g.fillStyle=col;g.fill();g.strokeStyle=ln;g.lineWidth=1.2;g.stroke()};
  if(t===BK_ALTAAR){rr(4,30,32,10,'#5a5466');rr(8,22,24,9,'#6a6478');rr(12,12,16,11,'#7a7488');g.fillStyle='rgba(255,255,255,.14)';g.fillRect(5,31,30,2);g.fillRect(9,23,22,2);
-  const ok=!ic&&G&&altS().d!==dayN()&&CURPL===0;g.fillStyle=ok?'#c8a8ff':'#8a7aa8';g.beginPath();g.moveTo(20,4);g.lineTo(25,12);g.lineTo(20,19);g.lineTo(15,12);g.closePath();g.fill();g.strokeStyle='#4a3a6a';g.lineWidth=1;g.stroke();
+  const ok=!ic&&G&&!altDone()&&CURPL===0;g.fillStyle=ok?'#c8a8ff':'#8a7aa8';g.beginPath();g.moveTo(20,4);g.lineTo(25,12);g.lineTo(20,19);g.lineTo(15,12);g.closePath();g.fill();g.strokeStyle='#4a3a6a';g.lineWidth=1;g.stroke();
   g.strokeStyle='rgba(200,170,255,.55)';g.lineWidth=1;for(const xx of [9,31]){g.beginPath();g.moveTo(xx,33);g.lineTo(xx,38);g.stroke()}
   if(ok){g.globalAlpha=.28+.08*Math.sin(tm*1.3);g.drawImage(glow('#b08aff'),2,-6,36,36);g.globalAlpha=1}}
  else{rr(8,32,24,8,'#4a4458');g.fillStyle='#3a2a5a';g.beginPath();g.moveTo(12,32);g.quadraticCurveTo(10,18,16,12);g.quadraticCurveTo(20,4,24,12);g.quadraticCurveTo(30,18,28,32);g.closePath();g.fill();g.strokeStyle=ln;g.lineWidth=1.2;g.stroke();
@@ -10094,6 +10097,7 @@ const SG_W=[
  {k:'oerwortel',n:'Mycora',walk:'Sporenkruipers',fly:'Zwamvliegen',g:'Wortelbeest',c1:'#5a3a7a',c2:'#c8a0ff',e:'#80ffb0'}];
 function sgS(){if(!G.sg||typeof G.sg!=='object')G.sg={};const s=G.sg;for(const k of ['won','tries','brk'])if(!s[k]||typeof s[k]!=='object')s[k]={};return s}
 function sgPend(){if(!G||!G.build||!G.bosses)return null;const s=sgS();return SG_W.find(w=>G.bosses[w.k]&&!s.won[w.k])||null}
+const sgCap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function sgIdx(w){return SG_W.indexOf(w)}
 function sgCx(){return X0+32}
 
@@ -10103,7 +10107,7 @@ const mSolid=(c,r)=>solid(c,r)&&!sgBrk.has(r*W+c);
 function sgCan(){const p=G.p;if(!G||!G.build||CURPL!==0||boss||ride||!sgPend())return false;const [a,b]=cityBounds(),pc=(p.x+PW/2)/T;return pc>=a-10&&pc<=b+10&&p.y<(S+3)*T}
 function sgStart(){const w=sgPend();if(!w||SG)return;const s=sgS();s.day=dayN();s.tries[w.k]=(s.tries[w.k]||0)+1;
  SG={w,i:sgIdx(w),wave:0,t:4,left:[],leak:0,max:12,kills:0,gd:null,rest:0,away:0};sgMobs=[];sgBrk=new Set();sfx('roar');shake=Math.max(shake,6);
- toast(w.n+' neemt wraak! '+w.walk+' en '+w.fly+' komen van beide kanten op je stad af. Houd ze tegen voordat ze het plein bereiken.','danger');sgHud()}
+ toast(sgCap(w.n)+' neemt wraak! '+w.walk+' en '+w.fly+' komen van beide kanten op je stad af. Houd ze tegen voordat ze het plein bereiken.','danger');sgHud()}
 function sgWaveList(n){const i=SG.i,L=[];const nw=4+2*n+i,nf=2+n+Math.floor(i/2);for(let k=0;k<nw;k++)L.push('w');for(let k=0;k<nf;k++)L.push('f');
  for(let k=L.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[L[k],L[j]]=[L[j],L[k]]}return L}
 // ze verschijnen net buiten je buitenste bouwwerk (zo hoeven ze niet de hele lege stadsgrond over te lopen)
@@ -10159,7 +10163,7 @@ function sgHit(m,n,col){if(m.hitT>0&&!col)return;m.hp-=n;m.hitT=.12;burst(m.x,m.
 function sgBody(m){return{x:m.x,y:m.k==='f'?m.y:m.y-(m.big?T*.9:T*.4),r:m.big?30:16}}
 function sgTowers(){if(!sgMobs.length)return;const gens=[],tws=[],a=Math.max(0,cityBounds()[0]-20),b=Math.min(W-1,cityBounds()[1]+20);
  for(let r=Math.max(1,S-bwHigh()-2);r<S+6;r++)for(let c=a;c<=b;c++){const t=G.tiles[r*W+c];if(t===BK_GEN)gens.push([c,r]);else if(t===BK_WTOREN)tws.push([c,r,1]);else if(t===BK_TURRET)tws.push([c,r,0])}
- for(const [c,r,pw] of tws){if(pw&&!gens.some(g=>Math.abs(g[0]-c)<=14&&Math.abs(g[1]-r)<=10))continue;if(!pw&&Math.random()<.3)continue;const sx=(c+.5)*T,sy=(r+.25)*T;let best=null,bd=(pw?11:9)*T;
+ const allPw=typeof monOn==='function'&&monOn('energie');for(const [c,r,pw] of tws){if(pw&&!allPw&&!gens.some(g=>Math.abs(g[0]-c)<=14&&Math.abs(g[1]-r)<=10))continue;if(!pw&&Math.random()<.3)continue;const sx=(c+.5)*T,sy=(r+.25)*T;let best=null,bd=(pw?11:9)*T;
   for(const m of sgMobs){const B=sgBody(m),d=Math.hypot(B.x-sx,B.y-sy);if(d<bd){bd=d;best=B}}
   if(best){const d=Math.hypot(best.x-sx,best.y-sy)||1;bolts.push({x:sx,y:sy,vx:(best.x-sx)/d*620,vy:(best.y-sy)/d*620,life:1,tur:1});try{tone(pw?700:900,.03,'square',.012)}catch(e){}(G.turA=G.turA||{})[c+'_'+r]=Math.atan2(best.y-sy,best.x-sx)}}}
 function sgResidents(){const n=typeof crHomed==='function'?crHomed().length:0;if(!n)return;const cx=sgCx()*T;let best=null,bd=14*T;for(const m of sgMobs){const d=Math.abs(m.x-cx);if(d<bd){bd=d;best=m}}
@@ -10185,7 +10189,7 @@ function sgFixCost(){return{stone:10,staaf:3+worldsDone(),cash:1000*(1+worldsDon
 // ---------- het stadsbord ----------
 {const _sp=stbPanel;stbPanel=function(){let h=_sp();try{if(!G.build)return h;const s=sgS(),w=sgPend(),won=SG_W.filter(x=>s.won[x.k]);let x='<h3>Stadsbeleg</h3><div class="rows">';
  if(SG)x+=`<div class="row" style="border-color:#ff9a80"><div><b style="color:#ffb0a0">Het beleg van ${SG.w.n} is bezig!</b><small>Golf ${SG.wave} van 3. Lekken: ${SG.leak} van ${SG.max}.</small></div></div>`;
- else if(w){const night=isNight(),today=s.day===dayN();x+=`<div class="row" style="border-color:#ff9a80"><div><b>${w.n} wil wraak</b><small>${w.walk}, ${w.fly} en de ${w.g} vallen 's nachts je stad aan zodra je in de stad bent. Bouw muren, spijkervallen en wachttorens met een generator.${today?' Vannacht niet meer: morgen weer.':''}</small></div><button class="btn" data-act="bx:sg:go" ${night&&!today&&sgCan()?'':'disabled'}>${night?'Laat ze komen':'Pas \'s nachts'}</button></div>`}
+ else if(w){const night=isNight(),today=s.day===dayN();x+=`<div class="row" style="border-color:#ff9a80"><div><b>${sgCap(w.n)} wil wraak</b><small>${w.walk}, ${w.fly} en de ${w.g} vallen 's nachts je stad aan zodra je in de stad bent. Bouw muren, spijkervallen en wachttorens met een generator.${today?' Vannacht niet meer: morgen weer.':''}</small></div><button class="btn" data-act="bx:sg:go" ${night&&!today&&sgCan()?'':'disabled'}>${night?'Laat ze komen':'Pas \'s nachts'}</button></div>`}
  else x+=`<div class="row"><div><b>Rustig</b><small>${won.length?'Je stad heeft elk beleg doorstaan.':'Speel een wereld uit, dan komt die wereld ooit wraak nemen op je stad.'}</small></div></div>`;
  if(won.length)x+=`<div class="row"><div><b>Doorstaan: ${won.length}</b><small>${won.map(v=>v.n).join(', ')}. Elk gewonnen beleg geeft 3 stadspunten.</small></div></div>`;
  const br=Object.keys(s.brk).filter(id=>WKI[id]);if(br.length)x+=`<div class="row"><div><b style="color:#ffb0a0">Beschadigd</b><small>${br.map(id=>WKI[id].n).join(', ')}. Herstel ze in de kamer zelf.</small></div></div>`;
@@ -10220,7 +10224,7 @@ function sgDraw(){if(!SG||CURPL!==0)return;const W2=SG.w,tm=G.time;
  else if(t===BK_SPIJK){rr(2,34,36,6,'#4a4e58',1);g.fillStyle='#b8bcc4';for(let k=0;k<6;k++){const xx=4+k*6;g.beginPath();g.moveTo(xx,34);g.lineTo(xx+2.5,24);g.lineTo(xx+5,34);g.closePath();g.fill()}g.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<6;k++)g.fillRect(5.6+k*6,27,1,6)}
  else if(t===BK_WTOREN){rr(10,18,20,22,'#6a6e78');g.fillStyle='#585c66';g.fillRect(12,22,16,2);g.fillRect(12,30,16,2);rr(8,12,24,8,'#7e828c');for(const xx of [8,16,24])g.fillRect(xx,8,5,5);
   const a=ic?-.4:((G&&G.turA&&G.turA[c+'_'+r])??-.4);g.save();g.translate(20,14);g.scale(1,1);g.rotate(a);rr(0,-2.5,16,5,'#3a3e46',2);g.restore();
-  const pw=!ic&&G&&(()=>{for(let rr2=r-10;rr2<=r+10;rr2++)for(let cc=c-14;cc<=c+14;cc++)if(tileAt(cc,rr2)===BK_GEN)return true;return false})();g.fillStyle=pw?'#9affc0':'#6a5a4a';g.beginPath();g.arc(20,26,2.2,0,6.283);g.fill();
+  const pw=!ic&&G&&(()=>{if(CURPL===0&&typeof monOn==='function'&&monOn('energie'))return true;for(let rr2=r-10;rr2<=r+10;rr2++)for(let cc=c-14;cc<=c+14;cc++)if(tileAt(cc,rr2)===BK_GEN)return true;return false})();g.fillStyle=pw?'#9affc0':'#6a5a4a';g.beginPath();g.arc(20,26,2.2,0,6.283);g.fill();
   if(pw){g.globalAlpha=.25;g.drawImage(glow('#9affc0'),12,18,16,16);g.globalAlpha=1}}
  else if(t===BK_GEN){rr(4,14,32,26,'#5a4e3e');g.fillStyle='#3a3228';g.fillRect(7,18,26,10);const sp=ic?0:tm*3;g.save();g.translate(20,23);g.rotate(sp);g.strokeStyle='#c8a040';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(k*1.571)*4.5,Math.sin(k*1.571)*4.5);g.stroke()}g.restore();
   rr(24,6,6,9,'#4a4e58');g.fillStyle='#ffd24a';g.beginPath();g.moveTo(17,31);g.lineTo(13,36);g.lineTo(17,36);g.lineTo(15,40);g.lineTo(21,34);g.lineTo(17,34);g.lineTo(19,31);g.closePath();g.fill();
@@ -10229,6 +10233,145 @@ function sgDraw(){if(!SG||CURPL!==0)return;const W2=SG.w,tm=G.time;
   g.fillStyle='#ffd24a';g.beginPath();g.moveTo(20,9);g.lineTo(24,15);g.lineTo(20,21);g.lineTo(16,15);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.15)';g.fillRect(11,6,2,22)}
  g.restore()}}
 {const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(t>=BK_VMUUR&&t<=BK_BANIER)return t===BK_VMUUR?'#6a6e78':'#c89a60';return _tc(c,r)}}
+
+// ===== bouw15: monumenten (grote bouwupdate 2, stap 6) =====
+// Kies op het stadsbord een monument en een bouwplaats. Dan staat er een spookomtrek in de stad: jij zet de blokken.
+// De omtrek moet kloppen (steen, glas, hout of dakpannen op de goede plek), de binnenkant en de versiering kies je zelf.
+// Af is af: een blijvende bonus, 4 stadspunten en extra schoonheid. Valt er meer dan 10% weg, dan werkt de bonus niet tot je het herstelt.
+// Staat: G.mon={id:{c0,r1,done}} (c0 = linkerkolom, r1 = onderste rij).
+const MON=[
+ {id:'licht',n:'Lichttoren',d:'Je lamp schijnt overal 15% verder.',open:()=>cityRank()>=2,openN:'als je stad een stadje is',
+  m:['...ggg...','...g.g...','...ggg...','..#####..','...#.#...','...#.#...','...#.#...','...#.#...','...#.#...','...#.#...','...#.#...','...#.#...','..##.##..','..#...#..','..#...#..','..#...#..','.##...##.','.#.....#.','.#.....#.','##.....##','#.......#','#########']},
+ {id:'kever',n:'Kevermonument',d:'Een standbeeld van je kever. Erts levert overal 3% meer op, en je stad wordt 10 punten mooier.',open:()=>true,openN:'',
+  m:['....###....','..#######..','.#########.','.###ggg###.','.#########.','..w.w.w.w..','...........','.#########.','###########']},
+ {id:'energie',n:'Energiecentrale',d:'Mijnstations delven het dubbele, en wachttorens hebben overal in de stad stroom.',open:()=>!!(G.bosses&&G.bosses.uurwerk),openN:'na het Uurwerk van Ferrum',
+  m:['..#.......#....','..#.......#....','..#.......#....','.###.....###...','###############','#.............#','#..ggg...ggg..#','#.............#','#.............#','#......#......#','#......#......#','###############']},
+ {id:'haven',n:'Ruimtehaven',d:'Na elke reis naar een andere planeet is je tank vol en je romp heel.',open:()=>!!(G.bosses&&G.bosses.koningin),openN:'na de Koningin van Veyra',
+  m:['.....ggggg.......','....g.....g......','...g.......g.....','...#########.....','...#.......#.....','...#.......#.....','...#.......#..#..','...#.......#..#..','...#.......#..#..','...#.......#.###.','...#.......#..#..','...#.......#..#..','#################','#################']},
+ {id:'colos',n:'Colosseum',d:'Aan het oproepaltaar roep je twee Echo\'s per dag op, en ze geven dubbele bouwspullen.',open:()=>Object.keys(G.bosses||{}).filter(k=>G.bosses[k]).length>=12,openN:'na 12 verslagen wachters',
+  m:['.#.#.#.#.#.#.#.#.#.#.','#####################','#...#...#...#...#...#','#...#...#...#...#...#','#####################','#.#.#.#.#.#.#.#.#.#.#','#...................#','#...................#','#...................#','#####################']},
+ {id:'raket',n:'Raketwerf',d:'Bouwt de grote raket voor de verste planeten. Zonder raketwerf kom je daar later niet.',open:()=>worldsDone()>=7,openN:'na zeven uitgespeelde werelden',
+  m:['......#......','.....###.....','....#####....','...##...##...','...#.....#...','...#.....#...','..##.....##..','..#.......#..','..#.......#..','..#.......#..','..#.......#..','..#.......#..','..#.......#..','.##.......##.','.#.........#.','.#.........#.','.#.........#.','.#.........#.','.#.........#.','##.........##','#...........#','#...........#','#...........#','#############']}];
+const MONI={};for(const M of MON){MONI[M.id]=M;M.cells=[];M.m.forEach((row,i)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.')M.cells.push([x,i-(M.m.length-1),ch])}});M.w=M.m[0].length;M.h=M.m.length}
+const MON_OK={'#':new Set([BK_STONE,BK_BRICK,BK_METAL,BK_VMUUR]),g:new Set([BK_GLASS,BK_RAAM,BK_GLASW]),w:new Set([BK_WOOD,BK_BEAM]),d:new Set([BK_DAK])};
+const MON_COL={'#':'rgba(200,200,210,','g':'rgba(140,230,255,','w':'rgba(210,160,100,','d':'rgba(220,110,80,'};
+const MON_N={'#':'steen, baksteen of metaal','g':'glas of ramen','w':'planken of balken','d':'dakpannen'};
+function monS(){if(!G.mon||typeof G.mon!=='object')G.mon={};return G.mon}
+const monCache={};
+function monProg(id){const s=monS()[id];if(!s)return null;const M=MONI[id];let ok=0;const miss={};for(const [dx,dy,ch] of M.cells){const t=tileAt(s.c0+dx,s.r1+dy);if(MON_OK[ch].has(t))ok++;else miss[ch]=(miss[ch]||0)+1}
+ return{ok,n:M.cells.length,f:ok/M.cells.length,miss}}
+function monOn(id){const s=G&&G.mon&&G.mon[id];if(!s||!s.done)return false;const C=monCache[id];return C?C.f>=.9:true}
+function monTick(){if(!G||!G.build||CURPL!==0||!G.mon)return;for(const id in G.mon){const s=G.mon[id];if(!MONI[id]||!s)continue;const P=monProg(id);monCache[id]=P;
+ if(!s.done&&P.f>=1){s.done=1;sfx('mission');shake=Math.max(shake,4);const x=(s.c0+MONI[id].w/2)*T,y=(s.r1-MONI[id].h/2)*T;try{ring(x,y,120,'#ffe0a0',1.2);burst(x,y,'#ffe6a0',40,260,false)}catch(e){}
+  toast('Het '+MONI[id].n.toLowerCase()+' is af! '+MONI[id].d,'good')}
+ else if(s.done&&P.f<.9&&!s.warn){s.warn=1;toast('Je '+MONI[id].n.toLowerCase()+' is beschadigd en werkt niet meer. Zet de ontbrekende blokken terug.','danger')}
+ else if(s.done&&P.f>=.9)s.warn=0}}
+{let t=0;const _ub=updateBuild;updateBuild=function(dt){_ub(dt);t-=dt;if(t<=0){t=buildMode?1:3;try{monTick()}catch(e){}}}}
+// een bouwplaats kiezen: links onder bij je kever, in de stad, op de grond
+function monSiteCheck(M,c0){const [a,b]=cityBounds();if(c0<a||c0+M.w-1>b)return'Dit past niet binnen de stad. Ga meer naar het midden.';
+ if(S-M.h<S-bwHigh())return'Zo hoog kun je hier nog niet bouwen.';
+ for(const id in monS()){const s=monS()[id],N=MONI[id];if(!s||!N||id===M.id)continue;if(c0<s.c0+N.w+1&&c0+M.w+1>s.c0)return'Hier staat al het '+N.n.toLowerCase()+'.'}
+ let busy=0;for(const [dx,dy,ch] of M.cells){const t=tileAt(c0+dx,S-1+dy);if(t!==AIR&&t!==WATER&&!MON_OK[ch].has(t))busy++}if(busy>M.cells.length*.25)return'Hier staat te veel in de weg.';return''}
+function monHTML(){if(CURPL!==0)return'';const S0=monS(),pc=Math.floor((G.p.x+PW/2)/T);let h='<h3>Monumenten</h3><div class="rows">';
+ for(const M of MON){const s=S0[M.id],op=(()=>{try{return M.open()}catch(e){return false}})();
+  if(s){const P=monProg(M.id),pct=Math.floor(P.f*100);
+   if(s.done)h+=`<div class="row" style="border-color:${P.f>=.9?'#ffd24a':'#ff9a80'}"><div><b style="color:${P.f>=.9?'#ffd24a':'#ffb0a0'}">${P.f>=.9?'✓ ':''}${M.n}${P.f>=.9?'':' (beschadigd)'}</b><small>${M.d}${P.f<.9?' Zet de ontbrekende blokken terug ('+pct+'%).':''}</small></div></div>`;
+   else{const mt=Object.entries(P.miss).map(([ch,n])=>n+' '+MON_N[ch]).join(', ');h+=`<div class="row"><div><b>${M.n} · ${pct}%</b><small>${M.d} Nog nodig op de spookomtrek: ${mt}. De binnenkant mag je zelf inrichten.</small><div class="bar"><i style="width:${pct}%"></i></div></div><button class="btn alt" data-act="bx:mon:weg:${M.id}">Verplaatsen</button></div>`}}
+  else if(!op)h+=`<div class="row" style="opacity:.6"><div><b>${M.n}</b><small>${M.d} Komt vrij ${M.openN}.</small></div></div>`;
+  else{const w=monSiteCheck(M,pc);h+=`<div class="row"><div><b>${M.n}</b><small>${M.d} ${M.w} breed en ${M.h} hoog, ${M.cells.length} blokken in de omtrek. ${w||'Hij komt rechts van je kever te staan.'}</small></div><button class="btn" data-act="bx:mon:zet:${M.id}" ${w?'disabled':''}>Hier bouwen</button></div>`}}
+ return h+'</div>'}
+{const _sp=stbPanel;stbPanel=function(){let h=_sp();try{if(G.build){const x=monHTML(),i=h.indexOf('<h3>Stadsbeleg');h=i>=0?h.slice(0,i)+x+h.slice(i):h+x}}catch(e){}return h}}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='mon')return _bx(a);const M=MONI[q[3]];if(!M||CURPL!==0)return;const S0=monS();
+ if(q[2]==='zet'){if(S0[M.id])return;const c0=Math.floor((G.p.x+PW/2)/T);if(monSiteCheck(M,c0))return;try{if(!M.open())return}catch(e){return}S0[M.id]={c0,r1:S-1,done:0};sfx('click');toast('De spookomtrek van het '+M.n.toLowerCase()+' staat klaar. Zet in bouwmodus de blokken op de gekleurde vakken.','good');renderPanel()}
+ else if(q[2]==='weg'){if(!S0[M.id]||S0[M.id].done)return;delete S0[M.id];delete monCache[M.id];sfx('click');renderPanel()}}}
+// de spookomtrek tekenen
+{const _dg=drawGhost;drawGhost=function(){_dg.apply(this,arguments);if(!G||!G.build||CURPL!==0||!G.mon)return;const tm=G.time;
+ for(const id in G.mon){const s=G.mon[id],M=MONI[id];if(!s||!M)continue;const C=monCache[id];if(s.done&&(!C||C.f>=.9)&&!buildMode)continue;
+  const x0=s.c0*T,y0=(s.r1-M.h+1)*T;if(x0>cam.x+view.w+40||x0+M.w*T<cam.x-40||y0>cam.y+view.h+40||(s.r1+1)*T<cam.y-40)continue;
+  const al=buildMode?.6:.3;for(const [dx,dy,ch] of M.cells){const c=s.c0+dx,r=s.r1+dy,t=tileAt(c,r);if(MON_OK[ch].has(t))continue;const x=c*T,y=r*T;
+   ctx.fillStyle=MON_COL[ch]+(al*(.75+.15*Math.sin(tm*1.5+dx*.3)))+')';ctx.fillRect(x+3,y+3,T-6,T-6);ctx.strokeStyle='rgba(30,20,12,'+(al+.15)+')';ctx.lineWidth=2;ctx.strokeRect(x+3,y+3,T-6,T-6);ctx.strokeStyle=MON_COL[ch]+'.95)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.strokeRect(x+5,y+5,T-10,T-10);ctx.setLineDash([])}
+  if(buildMode||!s.done){const P=C||monProg(id),txt=M.n+' · '+Math.floor(P.f*100)+'%';ctx.font='700 12px "Chakra Petch",sans-serif';const w=ctx.measureText(txt).width+16,cx=x0+M.w*T/2,cy=y0-14;
+   ctx.fillStyle='rgba(20,14,10,.8)';ctx.fillRect(cx-w/2,cy-12,w,18);ctx.fillStyle='#ffe6a0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,cy-3);ctx.textBaseline='alphabetic'}}}}
+// ---------- de bonussen ----------
+{const _k=KKB;KKB=function(k){let v=_k(k);if(k==='lamp'&&monOn('licht'))v*=1.15;return v}}
+{const _m=mkt;mkt=function(id){const v=_m(id);if(!monOn('kever'))return v;return Math.round(v*1.03*100)/100}}
+{const _y=mstYield;mstYield=function(c,r){const o=_y(c,r);if(!o||!monOn('energie'))return o;for(const k in o)o[k]*=2;return o}}
+{const _s=sbScan;sbScan=function(){const v=_s.apply(this,arguments);if(monOn('kever')&&SB&&SB.parts&&!SB._mk){SB.score=Math.min(100,SB.score+10);SB.parts.push(['Monument',10,10,'']);SB._mk=1}return SB}}
+{const _tp=townPts;townPts=function(){let n=0;for(const id in (G&&G.mon)||{})if(G.mon[id]&&G.mon[id].done)n+=4;return _tp()+n}}
+// ruimtehaven: na een reis vol en heel
+{let pl=-1;const _u=update;update=function(dt){_u(dt);if(!G||!G.p)return;if(pl!==-1&&pl!==CURPL&&!launch&&monOn('haven')){G.p.fuel=maxFuel();G.p.hull=maxHull();toast('De ruimtehaven heeft je kever bijgetankt en gerepareerd.','good')}if(!launch)pl=CURPL}}
+
+// ===== bouw16: gereedschap en bouwstukken (grote bouwupdate 2, stap 6, deel H) =====
+// Spiegel: alles wat je neerzet, komt ook gespiegeld aan de andere kant van de spiegellijn (waar je kever stond toen je hem aanzette).
+// Vervang: tik op een blok en alle aaneengesloten blokken van dezelfde soort worden het blok dat je gekozen hebt (je krijgt de oude terug).
+// Tekeningenboek: kant-en-klare tekeningen voor werkkamers, een huis, een altaar en een verdedigingsmuur (komen in Mijn bouwtekeningen).
+// Nieuwe bouwstukken: zuil, hek, tapijt en gordijn (tegels 246-249).
+const BK_ZUIL=246,BK_HEK=247,BK_TAPIJT=248,BK_GORD=249;
+{const L=[['zuil','Zuil',BK_ZUIL],['hek','Hek',BK_HEK],['tapijt','Tapijt',BK_TAPIJT],['gordijn','Gordijn',BK_GORD]];
+ for(const b of L){PASS[b[2]]=1;FTH_SKIP.add(b[2]);BK5.add(b[2]);BK5F.add(b[2]);BKS.push(b);BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b);BNAME[b[2]]=b[1];WK_DECO.add(b[2])}
+ RCP.push(['zuil',1,{stone:2}],['hek',2,{wood:1}],['tapijt',2,{wood:1,cash:60}],['gordijn',1,{wood:1,cash:80}]);
+ const C=BCAT.find(C=>C[0]==='sier');if(C)C[2].push('zuil','hek','tapijt','gordijn');else BCAT.push(['sier2','Sier',['zuil','hek','tapijt','gordijn']])}
+{const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v)return v;if((k==='zuil'||k==='hek'||k==='tapijt')&&!solid(c,r+1)&&tileAt(c,r+1)!==BK_PLAT&&tileAt(c,r+1)!==BK_ZUIL)return'ground';return v}}
+
+// ---------- spiegel ----------
+let MIR=null,mirIn=false;
+{const _dp=doPlace;doPlace=function(c,r){const ok=_dp(c,r);if(ok&&MIR&&!mirIn&&MIR.pl===CURPL){const mc=2*MIR.c-c;if(mc!==c){mirIn=true;try{_dp(mc,r)}finally{mirIn=false}}}return ok}}
+// ---------- vervang ----------
+let REPL=false;const RPL_K=new Set(['stone','wood','glass','brick','metal','vmuur','dirt']);
+const rplNm=k=>((BKS.find(b=>b[0]===k)||[0,k])[1]).toLowerCase();
+function rplDo(c,r){const t0=tileAt(c,r),k0=BK_OF[t0],k1=buildSel,t1=BKEY_T(k1);if(!k0||!RPL_K.has(k0)||!ownBlk(t0)){hint('Vervangen kan alleen bij je eigen blokken: steen, planken, glas, baksteen, metaal en aarde.');return}
+ if(!RPL_K.has(k1)||t1==null){hint('Kies eerst in de bouwbalk het blok waar je het mee wilt vervangen.');return}if(k0===k1){hint('Dat is al '+rplNm(k1)+'.');return}
+ const inv=blkInv(),seen=new Set([r*W+c]),q=[[c,r]],p=G.p,pc=(p.x+PW/2)/T,pr=(p.y+PH/2)/T;let n=0,short=false;
+ while(q.length&&n<300){const [cc,rr]=q.shift();if(Math.abs(cc-pc)>24||Math.abs(rr-pr)>18)continue;if((inv[k1]||0)<=0){short=true;break}
+  setTile(cc,rr,t1);inv[k1]--;inv[k0]=(inv[k0]||0)+1;n++;try{const m=G.pnb&&G.pnb[CURPL];if(m)delete m[rr*W+cc]}catch(e){}
+  for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=cc+dc,nr=rr+dr,j=nr*W+nc;if(seen.has(j))continue;seen.add(j);if(tileAt(nc,nr)===t0)q.push([nc,nr])}}
+ if(n){sfx('buy');roomT=0;toast(n+' '+(n===1?'blok':'blokken')+' vervangen door '+rplNm(k1)+'.'+(short?' Je '+rplNm(k1)+' is op.':''),'good');renderBuildUI()}else if(short)hint('Je hebt geen '+rplNm(k1)+' meer.')}
+{const _tp=tryPlace;tryPlace=function(c,r){if(buildMode&&REPL&&buildSel!=='pick'&&buildSel!=='tek'){rplDo(c,r);return true}return _tp(c,r)}}
+// knoppen in de bouwbalk
+{const _rb=renderBuildUI;renderBuildUI=function(){_rb.apply(this,arguments);const el=document.getElementById('buildUI');if(!el||el.hidden||!buildMode)return;const tl=el.querySelector('.btl');if(!tl)return;
+ if(!tl.querySelector('[data-mir]')){const b=document.createElement('button');b.dataset.mir='1';b.title='Spiegel: bouw symmetrisch rond de lijn bij je kever';b.innerHTML='<i class="ic mir"></i><em>Spiegel</em>';tl.appendChild(b)}
+ if(!tl.querySelector('[data-rpl]')){const b=document.createElement('button');b.dataset.rpl='1';b.title='Vervang: tik op een blok, alle aaneengesloten blokken van die soort worden je gekozen blok';b.innerHTML='<i class="ic rpl"></i><em>Vervang</em>';tl.appendChild(b)}
+ tl.querySelector('[data-mir]').className=MIR?'sel':'';tl.querySelector('[data-rpl]').className=REPL?'sel':''}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#buildUI [data-mir],#buildUI [data-rpl]');if(!b)return;e.stopPropagation();try{audio()}catch(_){}sfx('click');
+ if(b.dataset.mir){if(MIR)MIR=null;else{MIR={c:Math.floor((G.p.x+PW/2)/T),pl:CURPL};REPL=false}hint(MIR?'Spiegel aan: alles wat je neerzet komt ook gespiegeld aan de andere kant van de gele lijn.':'Spiegel uit.')}
+ else{REPL=!REPL;if(REPL){MIR=null;try{RECT=false;CPY=false}catch(_){}}hint(REPL?'Vervang aan: kies een blok in de bouwbalk en tik op een muur of vloer. Alle aaneengesloten blokken van die soort worden vervangen.':'Vervang uit.')}renderBuildUI()},true);
+{const st=document.createElement('style');st.textContent=`#buildUI .btl{flex-wrap:wrap}#buildUI i.mir{background:linear-gradient(90deg,transparent 46%,#ffd24a 46%,#ffd24a 58%,transparent 58%);border:2px solid #9ad8ff;border-radius:2px;width:15px;height:12px}
+#buildUI i.rpl{background:none;border:2px solid #ffb080;border-radius:50%;width:12px;height:12px;border-right-color:transparent}`;document.head.appendChild(st)}
+{const _dg=drawGhost;drawGhost=function(){_dg.apply(this,arguments);if(!MIR||!buildMode||MIR.pl!==CURPL)return;const x=(MIR.c+.5)*T;ctx.save();ctx.strokeStyle='rgba(255,210,74,.75)';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(x,cam.y-20);ctx.lineTo(x,cam.y+view.h+20);ctx.stroke();ctx.restore()}}
+
+// ---------- tekeningenboek ----------
+const TB_LEG={'#':'stone','b':'brick','m':'metal','G':'glass','W':'wood','d':'door','l':'lamp','k':'kast','o':'oven','a':'aamb','c':'ketel','t':'tafel','h':'stoel','p':'pot','f':'bloem','x':'kweek','v':'verband','B':'bed','T':'takel','n':'bench','q':'telesc','M':'mapt','z':'sokkel','K':'kluis','S':'store','r':'raam','_':'dak','A':'altaar','V':'vmuur','y':'spijk','1':'wtoren','2':'gen','g':'gordijn','u':'tapijt'};
+const TBOOK=[
+ {n:'Smederij',wl:'s',m:['__________','#bbbbbbbb#','#l......l#','#........d','#.oa..t..d','##########']},
+ {n:'Laboratorium',wl:'t',m:['_________','#GGGGGGG#','#l.....l#','#.......d','#.c.k.p.d','#########']},
+ {n:'Kas',wl:'g',m:['GGGGGGGGG','G.l...l.G','G.......G','G.......d','G.xf.f..d','#########']},
+ {n:'Garage',wl:'m',m:['__________','#mmmmmmmm#','#l......l#','#........d','#.T.n.m..d','##########']},
+ {n:'Kaartkamer',wl:'h',m:['_________','#WWrrWWW#','#l.....l#','#.......d','#.q.M.k.d','#########']},
+ {n:'Ziekenboeg',wl:'p',m:['__________','#WWWWWWWW#','#l......l#','#........d','#.B.B.v..d','##########']},
+ {n:'Huis voor een bewoner',wl:'h',m:['________','#WWrrWW#','#..l...#','#......d','#.t.h..d','########']},
+ {n:'Oproepaltaar',wl:'',m:['..l...l..','.........','.........','.........','....A....','..#####..']},
+ {n:'Verdedigingspost',wl:'',m:['VV......','VV...1..','VVyyyy.2']}];
+function tbBuild(T0){const h=T0.m.length,w=T0.m[0].length,cells=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=T0.m[y][x],k=TB_LEG[ch]||'';const inner=T0.wl&&x>0&&x<w-1&&y>0&&y<h-1&&ch!=='d'&&ch!=='r'&&!(k&&!PASS[BKEY_T(k)]);
+  const wc=inner?T0.wl:'';if(!k&&!wc)continue;cells.push([x,y,k,0,'',wc,''])}return{n:T0.n,w,h,cells}}
+{const _ts=tekSection;tekSection=function(){let h=_ts();const inv=blkInv();h+='<h3>Tekeningenboek</h3><p class="note" style="margin:0 0 6px">Kant-en-klare tekeningen. Neem er een over in je eigen tekeningen en zet hem neer met je eigen spullen. Daarna kun je hem verder mooi maken.</p><div class="rows">';
+ TBOOK.forEach((T0,i)=>{const B=tbBuild(T0),need=tekNeed(B),parts=Object.entries(need).map(([k,n])=>{const nm=((BKS.find(b=>b[0]===k)||[0,k])[1]).toLowerCase(),ok=(inv[k]||0)>=n;return`<span class="${ok?'have':'lack'}">${n} ${nm}</span>`}).join(', ');
+  const has=(G.tek||[]).some(t=>t.n===B.n);h+=`<div class="row"><div style="display:flex;gap:10px;align-items:center"><img src="${tekThumb(B)}" alt="" style="flex:none;width:56px;height:56px;border-radius:6px;background:#1a2a44"><div><b>${B.n} <span style="color:var(--muted);font-weight:400">${B.w} × ${B.h}</span></b><small>${parts}</small></div></div><button class="btn alt" data-act="bx:tbook:${i}" ${has||(G.tek||[]).length>=8?'disabled':''}>${has?'Heb je al':'Overnemen'}</button></div>`});
+ return h+'</div>'}}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='tbook')return _bx(a);const T0=TBOOK[+q[2]];if(!T0)return;G.tek=G.tek||[];if(G.tek.length>=8){hint('Je hebt al 8 bouwtekeningen. Gooi er eerst een weg.');return}
+ const B=tbBuild(T0);if(G.tek.some(t=>t.n===B.n))return;G.tek.push(B);TEKI=G.tek.length-1;sfx('buy');toast(B.n+' staat nu bij je bouwtekeningen. Kies hem en tik waar hij moet komen.','good');try{renderPanel()}catch(e){}}}
+
+// ---------- tekenen ----------
+{const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(t<BK_ZUIL||t>BK_GORD)return _d5(g,t,x,y,c,r,ic);g.save();g.translate(x,y);const ln='#1a1410';
+ if(t===BK_ZUIL){const top=!ic&&tileAt(c,r-1)===BK_ZUIL,bot=!ic&&tileAt(c,r+1)===BK_ZUIL;g.fillStyle='#b8b2a6';g.fillRect(12,0,16,40);g.fillStyle='#d8d2c6';g.fillRect(14,0,3,40);g.fillStyle='#9a9488';g.fillRect(24,0,3,40);
+  g.strokeStyle='rgba(60,50,40,.35)';g.lineWidth=1;for(const xx of [18,22])g.beginPath(),g.moveTo(xx,0),g.lineTo(xx,40),g.stroke();
+  if(!top){g.fillStyle='#c8c2b6';g.fillRect(8,0,24,6);g.strokeStyle=ln;g.lineWidth=1;g.strokeRect(8,0,24,6)}if(!bot){g.fillStyle='#c8c2b6';g.fillRect(8,34,24,6);g.strokeStyle=ln;g.lineWidth=1;g.strokeRect(8,34,24,6)}}
+ else if(t===BK_HEK){g.fillStyle='#8a5a30';for(const xx of [3,15,27]){g.fillRect(xx,16,6,24);g.beginPath();g.moveTo(xx,16);g.lineTo(xx+3,11);g.lineTo(xx+6,16);g.fill()}g.fillRect(0,21,40,4);g.fillRect(0,32,40,4);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,21,40,1.2);g.fillRect(0,32,40,1.2)}
+ else if(t===BK_TAPIJT){g.fillStyle='#8a2a3a';g.fillRect(0,35,40,5);g.fillStyle='#c8a040';g.fillRect(0,36,40,1);g.fillRect(0,39,40,.8);g.fillStyle='rgba(255,220,140,.35)';for(let k=0;k<5;k++)g.fillRect(3+k*8,37.2,4,1.2)}
+ else if(t===BK_GORD){g.fillStyle='#5a3a20';g.fillRect(0,1,40,3);const sw=ic?0:Math.sin((G?G.time:0)*.8+c)*1.2;g.fillStyle='#7a2a4a';g.beginPath();g.moveTo(2,4);g.lineTo(16,4);g.quadraticCurveTo(14+sw,24,18+sw,40);g.lineTo(2,40);g.closePath();g.fill();
+  g.beginPath();g.moveTo(38,4);g.lineTo(24,4);g.quadraticCurveTo(26+sw,24,22+sw,40);g.lineTo(38,40);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=1;for(const xx of [6,10,30,34]){g.beginPath();g.moveTo(xx,5);g.lineTo(xx,39);g.stroke()}}
+ g.restore()}}
+{const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(t>=BK_ZUIL&&t<=BK_GORD)return t===BK_ZUIL?'#b8b2a6':'#9a5a3a';return _tc(c,r)}}
 
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
