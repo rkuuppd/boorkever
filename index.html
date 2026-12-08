@@ -9956,6 +9956,50 @@ function stbPanel(){const S0=stb(),lv=cityRank(),nm=TOWN[lv][1],w=worldsDone();i
  g.restore()}}
 {const _tc=tileColor;tileColor=function(c,r){if(G.tiles[r*W+c]===BK_BORD)return '#e8c060';return _tc(c,r)}}
 
+// ===== bouw12: het basisnet (grote bouwupdate 2, stap 3) =====
+// Elke basis vanaf niveau 3 (Werkplaats) wordt een steunpunt in het basisnet van die planeet. Vanaf een steunpunt of het stadsbord
+// reis je met de lift naar elk ander steunpunt of naar de oppervlakte. Een Vesting (niveau 5) heeft een Grote Lift: reizen is daar gratis.
+// Per planeet passen 2 + uitgespeelde werelden steunpunten in het net. Kapitein Mees met een huis in de stad halveert de prijs.
+// Geen nieuwe opslag: het net komt uit het bestaande basisregister G.bw.b.
+const NET_LV=3;
+function netMax(){return 2+worldsDone()}
+function netList(){const B=bwS(),out=[];for(const k in B.b){const e=B.b[k];if(e.pl!==CURPL||e.lv<NET_LV)continue;if(tileAt(e.c,e.r)!==BK_BENCH)continue;out.push(Object.assign({k},e))}
+ out.sort((a,b)=>b.lv-a.lv||b.r-a.r);const mx=netMax();out.forEach((e,i)=>e.inNet=i<mx);return out}
+function netName(e){if(e.k==='top')return CURPL===0?'De stad':'De oppervlakte';return BW_LV[e.lv].n+' op '+fmtM(Math.max(0,e.r-S)*M_PER)}
+function netKapt(){return !!(G&&G.cres&&G.cres.kapt&&G.cres.kapt.home)}
+function netCost(a,b){if((a.lv|0)>=5||(b.lv|0)>=5)return 0;const d=Math.abs(a.r-b.r)*8+Math.abs(a.c-b.c)*2;return Math.round((250+d)*(netKapt()?.5:1)/50)*50}
+function netTop(){return{k:'top',c:Math.floor(SPAWN_X/T),r:S-1,lv:0,inNet:true}}
+function netHTML(from){const L=netList(),here=from.k==='top'?null:L.find(e=>e.k===from.k);
+ let h='<h3>Basisnet</h3><div class="rows">';
+ if(from.k!=='top'&&!(here&&here.inNet)){h+=`<div class="row"><div><b>${here?'Niet in het net':'Nog geen steunpunt'}</b><small>${here?'Je net is vol: er passen '+netMax()+' steunpunten per planeet. Elke wereld die je uitspeelt geeft er een bij. De beste en diepste bases gaan voor.':'Vanaf niveau 3 (Werkplaats) wordt een basis een steunpunt. Dan kun je met de lift naar je andere steunpunten en naar boven reizen.'}</small></div></div></div>`;return h}
+ const dests=[...(from.k==='top'?[]:[netTop()]),...L.filter(e=>e.inNet&&e.k!==from.k)];
+ if(!dests.length){h+=`<div class="row"><div><b>Nog niets om naartoe te reizen</b><small>Bouw ${from.k==='top'?'een basis onder de grond en maak hem Werkplaats (niveau 3)':'nog een basis tot niveau 3'}. Dan reis je er met de lift heen.</small></div></div></div>`;return h}
+ for(const e of dests){const c=netCost(from.k==='top'?netTop():here,e),ok=G.cash>=c;
+  h+=`<div class="row"><div><b>${netName(e)}</b><small>${c?'Lift: '+fmt(c)+'.':(e.lv>=5||(here&&here.lv>=5)?'Gratis met de Grote Lift van je Vesting.':'Gratis.')} Je lading gaat mee.</small></div><button class="btn" data-act="bx:net:${e.k}" ${ok?'':'disabled'}>Reizen</button></div>`}
+ h+=`</div><p class="note">Per planeet passen ${netMax()} steunpunten in je net (nu ${Math.min(L.length,netMax())}).${netKapt()?' Kapitein Mees regelt de lift: de helft van de prijs.':' Woont kapitein Mees in je stad, dan kost de lift de helft.'} Een Vesting heeft een Grote Lift: daarheen en daarvandaan reis je gratis.</p>`;
+ return h}
+// het basispaneel en het stadsbord krijgen het net erbij
+{const _bp=basisPanel;basisPanel=function(){let h=_bp();try{const o=panelArg||{},f=o.bw||bwFind(o.c,o.r);if(f&&f.h.lv>=NET_LV&&G.build){const x=netHTML({k:bwKey(CURPL,f.c,f.r)}),i0=h.indexOf('<h3>'),i=i0>=0?h.indexOf('<h3>',i0+4):-1;h=i>=0?h.slice(0,i)+x+h.slice(i):h+x}}catch(e){}return h}}
+{const _sp=stbPanel;stbPanel=function(){let h=_sp();try{if(G.build){const x=netHTML({k:'top'}),i=h.indexOf('<h3>Vakmensen');h=i>=0?h.slice(0,i)+x+h.slice(i):h+x}}catch(e){}return h}}
+// reizen
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='net')return _bx(a);if(ride||boss)return;const L=netList(),to=q.slice(2).join(':');
+ let from=null;if(panel==='stadbord')from=netTop();else{const o=panelArg||{},f=o.bw||bwFind(o.c,o.r);if(f){from=L.find(e=>e.k===bwKey(CURPL,f.c,f.r));if(!from||!from.inNet)return}}
+ if(!from)return;const dest=to==='top'?netTop():L.find(e=>e.k===to&&e.inNet);if(!dest||dest.k===from.k)return;const c=netCost(from,dest);if(G.cash<c)return;G.cash-=c;
+ const p=G.p,pa={x:p.x,y:p.y},b=dest.k==='top'?{x:SPAWN_X,y:S*T-PH-.01}:netSpot(dest);if(!b)return;
+ ov.hidden=true;panel=null;dig=null;enemies=[];shots=[];bolts=[];p.vx=p.vy=0;ride={a:pa,b,t:0,dur:clamp(1.6+Math.hypot(b.x-pa.x,b.y-pa.y)/9000,1.6,5),o:{r:dest.r},dir:'net',nm:netName(dest)};sfx('lift');updateHUD();try{save()}catch(e){}}}
+// een vrij plekje naast de werkbank van het doel
+function netSpot(e){for(const dc of [1,-1,2,-2,3,-3,0])for(const dr of [0,-1,1]){const c=e.c+dc,r=e.r+dr;if(!solid(c,r)&&!solid(c,r-1)&&(solid(c,r+1)||tileAt(c,r+1)===BK_PLAT))return{x:c*T+(T-PW)/2,y:r*T+T-PH-.01}}
+ return{x:e.c*T+(T-PW)/2,y:e.r*T+T-PH-.01}}
+{const _ur=updateRide;updateRide=function(dt){const R=ride;if(!R||R.dir!=='net')return _ur(dt);const p=G.p;R.t+=dt;const k=clamp(R.t/R.dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ p.x=lerp(R.a.x,R.b.x,e);p.y=lerp(R.a.y,R.b.y,e);p.vx=p.vy=0;if(Math.random()<.35)sparks(p.x+PW/2,p.y-16,1,'#ffe7a8',-Math.PI/2,.7,90);
+ stepParticles(dt);floats=floats.filter(f=>{f.life-=dt;f.y-=28*dt;return f.life>0});shake=Math.max(shake,.6);
+ if(k>=1){ride=null;sfx('clank');dust(p.x+PW/2,p.y+PH,6,'#8a7a6a',90,20);shake=3;zone=findZone();zoneAuto=zone?zone.key:null;p.inv=.5;toast('Aangekomen: '+R.nm+'.','good')}}}
+// in bouwmodus: laat bij een steunpunt zien dat het in het net zit
+{let nt=0,nl=[];const _dg=drawGhost;drawGhost=function(){_dg.apply(this,arguments);if(!G||!G.build)return;if(G.time-nt>1){nt=G.time;try{nl=netList()}catch(e){nl=[]}}
+ for(const e of nl){const x=(e.c+.5)*T,y=e.r*T-30;if(x<cam.x-60||x>cam.x+view.w+60||y<cam.y-60||y>cam.y+view.h+60)continue;if(!buildMode&&Math.hypot(G.p.x-x,G.p.y-y)>T*6)continue;
+  const txt=e.inNet?'Steunpunt · basisnet':'Buiten het net';ctx.font='700 10px "Chakra Petch",sans-serif';const w=ctx.measureText(txt).width+12;ctx.fillStyle='rgba(20,14,10,.78)';ctx.fillRect(x-w/2,y-16,w,14);
+  ctx.fillStyle=e.inNet?'#9affc0':'#c8b8a0';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y-5.5)}}}
+
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
 // Veyra: Ringregen (ringscherf valt), Thalassa: Vloedgolf (schelpenkist spoelt aan), Ferrum: Raderzon (vonkkern valt),
