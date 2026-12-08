@@ -1560,7 +1560,7 @@ const c0=Math.floor(cam.x/T)-1,c1=Math.ceil((cam.x+view.w)/T)+1,r0=Math.max(0,Ma
   let img;switch(t){case AIR:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null}else img=tl.tun[b][v&1];break;case DIRT:img=r===SURF[c]?(tl.grass[b]||tl.grass[0]):tl.dirt[b][dv];break;case SKYDIRT:img=tl.dirt[SKYB][dv];break;case SKYGRASS:img=tl.grass[6];break;case ROCK:img=HD?hdBare("r",b,0,dv):tl.rock[b][(hash(c,r,29)*3)|0];break;case LOOSE:img=HD?hdLoose(b,!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1)),dv):tl.loose[b];break;case GAS:img=tl.gas[b];break;case LAVA:img=(CURPL&&CURPL<3?tl.acid:tl.lava)[(lf+v)%3];break;
    case CONCRETE:img=tl.concrete;break;case BEDROCK:img=tl.bedrock;break;case RELIC:img=HD?hdBare("l",b,0,dv):tl.relic[b];break;case CHEST:img=HD&&b!==SKYB?hdBare("c",b,0,dv):tl.chest[b];break;case CORE:img=tl.core;break;case BRICK:img=tl.brick;break;case RUIN:img=tl.ruin[hash(c,r,13)<.12?1:0];break;case GATE:img=tl.gate;break;case PLATE:img=tl.plate;break;case GCHEST:img=tl.gchest;break;case TABLET:img=tl.tablet;deco.push([t,c,r]);break;
    case LEVER:case LEVERON:case BRAZ:case BRAZON:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));img=null;deco.push([t,c,r]);break;
-   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 87:case 88:case 110:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 231:case 232:case 233:case 237:case 238:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
+   case WATER:waterTile(x,y,r,c);img=null;break;case TORCH:case SEAL:case BK_LAMP:case BK_TURRET:case BK_BANNER:case BK_POT:case BK_CRYS:case BK_LADDER:case BK_PLAT:case BK_DOOR:case BK_STAIR:case BK_BEAM:case BK_BENCH:case BK_STORE:case BK_TANK:case BK_LIFT:case BK_RAIL:case BK_BEACON:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;case OBSID:drawObsid(x,y,c,r);img=null;break;case BCHEST:(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)));drawBChest(x,y);img=null;break;case BK_STONE:case BK_WOOD:case BK_GLASS:case BK_BOUNCE:if(t===BK_GLASS&&(r>=S||r>SURF[c])){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}drawBlock(t,x,y,c,r);img=null;break;case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 85:case 87:case 88:case 110:case 111:case 117:case 118:case 119:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 231:case 232:case 233:case 237:case 238:case 239:case 240:if(r>=S||r>SURF[c]){(HD?0:(ctx.fillStyle=backPat[b],ctx.fillRect(x,y,E,E)))}img=null;deco.push([t,c,r]);break;default:img=isOre(t)?((tl.ore[t]&&tl.ore[t][b])||tl.dirt[b][dv]):tl.dirt[b][dv]}
   if(WL_ON&&(t===AIR||PASS[t]||t===WATER))wallCell(c,r,x,y,t);const isDig=dig&&dig.c===c&&dig.r===r;let jx=0,jy=0;if(isDig){const k=dig.el/dig.dur;jx=(Math.random()-.5)*2*k;jy=(Math.random()-.5)*2*k}
   if(t===LOOSE&&shaking.has(r*W+c)){ctx.drawImage(img,x+(Math.random()*4-2),y,E,E)}else if(img){if((t===ROCK||isOre(t))&&hash(c,r,61)<.5){ctx.save();ctx.translate(x+jx+E,y+jy);ctx.scale(-1,1);ctx.drawImage(img,0,0,E,E);ctx.restore()}else ctx.drawImage(img,x+jx,y+jy,E,E)}
   if(isDig){const k=dig.el/dig.dur;ctx.drawImage(TX.crack[Math.min(3,Math.floor(k*4))],x+jx,y+jy,E,E);ctx.fillStyle=`rgba(0,0,0,${k*.18})`;ctx.fillRect(x,y,T,T)}
@@ -9999,6 +9999,85 @@ function netSpot(e){for(const dc of [1,-1,2,-2,3,-3,0])for(const dr of [0,-1,1])
  for(const e of nl){const x=(e.c+.5)*T,y=e.r*T-30;if(x<cam.x-60||x>cam.x+view.w+60||y<cam.y-60||y>cam.y+view.h+60)continue;if(!buildMode&&Math.hypot(G.p.x-x,G.p.y-y)>T*6)continue;
   const txt=e.inNet?'Steunpunt · basisnet':'Buiten het net';ctx.font='700 10px "Chakra Petch",sans-serif';const w=ctx.measureText(txt).width+12;ctx.fillStyle='rgba(20,14,10,.78)';ctx.fillRect(x-w/2,y-16,w,14);
   ctx.fillStyle=e.inNet?'#9affc0':'#c8b8a0';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y-5.5)}}}
+
+// ===== bouw13: arenakit en oproepaltaar (grote bouwupdate 2, stap 4) =====
+// Arenakit: tijdens een gevecht met een wachter bouw je in de arena gratis met steen, planken, vlonders, ladders en aarde.
+// 20 blokken, +10 per kwaliteit van je smederij. Na het gevecht verdwijnen ze weer. Staat: G.akit={cells:[[c,r,t,pl]],n}.
+// Oproepaltaar (tegel 239): bouw het volgens de tekening onder de grond op Aarde en roep een Echo op: een sterkere versie van een
+// wachter die je al versloeg. Eén keer per dag. Beloning: bouwspullen en een Echobeeld (tegel 240). Staat: G.alt={d,n}.
+const AK_KEYS=new Set(['stone','wood','plat','ladder','dirt']);
+function akMax(){return 20+10*wkTier('smid')}
+function akS(){if(!G.akit||typeof G.akit!=='object'||!Array.isArray(G.akit.cells))G.akit={cells:[],n:0};return G.akit}
+function akArea(){if(!boss)return null;const A=G.arenas&&G.arenas[boss.type];if(A&&A.c0!=null)return{c0:A.c0-3,c1:A.c1+3,r0:A.r0-3,r1:A.r1+3};
+ const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);return{c0:pc-16,c1:pc+16,r0:pr-12,r1:pr+12}}
+function akOk(c,r,k){if(!G||!G.build||!boss||!AK_KEYS.has(k))return false;const A=akArea(),K=akS();return !!A&&c>=A.c0&&c<=A.c1&&r>=A.r0&&r<=A.r1&&K.n<akMax()}
+{const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v==='out'&&akOk(c,r,k))return'';return v}}
+{const _tp=tryPlace;tryPlace=function(c,r){if(!buildMode||!akOk(c,r,buildSel))return _tp(c,r);const inv=blkInv(),k=buildSel,b0=inv[k]||0,t0=tileAt(c,r);if(b0<=0)inv[k]=1;
+ const v=_tp(c,r);const t1=tileAt(c,r);inv[k]=b0;if(t1!==t0&&BK_OF[t1]===k){const K=akS();K.cells.push([c,r,t1,CURPL]);K.n++;try{renderBuildUI()}catch(e){}akHud()}return v}}
+// na het gevecht: alles van de kit weer weg
+function akClear(){const K=akS();if(!K.cells.length&&!K.n)return;let n=0;for(const [c,r,t,pl] of K.cells){if(pl!==CURPL)continue;if(tileAt(c,r)===t){setTile(c,r,AIR);n++;if((c+r)%3===0)try{dust((c+.5)*T,(r+.5)*T,3,'#b8a890',50,12)}catch(e){}}}
+ K.cells=K.cells.filter(x=>x[3]!==CURPL);K.n=0;if(n)toast('De arenakit is weer ingepakt.','');akHud()}
+let akWas=false;
+{const _u=update;update=function(dt){_u(dt);if(!G||!G.build)return;const on=!!boss;if(on&&!akWas){akS().n=0;if(!G.akTip){G.akTip=1;setTimeout(()=>toast('Arenakit: tijdens dit gevecht bouw je in de arena gratis met steen, planken, vlonders en ladders ('+akMax()+' blokken). Na het gevecht verdwijnen ze.','good'),1500)}}
+ if(!on&&(akWas||akS().cells.length))akClear();akWas=on;akHud()}}
+let akHudS='';function akHud(){let el=document.getElementById('akHud');const show=!!(G&&G.build&&boss),s=show?String(akMax()-akS().n):'';if(s===akHudS)return;akHudS=s;
+ if(!el){el=document.createElement('div');el.id='akHud';document.getElementById('game').appendChild(el)}el.hidden=!show;if(show)el.innerHTML=`<span><i style="color:#e8c070;background:#e8c070"></i>Arenakit ${s} blokken</span>`}
+{const st=document.createElement('style');st.textContent=`#akHud{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 132px);pointer-events:none;z-index:2}
+body.touch #akHud{left:50%;transform:translateX(-50%);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 240px)}
+#akHud span{font:600 12px var(--fb);background:rgba(18,12,9,.78);border:1px solid #3e2f23;border-radius:12px;padding:2px 9px 2px 6px;display:flex;align-items:center;gap:6px;color:#f3e6cf}#akHud i{width:9px;height:9px;border-radius:50%}`;document.head.appendChild(st)}
+
+// ---------- oproepaltaar en echobeeld ----------
+const BK_ALTAAR=239,BK_ECHOB=240;
+for(const b of [['altaar','Oproepaltaar',BK_ALTAAR],['echob','Echobeeld',BK_ECHOB]]){PASS[b[2]]=1;FTH_SKIP.add(b[2]);BK5.add(b[2]);BK5F.add(b[2]);BKS.push(b);BK_OF[b[2]]=b[0];BK2KEYS.add(b[0]);BK5L.push(b);BNAME[b[2]]=b[1]}
+RCP.push(['altaar',1,{stone:10,staaf:4,glass:2,cash:3000}]);
+{const C=BCAT.find(C=>C[0]==='werk');if(C)C[2].push('altaar','echob')}
+WK_DECO.add(BK_ECHOB);
+function altS(){if(!G.alt||typeof G.alt!=='object')G.alt={};return G.alt}
+// de tekening: op 5 stenen, bakstenen of metalen blokken, met licht links en rechts, en ruimte eromheen
+function altCheck(c,r){const o=[];let base=0;for(let dc=-2;dc<=2;dc++){const t=tileAt(c+dc,r+1);if(STONEISH.has(t)||t===BK_STONE)base++}
+ o.push([base>=5,'Staat midden op 5 stenen, bakstenen of metalen blokken ('+base+'/5)']);
+ const li=d=>{for(let k=1;k<=3;k++)for(const dr of [0,-1,-2]){const t=tileAt(c+d*k,r+dr);if(WK_LIGHT.has(t))return true}return false};
+ o.push([li(-1)&&li(1),'Een lichtbron links én rechts, binnen 3 vakken']);let open=0;for(let dc=-3;dc<=3;dc++)for(let dr=-4;dr<=0;dr++){if(dc===0&&dr===0)continue;if(!solid(c+dc,r+dr))open++}
+ o.push([open>=30,'Ruimte om te vechten: 7 breed en 5 hoog vrij']);o.push([CURPL===0&&r>=S+3,'Onder de grond op Aarde']);return{ok:o.every(x=>x[0]),list:o}}
+function altBosses(){return Object.keys(SUMM).filter(k=>G.bosses&&G.bosses[k]&&BOSSES[k])}
+function altCost(k){return{staaf:3+worldsDone(),cash:Math.round(BOSSES[k].reward*.4/100)*100}}
+function altPanel(){const P=panelArg,chk=altCheck(P.c,P.r),S0=altS(),done=S0.d===dayN();
+ let h=head('Oproepaltaar','Roep een Echo op: een sterkere versie van een wachter die je al eens versloeg. Hij is taaier en slaat harder, maar geeft bouwspullen en een Echobeeld voor je stad.')+'<div class="rows">';
+ h+=`<div class="row" style="border-color:${chk.ok?'#9affc0':'#ffb0a0'}"><div><b>${chk.ok?'Het altaar klopt':'Het altaar is nog niet af'}</b><small style="display:block;line-height:1.6">${chk.list.map(x=>(x[0]?'✓ ':'✗ ')+x[1]).join('<br>')}</small></div></div>`;
+ if(chk.ok){const L=altBosses();if(done)h+=`<div class="row"><div><b>Voor vandaag rust het altaar</b><small>Morgen kun je weer een Echo oproepen. Echo's verslagen: ${S0.n||0}.</small></div></div>`;
+  else if(!L.length)h+=`<div class="row"><div><b>Nog geen wachters om op te roepen</b><small>Versla eerst wachters op Aarde.</small></div></div>`;
+  else for(const k of L){const c=altCost(k),inv=blkInv(),ok=G.cash>=c.cash&&(inv.staaf||0)>=c.staaf&&!boss;
+   h+=`<div class="row"><div><b>Echo van ${BOSSES[k].n.toLowerCase()}</b><small>Kost ${costTxt(c)}.</small></div><button class="btn" data-act="bx:alt:${k}" ${ok?'':'disabled'}>Oproepen</button></div>`}}
+ return h+'</div>'}
+{const _rp=renderPanel;renderPanel=function(){if(panel==='altaar'){card.innerHTML=altPanel();card.parentElement.classList.remove('titlebg');return}return _rp.apply(this,arguments)}}
+{const _fz=findZone;findZone=function(){const z=_fz();if(z||!G||!G.build||boss)return z;const p=G.p;if(Math.abs(p.vy)>5||p.lad)return z;const cc=Math.floor((p.x+PW/2)/T),rr=Math.floor((p.y+PH-2)/T);
+ for(const c of [cc,cc-1,cc+1])if(tileAt(c,rr)===BK_ALTAAR&&Math.abs((c+.5)*T-(p.x+PW/2))<T*.8)return{id:'altaar',n:'Oproepaltaar',key:'alt'+c+'_'+rr,post:{c,r:rr}};return z}}
+{const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='alt')return _bx(a);const P=panelArg,k=q[2];if(!P||boss||!BOSSES[k]||!altBosses().includes(k))return;
+ const S0=altS();if(S0.d===dayN()||!altCheck(P.c,P.r).ok)return;const c=altCost(k),inv=blkInv();if(G.cash<c.cash||(inv.staaf||0)<c.staaf)return;G.cash-=c.cash;inv.staaf-=c.staaf;S0.d=dayN();
+ closePanel();G.arenaBak=G.arenaBak||{};if(!G.arenaBak[k])G.arenaBak[k]=G.arenas[k];G.arenas[k]={c0:P.c-12,c1:P.c+12,r0:P.r-8,r1:P.r,cx:P.c,cy:P.r-4};bossCooldown=0;spawnBoss(k);
+ if(boss){boss.summoned=1;boss.echo=1;boss.hp=boss.max=Math.round(boss.max*1.6);try{$('bossName').textContent='ECHO VAN '+BOSSES[k].n.toUpperCase()}catch(e){}}
+ const x=(P.c+.5)*T,y=(P.r+.5)*T;for(let i=0;i<40;i++)P2(x,y);sfx('roar')}}
+function P2(x,y){try{P({x,y,vx:(Math.random()-.5)*320,vy:-Math.random()*320,life:.8,col:'#b08aff',s:4,g:false})}catch(e){}}
+// een Echo slaat harder
+{const _k=KKB;KKB=function(k){let v=_k(k);if(k==='dmg'&&boss&&boss.echo)v*=1.25;return v}}
+// beloning
+{const _bd=bossDie;bossDie=function(){const e=boss&&boss.echo,k=boss&&boss.type;_bd.apply(this,arguments);if(!e)return;const S0=altS(),w=worldsDone();S0.n=(S0.n||0)+1;
+ const got=giveBlk({staaf:4+w,metal:4+w,glass:4,brick:10,echob:1});setTimeout(()=>toast('Echo verslagen! Je krijgt '+got+'.','good'),2200)}}
+
+// ---------- tekenen ----------
+{const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(t!==BK_ALTAAR&&t!==BK_ECHOB)return _d5(g,t,x,y,c,r,ic);const tm=ic?0:(G?G.time:0);g.save();g.translate(x,y);const ln='#1a1420';
+ const rr=(x0,y0,w,h,col,rad)=>{g.beginPath();g.roundRect(x0,y0,w,h,rad||1.5);g.fillStyle=col;g.fill();g.strokeStyle=ln;g.lineWidth=1.2;g.stroke()};
+ if(t===BK_ALTAAR){rr(4,30,32,10,'#5a5466');rr(8,22,24,9,'#6a6478');rr(12,12,16,11,'#7a7488');g.fillStyle='rgba(255,255,255,.14)';g.fillRect(5,31,30,2);g.fillRect(9,23,22,2);
+  const ok=!ic&&G&&altS().d!==dayN()&&CURPL===0;g.fillStyle=ok?'#c8a8ff':'#8a7aa8';g.beginPath();g.moveTo(20,4);g.lineTo(25,12);g.lineTo(20,19);g.lineTo(15,12);g.closePath();g.fill();g.strokeStyle='#4a3a6a';g.lineWidth=1;g.stroke();
+  g.strokeStyle='rgba(200,170,255,.55)';g.lineWidth=1;for(const xx of [9,31]){g.beginPath();g.moveTo(xx,33);g.lineTo(xx,38);g.stroke()}
+  if(ok){g.globalAlpha=.28+.08*Math.sin(tm*1.3);g.drawImage(glow('#b08aff'),2,-6,36,36);g.globalAlpha=1}}
+ else{rr(8,32,24,8,'#4a4458');g.fillStyle='#3a2a5a';g.beginPath();g.moveTo(12,32);g.quadraticCurveTo(10,18,16,12);g.quadraticCurveTo(20,4,24,12);g.quadraticCurveTo(30,18,28,32);g.closePath();g.fill();g.strokeStyle=ln;g.lineWidth=1.2;g.stroke();
+  g.fillStyle='#d8c0ff';g.beginPath();g.arc(17,16,1.6,0,6.283);g.arc(23,16,1.6,0,6.283);g.fill();g.strokeStyle='rgba(190,150,255,.5)';g.lineWidth=1;g.beginPath();g.moveTo(15,24);g.quadraticCurveTo(20,28,25,24);g.stroke();
+  if(!ic){g.globalAlpha=.25+.07*Math.sin(tm*1.1+c);g.drawImage(glow('#a080ff'),0,0,40,40);g.globalAlpha=1}}
+ g.restore()}}
+{const _tc=tileColor;tileColor=function(c,r){const t=G.tiles[r*W+c];if(t===BK_ALTAAR||t===BK_ECHOB)return '#b08aff';return _tc(c,r)}}
+// het altaar moet op de grond staan
+{const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v)return v;if((k==='altaar'||k==='echob')&&!solid(c,r+1))return'ground';return v}}
 
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
