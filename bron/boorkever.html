@@ -7426,7 +7426,7 @@ function rumor(){G.rumD=dayN();const pick=[];const PZ=(G.puz&&G.puz[CURPL])||[];
  if(!L.length){toast('"Alle raadsels hier zijn opgelost, zeggen ze. Knap werk, graver."');return}
  const q=L[Math.floor(Math.random()*L.length)];for(let r=Math.floor(q.r-q.h/2-2);r<=q.r+q.h/2+2;r++)for(let c=Math.floor(q.c-q.w/2-2);c<=q.c+q.w/2+2;c++)if(r>=0&&r<H&&c>=0&&c<W)G.seenMap[r*W+c]=1;
  const dx=Math.round((q.c-(X0+32))*M_PER),side=Math.abs(dx)<300?'vlak bij het dorp':fmtM(Math.abs(dx))+(dx<0?' links':' rechts')+' van het dorp',dep=fmtM(Math.round((q.r-S)*M_PER/50)*50);
- const what=q.k==='k'?(q.deep?'een diepe kerker van de oude bouwers':'een kerker van de oude bouwers'):q.kind==='bell'?'een kamer met klokken':q.kind==='vault'?'een verzegelde kluis':'een oude renbaan';
+ const what=q.k==='k'?(q.deep?'een diepe kerker van de oude bouwers':'een kerker van de oude bouwers'):q.kind==='lamp'?'een lampenkamer':q.kind==='laser'?'een spiegelkamer':q.kind==='bell'?'een kamer met klokken':q.kind==='vault'?'een verzegelde kluis':'een oude renbaan';
  sfx('radio');toast('Een oude graver buigt zich naar je toe: "Op zo\'n '+dep+' diepte, '+side+', ligt '+what+'." Het staat nu op je kaart.','good')}
 card.addEventListener('click',e=>{const b=e.target.closest('[data-act^="v42:"]');if(!b||b.disabled)return;e.stopPropagation();audio();const a=b.dataset.act.split(':');
  if(coopGuest()&&a[1]!=='rum'){toast('Alleen de gastheer kan dit regelen.');return}
@@ -13107,6 +13107,139 @@ let KK2P=0;
   else{ctx.fillStyle='rgba(150,80,40,.55)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(Math.cos(i*1.1)*T*.22,Math.sin(i*1.7)*T*.18,2.2+i%3,0,6.283);ctx.fill()}}ctx.restore()}
  for(const m of k.mir)if(m.p&&!k.b){const x=X+(m.x+.5)*T,y=Y+(m.y+.5)*T,ph=(k.pt||0)/3;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.15+.3*ph;ctx.drawImage(glow(P.ru),x-T*.8,y-T*.8,T*1.6,T*1.6);ctx.restore();
   ctx.save();ctx.strokeStyle=P.ru;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,T*.46,-Math.PI/2,-Math.PI/2+ph*6.283);ctx.stroke();ctx.restore()}}}
+
+// ===== Lampen- en spiegelkamers in plaats van klokken, kluizen en renstrenen (Roelant, 8 dec) =====
+// De kleine puzzels (bell/vault/race) waren te simpel. Elke nog niet opgeloste kleine puzzel wordt een
+// lampenkamer (alle lampen aan, een plaat schakelt ook andere lampen) of een spiegelkamer (laser naar het kristal).
+// Elke planeet heeft een eigen regel. Opgeloste puzzels blijven zoals ze waren. De wereld-generatie blijft bevroren:
+// de kamers worden tijdens het spel uitgehakt (setTile), net als de oude puzzels.
+const PZ2_TW={
+ 0:{off:[-1,0,1],tip:'Een lampenkamer: een plaat schakelt zichzelf en de twee buren om.',ltip:'Een spiegelkamer: raak een spiegel aan om hem te draaien en leid de straal naar het kristal.'},
+ 1:{off:[-1,0,1],wrap:1,frz:1,tip:'Op Veyra staan de lampen in een kring: de eerste en de laatste zijn ook buren.',ltip:'Een spiegel zit vast in het kristal. Zoek een weg eromheen.'},
+ 2:{off:[-1,1],pulse:1,tip:'Op Thalassa duwt de stroming: een plaat schakelt alleen de twee buren, niet zichzelf.',ltip:'Een spiegel draait mee met het getij. Wacht op het goede moment.'},
+ 3:{off:[-1,0,2],link:1,tip:'Op Ferrum loopt een as onder de vloer: een plaat schakelt zichzelf, de linkerbuur en de lamp twee plekken rechts.',ltip:'Op Ferrum zitten spiegels per twee aan een tandwiel: draai je de ene, dan draait zijn partner (zelfde kleur) mee.'},
+ 4:{off:[-2,0,2],link:1,tip:'Op Nimbus waait het: een plaat schakelt zichzelf en de lampen twee plekken verderop.',ltip:'De wind koppelt spiegels per twee: draai je de ene, dan draait zijn partner (zelfde kleur) mee.'},
+ 5:{off:[0,1,2],frz:2,tip:'Op Borea glijdt alles naar rechts: een plaat schakelt zichzelf en de twee lampen rechts ervan.',ltip:'Een paar spiegels zitten vast in het ijs. Zoek een weg eromheen.'},
+ 6:{off:[-1,0,1],far:1,dark:1,tip:'Op Mycora reizen de sporen mee: een plaat schakelt zijn buren en de lamp aan de overkant van de rij.',ltip:'Het is hier zo donker dat je de straal alleen dichtbij je lamp ziet. Volg hem.'},
+ 7:{off:[-2,0,1],pulse:1,tip:'Vorm klopt ook hier: een plaat schakelt twee lampen links en één rechts.',ltip:'Een spiegel klopt vanzelf om. Wacht op het goede moment.'},
+ 8:{off:[-1,0,1,3],frz:1,link:1,tip:'Op Braakland schakelt een plaat zijn buren en de derde lamp rechts.',ltip:'Een spiegel is vastgeroest en andere zitten per twee aan een stang (zelfde kleur).'}};
+function pz2Tw(){return PZ2_TW[CURPL]||PZ2_TW[0]}
+const PZ2_LW=13,PZ2_LH=6,PZ2_MW=13,PZ2_MH=9,PZ2_LINK=['#ffd24a','#7fe0ff','#ff8ab0','#9aff9a','#c8a0ff','#ffb060','#ffffff'];
+Object.assign(PZHINT,{lamp:'Een lampenkamer. Zet alle lampen aan: ga op een plaat staan en druk omlaag. Elke plaat schakelt ook andere lampen om. De steen rechts zet alles terug.',
+ laser:'Een spiegelkamer. Raak een spiegel aan om hem te draaien en leid de lichtstraal uit het plafond naar het kristal in de rechtermuur.'});
+// ---- lampen
+function pz2Press(P,i){const tw=PZ2_TW[P.pl]||PZ2_TW[0],n=P.n,S2=new Set();for(const o of tw.off){let j=i+o;if(tw.wrap)j=(j+n)%n;if(j>=0&&j<n)S2.add(j)}if(tw.far)S2.add(n-1-i);for(const j of S2)P.st[j]^=1}
+function pz2LampGen(P){for(let a=0;a<300;a++){P.st=Array(P.n).fill(1);const pr=new Set(),m=P.deep?4:3;while(pr.size<m)pr.add(Math.floor(Math.random()*P.n));for(const i of pr)pz2Press(P,i);
+  const off=P.st.filter(v=>!v).length;if(off>=2&&off<P.n)break}P.st0=P.st.slice()}
+// ---- spiegels
+function pz2Trace(M,w,h){let x=2,y=1,dx=0,dy=1;const used=new Set(),seen=new Set();
+ for(let s=0;s<300;s++){const si=M.findIndex(q=>q.x===x&&q.y===y);if(si>=0){used.add(si);const key=si+','+dx+','+dy;if(seen.has(key))return null;seen.add(key);if(M[si].o===0){const t=dx;dx=-dy;dy=-t}else{const t=dx;dx=dy;dy=t}}
+  x+=dx;y+=dy;if(x<=0||x>=w-1||y<=0||y>=h-1)return{x,y,used}}return null}
+function pz2MirGen(tw,need){const w=PZ2_MW,h=PZ2_MH,SL=[];for(const y of[2,4,6])for(const x of[2,4,6,8,10])SL.push({x,y});
+ for(let a=0;a<8000;a++){const M=SL.map(q=>({x:q.x,y:q.y,o:Math.random()<.5?0:1}));const r=pz2Trace(M,w,h);if(!r||r.x!==w-1||r.y<1||r.y>5||r.used.size<(a<5000?need:need-1))continue;
+  const used=[...r.used].sort(()=>Math.random()-.5),fz=new Set(used.slice(0,tw.frz||0)),pu=new Set(used.slice(tw.frz||0,(tw.frz||0)+(tw.pulse||0)));if(used.length-fz.size-pu.size<3)continue;
+  const act=[...M.keys()].filter(i=>!fz.has(i)&&!pu.has(i));const part={};
+  if(tw.link){const a2=act.slice().sort(()=>Math.random()-.5);let id=0;for(let i=0;i+1<a2.length&&id<PZ2_LINK.length;i+=2){part[a2[i]]=a2[i+1];part[a2[i+1]]=a2[i];M[a2[i]].lk=M[a2[i+1]].lk=++id}}
+  const tgt={x:w-1,y:r.y},hits=s=>{const r2=pz2Trace(s,w,h);return r2&&r2.x===tgt.x&&r2.y===tgt.y};
+  for(let b=0;b<80;b++){const s=M.map(q=>({...q}));let fl=0;for(const i of act)if(Math.random()<(r.used.has(i)?.6:.5)){s[i].o^=1;if(part[i]!==undefined)s[part[i]].o^=1;if(r.used.has(i))fl++}
+   if(fl<3||hits(s))continue;if(pu.size&&hits(s.map((q,i)=>pu.has(i)?{...q,o:q.o^1}:q)))continue;
+   s.forEach((q,i)=>{if(fz.has(i))q.fz=1;if(pu.has(i)){q.p=1;if(Math.random()<.5)q.o^=1}});return{mir:s,tgt}}}
+ return null}
+function pz2Flip(P,q){q.o^=1;if(q.lk)for(const m of P.mir)if(m!==q&&m.lk===q.lk)m.o^=1}
+function pz2Hit(P){const r=pz2Trace(P.mir,P.w,P.h);return!!(r&&r.x===P.tgt.x&&r.y===P.tgt.y)}
+function pz2BeamPts(P){const M=P.mir;let x=2,y=1,dx=0,dy=1;const pts=[[2,.15-.5]],seen=new Set();
+ for(let s=0;s<300;s++){const q=M.find(m=>m.x===x&&m.y===y);if(q){const key=x+','+y+','+dx+','+dy;if(seen.has(key))break;seen.add(key);pts.push([x,y]);if(q.o===0){const t=dx;dx=-dy;dy=-t}else{const t=dx;dx=dy;dy=t}}
+  x+=dx;y+=dy;if(x<=0||x>=P.w-1||y<=0||y>=P.h-1){pts.push([x-dx*.5,y-dy*.5]);break}}return pts}
+// ---- plaatsen: de oude kamer wordt aarde, de nieuwe komt op (of vlak bij) dezelfde plek
+function pz2AreaOK(c0,r0,w,h,self){const B=potBase(),wl=G.wl&&G.wl[CURPL];
+ for(let r=r0-1;r<r0+h+1;r++)for(let c=c0-1;c<c0+w+1;c++){if(self&&c>=self.c0&&c<self.c0+self.w&&r>=self.r0&&r<self.r0+self.h)continue;const i=r*W+c,t=G.tiles[i];
+  if(t!==AIR&&B&&t!==B[i])return false;if(wl&&wl[i])return false}
+ for(const k of (G.kerk&&G.kerk[CURPL])||[])if(!(c0+w+3<k.c0||c0-3>k.c0+KK_W||r0+h+3<k.r0||r0-3>k.r0+KK_H))return false;
+ for(const E of (G.exp&&G.exp[CURPL])||[])if(!(c0+w+3<E.c0||c0-3>E.c0+E.w||r0+h+3<E.r0||r0-3>E.r0+E.h))return false;
+ return true}
+function pz2Convert(P,idx){const L=G.puz[CURPL],kind=P.k==='bell'?'lamp':P.k==='vault'?'laser':(idx%2?'lamp':'laser'),w=kind==='lamp'?PZ2_LW:PZ2_MW,h=kind==='lamp'?PZ2_LH:PZ2_MH;
+ const save=[];for(let r=P.r0;r<P.r0+P.h;r++)for(let c=P.c0;c<P.c0+P.w;c++){save.push(G.tiles[r*W+c]);setTile(c,r,DIRT)}
+ const j=L.indexOf(P);if(j>=0)L.splice(j,1);let ok=null;const fl=P.r0+P.h;
+ try{const cx=P.c0+Math.round((P.w-w)/2);
+  for(const dr of[0,-1,1,-2,2,-4,4,-7,7]){for(const dc of[0,-3,3,-6,6,-10,10,-15,15,-22,22,-30,30]){const c0=cx+dc,r0=fl-h+dr;if(puzFree(c0,r0,w,h)&&pz2AreaOK(c0,r0,w,h,P)){ok={c0,r0};break}}if(ok)break}
+  if(!ok)for(let a=0;a<300&&!ok;a++){const c0=cx-60+Math.floor(Math.random()*120),r0=fl-h-25+Math.floor(Math.random()*50);if(puzFree(c0,r0,w,h)&&pz2AreaOK(c0,r0,w,h,P))ok={c0,r0}}}
+ finally{if(j>=0)L.splice(j,0,P)}
+ if(!ok){let n=0;for(let r=P.r0;r<P.r0+P.h;r++)for(let c=P.c0;c<P.c0+P.w;c++)setTile(c,r,save[n++]);P.x2=1;return false}
+ const tw=pz2Tw(),deep=ok.r0-S>(DEPTH-110)*.5?1:0,Q={k:kind,c0:ok.c0,r0:ok.r0,w,h,done:0,seen:0,pl:CURPL,deep,x2:1,was:P.k};
+ if(kind==='laser'){const M=pz2MirGen(tw,deep?6:4)||pz2MirGen(PZ2_TW[0],4);if(!M){let n=0;for(let r=P.r0;r<P.r0+P.h;r++)for(let c=P.c0;c<P.c0+P.w;c++)setTile(c,r,save[n++]);P.x2=1;return false}Q.mir=M.mir;Q.tgt=M.tgt}
+ else{Q.n=5+(deep?2:Math.min(1,Math.floor((ok.r0-S)/150)));pz2LampGen(Q)}
+ room(ok.c0,ok.r0,w,h,DIRT,DIRT);L[L.indexOf(P)]=Q;return true}
+let PZ2C=0;
+function pz2Sweep(force){if(!G||!G.puz||!G.puz[CURPL])return;const L=G.puz[CURPL],p=G.p,pc=(p.x+PW/2)/T,pr=(p.y+PH/2)/T;
+ for(let i=0;i<L.length;i++){const P=L[i];if(P.done||P.x2||!(P.k==='bell'||P.k==='vault'||P.k==='race'))continue;
+  if(!force&&Math.abs(pc-(P.c0+P.w/2))<40&&Math.abs(pr-(P.r0+P.h/2))<26)continue;const t=PZT.get(P);if(t&&t.run)continue;pz2Convert(P,i)}}
+{const _b=buildPuz;buildPuz=function(){const r=_b.apply(this,arguments);try{pz2Sweep(true)}catch(e){}return r}}
+// ---- spel
+const PZ2T={down:false,cell:'',tipT:0};
+function pz2In(P,pc,pr){return pc>P.c0&&pc<P.c0+P.w-1&&pr>P.r0&&pr<P.r0+P.h-1}
+function pz2Solve(P,x,y){P.done=1;puzReward(P,x,y)}
+function pz2Update(dt){if(!G||!G.p||!G.puz||!G.puz[CURPL])return;PZ2C-=dt;if(PZ2C<=0){PZ2C=1;pz2Sweep(false)}
+ const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T),dn=!!K.down,edge=dn&&!PZ2T.down;PZ2T.down=dn;
+ const cell=pc+','+pr,moved=cell!==PZ2T.cell;PZ2T.cell=cell;
+ for(const P of G.puz[CURPL]){if(P.k!=='lamp'&&P.k!=='laser')continue;if(Math.abs(pc-P.c0-P.w/2)>P.w/2+20||Math.abs(pr-P.r0-P.h/2)>P.h/2+14)continue;
+  const ins=pz2In(P,pc,pr),tw=PZ2_TW[P.pl]||PZ2_TW[0];
+  if(ins&&P.seen&&!P.tip){P.tip=1;const key='pz2'+P.pl+P.k;G.pz2Tip=G.pz2Tip||{};if(!G.pz2Tip[key]){G.pz2Tip[key]=1;setTimeout(()=>{try{toast(P.k==='lamp'?tw.tip:tw.ltip,'good')}catch(e){}},3200)}}
+  if(P.done)continue;
+  if(P.k==='lamp'){if(ins&&pr===P.r0+P.h-2&&edge&&Math.abs(p.vy)<1){const i=pc-P.c0-2;
+    if(i>=0&&i<P.n){pz2Press(P,i);tone(330+i*55,.12,'triangle',.05);tone(660+i*110,.2,'sine',.025,0,.05);if(P.st.every(v=>v))pz2Solve(P,(P.c0+P.w/2)*T,(P.r0+2)*T)}
+    else if(pc===P.c0+P.w-3){P.st=P.st0.slice();tone(200,.25,'sine',.05,-80);toast('De lampen springen terug naar het begin.')}}}
+  else{let chk=false;
+   if(ins&&moved){const q=P.mir.find(m=>m.x===pc-P.c0&&m.y===pr-P.r0);if(q){if(q.fz){if(PZ2T.tipT<=0){PZ2T.tipT=4;toast(P.pl===5?'Deze spiegel zit vast in het ijs.':P.pl===1?'Deze spiegel zit vast in het kristal.':'Deze spiegel is vastgeroest.')}}
+     else{pz2Flip(P,q);tone(880,.08,'sine',.04);tone(1320,.14,'sine',.02,0,.04);chk=true}}}
+   if(P.mir.some(m=>m.p)){P.pt=(P.pt||0)+dt;if(P.pt>=3){P.pt=0;for(const m of P.mir)if(m.p)m.o^=1;if(ins)try{tone(110,.25,'sine',.04,-20)}catch(e){}chk=true}}
+   if(chk&&pz2Hit(P))pz2Solve(P,(P.c0+P.w-2)*T,(P.r0+P.tgt.y+.5)*T)}}
+ if(PZ2T.tipT>0)PZ2T.tipT-=dt}
+{const _u=update;update=function(dt){_u(dt);try{if(!launch)pz2Update(dt)}catch(e){}}}
+{const _hi=hint;hint=function(msg){try{if(/te hard/.test(msg)&&G.puz&&G.puz[CURPL]){const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);
+  if(G.puz[CURPL].some(P=>(P.k==='lamp'||P.k==='laser')&&pc>=P.c0&&pc<P.c0+P.w&&pr>=P.r0&&pr<P.r0+P.h+1))return}}catch(e){}return _hi.apply(this,arguments)}}
+// ---- tekenen (zacht gloeiend, niets knippert)
+function pz2Back(P,K2){const X=(P.c0+1)*T,Y=(P.r0+1)*T,w=(P.w-2)*T,h=(P.h-2)*T;
+ const gr=ctx.createLinearGradient(0,Y,0,Y+h);gr.addColorStop(0,K2.dk);gr.addColorStop(1,mix(K2.dk,K2.st,.35));ctx.globalAlpha=.9;ctx.fillStyle=gr;ctx.fillRect(X,Y,w,h);ctx.globalAlpha=1;
+ ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1;ctx.beginPath();for(let r=0;r<(P.h-2)*2;r++){const yy=Y+r*T/2;ctx.moveTo(X,yy);ctx.lineTo(X+w,yy);for(let c=0;c<P.w-1;c++){const xx=X+c*T+(r%2?T/2:0);if(xx<=X||xx>=X+w)continue;ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+T/2)}}ctx.stroke();
+ const sh=ctx.createLinearGradient(0,Y,0,Y+T*1.2);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.fillRect(X,Y,w,T*1.2)}
+function pz2Lamp(P,K2){const fy=(P.r0+P.h-1)*T,cy=(P.r0+1)*T;
+ for(let i=0;i<P.n;i++){const x=(P.c0+2+i+.5)*T,on=P.st[i]||P.done;
+  const g=ctx.createLinearGradient(0,fy-7,0,fy+2);g.addColorStop(0,on?mix(K2.hi,K2.ru,.35):K2.hi);g.addColorStop(1,K2.dk);ctx.fillStyle=g;kkRR(ctx,x-T*.44,fy-7,T*.88,9,3);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1;ctx.stroke();kkRune(x,fy-3,3,on?K2.ru:'rgba(0,0,0,.45)',i);
+  ctx.strokeStyle=mix(K2.dk,'#000',.3);ctx.lineWidth=2;const ly=cy+T*1.4;ctx.beginPath();ctx.moveTo(x,cy);ctx.lineTo(x,ly-6);ctx.stroke();
+  const lg=ctx.createRadialGradient(x-2,ly-2,1,x,ly,9);lg.addColorStop(0,on?'#fff6d8':mix(K2.st,'#000',.2));lg.addColorStop(.6,on?K2.ru:K2.st);lg.addColorStop(1,on?mix(K2.ru,'#000',.4):K2.dk);ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x,ly,8,0,6.283);ctx.fill();
+  ctx.fillStyle=K2.dk;ctx.fillRect(x-6,ly-10,12,4);if(on)litList.push([x,ly])}
+ if(!P.done){const rx=(P.c0+P.w-3+.5)*T;ctx.fillStyle=K2.dk;kkRR(ctx,rx-10,fy-10,20,12,3);ctx.fill();ctx.strokeStyle='rgba(255,120,90,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(rx,fy-4,4,-.4,4.4);ctx.stroke()}}
+function pz2Mirror(x,y,m,K2,pl){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(0,0,T*.42,0,6.283);ctx.fill();
+ if(m.lk){ctx.strokeStyle=PZ2_LINK[(m.lk-1)%PZ2_LINK.length];ctx.globalAlpha=.75;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,T*.42,0,6.283);ctx.stroke();ctx.globalAlpha=1}
+ ctx.rotate(m.o===0?-Math.PI/4:Math.PI/4);const L=T*.46,fr=m.fz,ice=pl===5||pl===1;
+ ctx.fillStyle=fr?(ice?'#8ab0c8':'#6a3e22'):mix(K2.hi,'#c89a4a',.5);kkRR(ctx,-L-2,-5,L*2+4,10,4);ctx.fill();
+ const g=ctx.createLinearGradient(0,-4,0,4);if(fr&&!ice){g.addColorStop(0,'#d8a878');g.addColorStop(.5,'#a8603a');g.addColorStop(1,'#5a2e18')}else if(fr){g.addColorStop(0,'#f4ffff');g.addColorStop(.5,'#b8e4f4');g.addColorStop(1,'#6aa0b8')}else{g.addColorStop(0,'#f4fbff');g.addColorStop(.5,'#9fb8c8');g.addColorStop(1,'#4a6070')}
+ ctx.fillStyle=g;kkRR(ctx,-L,-3,L*2,6,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-L*.6,-2.5,L*.5,1.5);ctx.restore();
+ if(fr){ctx.save();ctx.translate(x,y);if(ice){ctx.fillStyle='rgba(220,248,255,.5)';ctx.beginPath();for(let i=0;i<7;i++){const a=i/7*6.283,r=T*(.36+.08*Math.sin(i*2.3));i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.stroke()}
+  else{ctx.fillStyle='rgba(150,80,40,.65)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(Math.cos(i*1.1)*T*.22,Math.sin(i*1.7)*T*.18,2.2+i%3,0,6.283);ctx.fill()}}ctx.restore()}
+ else{ctx.fillStyle=mix(K2.dk,'#c89a4a',.3);ctx.beginPath();ctx.arc(x,y,3,0,6.283);ctx.fill()}}
+function pz2Laser(P,K2){const X=P.c0*T,Y=P.r0*T;
+ {const x=X+2.5*T,y=Y+T;ctx.fillStyle=K2.dk;kkRR(ctx,x-12,y-2,24,12,4);ctx.fill();const g=ctx.createRadialGradient(x,y+8,0,x,y+8,7);g.addColorStop(0,'#fffbe8');g.addColorStop(1,K2.ru);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y+8,5,0,6.283);ctx.fill();litList.push([x,y+8])}
+ {const x=X+P.tgt.x*T,y=Y+(P.tgt.y+.5)*T,hit=P.done;ctx.save();ctx.translate(x,y);ctx.fillStyle=K2.dk;ctx.beginPath();ctx.arc(-2,0,12,0,6.283);ctx.fill();
+  const g=ctx.createLinearGradient(-8,-10,8,10);g.addColorStop(0,hit?'#ffffff':'#9aa4b0');g.addColorStop(.5,hit?K2.ru:'#5a6470');g.addColorStop(1,hit?mix(K2.ru,'#000',.3):'#2a3038');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-2,-10);ctx.lineTo(4,0);ctx.lineTo(-2,10);ctx.closePath();ctx.fill();ctx.restore();if(hit)litList.push([x,y])}
+ for(const m of P.mir){const x=X+(m.x+.5)*T,y=Y+(m.y+.5)*T;pz2Mirror(x,y,m,K2,P.pl);
+  if(m.p&&!P.done){const ph=(P.pt||0)/3;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.12+.25*ph;ctx.drawImage(glow(K2.ru),x-T*.8,y-T*.8,T*1.6,T*1.6);ctx.restore();
+   ctx.save();ctx.strokeStyle=K2.ru;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,T*.46,-Math.PI/2,-Math.PI/2+ph*6.283);ctx.stroke();ctx.restore()}}}
+function pz2Vis(P){const vx0=cam.x-80,vx1=cam.x+view.w+80,vy0=cam.y-80,vy1=cam.y+view.h+80,X=P.c0*T,Y=P.r0*T;return!(X>vx1||X+P.w*T<vx0||Y>vy1||Y+P.h*T<vy0)}
+function pz2Draw(){if(!G.puz||!G.puz[CURPL])return;for(const P of G.puz[CURPL]){if((P.k!=='lamp'&&P.k!=='laser')||!pz2Vis(P))continue;const K2=KK_PAL[P.pl]||KK_PAL[0];
+  ctx.save();pz2Back(P,K2);if(P.k==='lamp')pz2Lamp(P,K2);else pz2Laser(P,K2);ctx.restore()}}
+function pz2DrawTop(){if(!G.puz||!G.puz[CURPL])return;for(const P of G.puz[CURPL]){if((P.k!=='lamp'&&P.k!=='laser')||!pz2Vis(P))continue;const K2=KK_PAL[P.pl]||KK_PAL[0],X=P.c0*T,Y=P.r0*T;
+  ctx.save();const op='lighter';ctx.globalCompositeOperation=op;
+  if(P.k==='lamp'){if(!P.done)for(let i=0;i<P.n;i++)if(P.st[i]){const x=X+(2+i+.5)*T,y=Y+T*2.4;ctx.globalAlpha=.4;ctx.drawImage(glow(K2.ru),x-24,y-24,48,48)}}
+  else{const pts=pz2BeamPts(P).map(([x,y])=>[X+(x+.5)*T,Y+(y+.5)*T]);pts[0][1]=Y+T+8;const tw=PZ2_TW[P.pl]||PZ2_TW[0];
+   if(tw.dark&&!P.done){const p=G.p;ctx.beginPath();ctx.arc(p.x+PW/2,p.y+PH/2,T*3.6,0,6.283);ctx.clip()}
+   ctx.lineCap='round';ctx.lineJoin='round';const a=.8+.08*Math.sin(G.time*1.3);
+   for(const [w,al,col] of[[14,.16*a,K2.ru],[7,.38*a,K2.ru],[3,.95*a,'#fffbe8']]){ctx.strokeStyle=col;ctx.globalAlpha=al;ctx.lineWidth=w;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}
+   ctx.globalAlpha=.5*a;const e=pts[pts.length-1];ctx.drawImage(glow(K2.ru),e[0]-18,e[1]-18,36,36)}
+  ctx.restore()}}
+// achtergrond onder de kever: via drawPots (HD vervangt drawPots pas na het laden), net als de kerkers
+setTimeout(()=>{const _dp=drawPots;drawPots=function(){const r=_dp.apply(this,arguments);try{pz2Draw()}catch(e){}return r};const _dt=drawPuzTop;drawPuzTop=function(){const r=_dt.apply(this,arguments);try{pz2DrawTop()}catch(e){}return r}},0);
 
 // ===== einde XW =====
 // ===== v46: pittigere bazen, schokgranaat in balans, bronnen in de arena
