@@ -12813,6 +12813,240 @@ const BRDK={};
 {const _h=hurt;hurt=function(n,why){if(boss&&BRDK[boss.type]!=null)n*=BRDK[boss.type];return _h.call(this,n,why)}}
 
 // ===== einde BRAAKLAND =====
+// ===== XW-BLOK (bron: wachters/xw.js) =====
+// ===== Extra wachters: elke planeet 6 tot 10 wachters (Roelant, 8 dec) =====
+// Veyra krijgt er 2 bij (7), Nimbus 3 (8), Vorm 3 (8). Ze slapen in een eigen grot tussen de bestaande wachters in,
+// zonder zegel: je hoeft ze niet te verslaan om dieper te komen, dus bestaande opslag loopt nergens vast.
+// Ze draaien op de wachter-motor van Nimbus (NW_EXTRA + nwDraw) met projectielen van Veyra, Nimbus, Mycora, Vorm en Braakland.
+// Wereld 8 en hoger (Vorm) draagt smidspantser (SMW_ARMOR). Geen flitsen: alles gloeit zacht.
+const XW={
+ kristalspin:{pl:1,n:'De Kristalspin',hp:140,reward:11000,perk:'spinzijde',perkN:'Spinzijde',perkD:'Scherven, splinters en kristal doen je 30% minder pijn, op elke planeet.',wake:'Boven je tinkelt iets. Aan een draad van glas zakt een spin naar beneden, zo groot als je kever, met acht ogen die rood oplichten…',d:[115,140],hw:13,hh:7},
+ glasworm:{pl:1,n:'De Glasworm',hp:180,reward:17000,perk:'wormglas',perkN:'Wormglas',perkD:'Ertsen van Veyra verkopen voor 10% meer.',wake:'De vloer kraakt als ijs. Een worm van rood glas breekt eruit, buigt zich naar je toe en zingt een hoge toon…',d:[250,280],hw:15,hh:7},
+ bliksemkwal:{pl:4,n:'De Bliksemkwal',hp:150,reward:12000,perk:'kwalnet',perkN:'Kwalnet',perkD:'Bliksem, vonken en schokken doen je 30% minder pijn, op elke planeet.',wake:'Het wordt stil en de lucht knispert. Een kwal van licht drijft de grot in, met lange draden die zacht zoemen…',d:[115,140],hw:14,hh:7},
+ hagelreus:{pl:4,n:'De Hagelreus',hp:185,reward:18000,perk:'hagelhuid',perkN:'Hagelhuid',perkD:'Hagel, stenen en brokken doen je 30% minder pijn, op elke planeet.',wake:'Het wordt koud. Uit de mist stapt een reus van grijze wolken, met ijsbrokken in zijn vuisten…',d:[250,280],hw:15,hh:7},
+ regenboogslang:{pl:4,n:'De Regenboogslang',hp:200,reward:24500,perk:'regenboog',perkN:'Regenboogschub',perkD:'Ertsen van Nimbus verkopen voor 10% meer.',wake:'Een boog van zeven kleuren kronkelt door de grot. Hij heeft een kop. En die kop kijkt naar jou…',d:[380,405],hw:16,hh:7},
+ longblaas:{pl:7,n:'De Longblaas',hp:170,reward:16000,perk:'longadem',perkN:'Longadem',perkD:'Ertsen van Vorm verkopen voor 10% meer.',wake:'De wanden gaan langzaam op en neer. In het midden zwelt een enorme, roze blaas op, en hij ademt in…',d:[115,140],hw:15,hh:7},
+ kaakwachter:{pl:7,n:'De Kaakwachter',hp:200,reward:25000,perk:'kaakschild',perkN:'Kaakschild',perkD:'Botpunten, beten en kramp doen je 30% minder pijn, op elke planeet.',wake:'Tanden zo groot als deuren schuiven uit vloer en plafond. De grot zelf heeft een mond, en die gaat dicht…',d:[250,280],hw:15,hh:7},
+ galbloem:{pl:7,n:'De Galbloem',hp:215,reward:31000,perk:'galwortel',perkN:'Galwortel',perkD:'Gal, zuur en sporen doen je 25% minder pijn, op elke planeet.',wake:'Een geur van honing en zuur. Midden in de grot gaat een groene bloem open, groter dan een huis…',d:[380,405],hw:15,hh:7}};
+const XWK=Object.keys(XW),XFIN={1:'koningin',4:'stormoog',7:'vormhart'};
+for(const k of XWK){const w=XW[k];BOSSES[k]={n:w.n,hp:w.hp,reward:w.reward,perk:w.perk,perkN:w.perkN,perkD:w.perkD,wake:w.wake};GATE_WHO[k]=w.n.replace(/^De /,'de ');
+ // in het logboek op volgorde van diepte tussen de bestaande wachters
+ const dOf=q=>{const o=XW[q]||(typeof VW!=='undefined'&&VW[q])||(typeof NW!=='undefined'&&NW[q])||(typeof VW8!=='undefined'&&VW8[q]);return o&&o.d?(o.d[0]+o.d[1])/2:1e9},me=dOf(k);
+ let fi=BORDER.findIndex(b=>b[1]===w.pl&&(b[0]===XFIN[w.pl]||dOf(b[0])>me));BORDER.splice(fi<0?BORDER.length:fi,0,[k,w.pl])}
+Object.assign(SUMM,{kristalspin:{37:5,38:2},glasworm:{38:4,39:3},bliksemkwal:{100:5,101:2},hagelreus:{101:4,102:3},regenboogslang:{102:4,103:2},longblaas:{128:5,129:2},kaakwachter:{129:4,130:3},galbloem:{130:3,131:3}});
+{const s=(window.SMW_ARMOR=window.SMW_ARMOR||new Set());for(const k of XWK)if(XW[k].pl>=7)s.add(k)}
+const isXW=k=>!!XW[k];
+// grot uithakken zodra je op de planeet bent (per wereld in G.arenas, dus het blijft bewaard)
+function xwEnsure(){if(!G||boss)return;G.arenas=G.arenas||{};for(const k of XWK){const w=XW[k];if(w.pl!==CURPL||G.arenas[k]||G.bosses[k])continue;
+ if(CURPL===4&&typeof nimPlace==='function')nimPlace(k,w.d[0],w.d[1],w.hw,w.hh);else if(CURPL===7&&typeof vrmPlace==='function')vrmPlace(k,w.d[0],w.d[1],w.hw,w.hh);else placeArena(k,X0-220,X0+280,w.d[0],w.d[1],w.hw,w.hh)}}
+{const _ub=updateBoss;updateBoss=function(dt){if(!boss&&G&&(CURPL===1||CURPL===4||CURPL===7)){if(bossCooldown<=0){xwEnsure();for(const k of XWK)if(XW[k].pl===CURPL&&!G.bosses[k]&&G.arenas[k]&&inArena(k,0)){MWS=[];NWS=[];BGS=[];VSP=[];spawnBoss(k);return}}}return _ub(dt)}}
+{const _ht=hintText;hintText=function(k,pl){if(!isXW(k))return _ht(k,pl);const a=bossArena(k,pl);if(!a)return'Slaapt in een eigen grot op '+PLN[XW[k].pl]+'. Je hoeft hem niet te verslaan om verder te komen.';
+ const dx=Math.round((a.cx-(X0+32))*M_PER),side=Math.abs(dx)<300?'recht onder je landingsplek':fmtM(Math.abs(dx))+(dx<0?' links':' rechts')+' van je landingsplek';
+ return 'Op ongeveer '+fmtM(Math.round((a.cy-S)*M_PER/50)*50)+' diep, '+side+'. Je hoeft hem niet te verslaan om verder te komen.'}}
+const xwFloor=(x,A)=>Math.min(vrmFloor(x-T,A),vrmFloor(x,A),vrmFloor(x+T,A));
+const xwCeil=(x,A)=>{const c=Math.floor(x/T);for(let r=A.cy;r>=A.r0-3;r--)if(solid(c,r))return (r+1)*T;return A.r0*T};
+{const _sb2=spawnBoss2;spawnBoss2=function(type){_sb2(type);if(!boss||!isXW(type))return;const B=boss,A=G.arenas[type];B.face=1;B.cd=2;B.ang=0;B.state=0;B.vx=B.vy=0;
+ if(type==='kristalspin'){B.y=xwCeil(B.x,A)+40;B.th=0}
+ if(type==='glasworm'||type==='regenboogslang'){B.tr=[];B.sub=type==='glasworm'?1:0;if(B.sub)B.y=xwFloor(B.x,A)+20}
+ if(type==='hagelreus'){B.y=xwFloor(B.x,A)-50;B.arm=0}
+ if(type==='longblaas'){B.x=(A.cx+.5)*T;B.y=(A.cy-.5)*T;B.br=0;B.phase='in';B.pt=2.6}
+ if(type==='kaakwachter'){B.x=(A.cx+.5)*T;B.y=(A.cy+.5)*T;B.eye=0}
+ if(type==='galbloem'){B.x=(A.cx+.5)*T;B.y=xwFloor(B.x,A)-60;B.open=0;B.phase='dicht';B.pt=2.4}}}
+{const _bi=bossImmune;bossImmune=function(src){const B=boss;if(!B)return _bi(src);
+ if(B.type==='glasworm'&&B.sub>.6){toastOnce('xgw','De Glasworm zit in de vloer. Wacht tot hij eruit komt.');return true}
+ if(B.type==='galbloem'&&B.open<.5){toastOnce('xgb','De Galbloem zit dicht. Wacht tot ze opengaat en het hart zacht geel gloeit.');return true}
+ if(B.type==='kaakwachter'&&(B.eye||0)<.4){toastOnce('xkw','Het oog van de Kaakwachter zit dicht. Na elke beet gaat het even open.');return true}
+ return _bi(src)}}
+{const _db=drawBoss;drawBoss=function(){_db();if(boss&&isXW(boss.type)){mwShotsDraw();brkGeyDraw();vrmSpikesDraw()}}}
+{const _bd=bossDie;bossDie=function(){const v=boss&&isXW(boss.type);_bd.apply(this,arguments);if(v){MWS=[];BGS=[];VSP=[]}}}
+const xwUpd=dt=>{mwShotsUpd(dt);brkGeyUpd(dt);vrmSpikesUpd(dt)};
+
+// ---- beloningen
+{const _hu=hurt;hurt=function(n,why){const w=String(why||''),pk=G&&G.perks;if(pk){if(pk.spinzijde&&/scherf|splinter|kristal|glas/i.test(w))n*=.7;if(pk.kwalnet&&/bliksem|vonk|schok/i.test(w))n*=.7;if(pk.hagelhuid&&/hagel|steen|brok|kluit/i.test(w))n*=.7;
+ if(pk.kaakschild&&/botpunt|beet|beten|kramp|tand/i.test(w))n*=.7;if(pk.galwortel&&/gal|zuur|spore/i.test(w))n*=.75}return _hu(n,why)}}
+{const _m=mkt;mkt=function(id){let v=_m(id);const pk=G&&G.perks;if(!pk)return v;if(pk.wormglas&&VORE_IDS.includes(id))v*=1.1;if(pk.regenboog&&NORE_IDS.includes(id))v*=1.1;if(pk.longadem&&VM_IDS.includes(id))v*=1.1;return Math.round(v*100)/100}}
+
+// ---- balans: zelfde formules als het balans-blok, tussen de wachters van die planeet in
+const XDK={};
+(function(){if(typeof BAL==='undefined')return;const r5=v=>Math.max(5,Math.round(v/5)*5),r50=v=>Math.round(v/50)*50;
+ for(const k of XWK){const w=XW[k],B=BOSSES[k],n=w.pl,d=(w.d[0]+w.d[1])/2,pos=Math.max(0,Math.min(1.4,(d-72)/(427-72)));if(B.hp0!=null)continue;
+  B.hp0=B.hp;B.rw0=B.reward;B.hp=r5((30+25*pos)*BAL.hf(n)*BAL.dmgAt(d));B.reward=r50(B.reward*BAL.wf(n));XDK[k]=.45+.45*Math.min(1,pos)}})();
+{const _h=hurt;hurt=function(n,why){if(boss&&XDK[boss.type]!=null)n*=XDK[boss.type];return _h.call(this,n,why)}}
+
+// ---- gedrag
+NW_EXTRA.kristalspin={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);let d=13,m='De Kristalspin beet in je kever.';const cy=xwCeil(B.x,A);B.th=cy;
+  if(B.state===1){// zakken aan de draad, recht op je af
+   B.y+=(rage?420:340)*dt;d=17;m='De Kristalspin viel op je kever.';const fl=xwFloor(B.x,A)-22;if(B.y>=fl||B.y>ty+20){B.y=Math.min(B.y,fl);B.state=2;B.until=B.t+.5;shake=Math.max(shake,4);sfx('boom');
+    const n=rage?8:6;for(let i=0;i<n;i++){const a=-Math.PI*(i+.5)/n;mwDart(B.x,B.y,Math.cos(a)*170,Math.sin(a)*170,{life:2.2,r:5,col:'#ffb0c0',msg:'Een kristalsplinter van de Kristalspin trof je kever.'})}}}
+  else if(B.state===2){if(B.t>B.until){B.state=3}}
+  else if(B.state===3){B.y-=(rage?260:200)*dt;if(B.y<=cy+40){B.y=cy+40;B.state=0;B.cd=rage?1:1.5}}
+  else{const goal=clamp(tx,(A.c0+2)*T,(A.c1-1)*T);B.vx=lerp(B.vx,Math.sign(goal-B.x)*(rage?190:140)*(Math.abs(goal-B.x)>T*.6?1:0),Math.min(1,dt*3));B.x+=B.vx*dt;B.y=lerp(B.y,cy+40+Math.sin(B.t*1.4)*8,Math.min(1,dt*4));B.face=B.vx>=0?1:-1;
+   if(B.cd<=0){const r=Math.random();
+    if(r<.35&&Math.abs(tx-B.x)<2.5*T){B.state=1;sfx('screech')}
+    else if(r<.68){B.cd=rage?1.6:2.3;nwLine(ty,(A.c0)*T,(A.c1+1)*T,{warn:1,h:10,dmg:10,col:'#ffd0e0',msg:'Een draad van glas sneed langs je kever.'});if(rage)nwLine(ty+(Math.random()<.5?-2.4:2.4)*T,(A.c0)*T,(A.c1+1)*T,{warn:1.2,h:10,dmg:10,col:'#ffd0e0'});sfx('fill')}
+    else{B.cd=rage?1.4:2;const n=rage?4:3;for(let i=0;i<n;i++){const a=Math.atan2(ty-B.y,tx-B.x)+(i-(n-1)/2)*.35;mwDart(B.x,B.y,Math.cos(a)*175,Math.sin(a)*175,{life:2.6,r:6,col:'#ff9ab0',msg:'Een kristalscherf van de Kristalspin trof je kever.'})}sfx('poof')}}}
+  return{d,m}},
+ pts(B){return[{x:B.x,y:B.y,r:30},{x:B.x,y:B.y-22,r:18}]}};
+NW_EXTRA.glasworm={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);const fy=xwFloor(B.x,A);let d=14,m='De Glasworm sloeg tegen je kever.';B.tr=B.tr||[];const l0=B.tr[0];if(!l0||Math.hypot(l0[0]-B.x,l0[1]-B.y)>3){B.tr.unshift([B.x,B.y]);if(B.tr.length>80)B.tr.length=80}
+  if(B.state===1){if(Math.random()<dt*20)dust(B.x,fy,1,'#ff9a8a',50,40);if(B.t>B.until){B.state=2;B.sub=0;B.vx=clamp((tx-B.x)/1,-380,380);B.vy=rage?-620:-570;sfx('screech');dust(B.x,fy,12,'#ffb0a0',120,80)}}
+  else if(B.state===2){d=18;m='De Glasworm sprong op je kever.';B.vy+=880*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.x=clamp(B.x,(A.c0+1)*T,A.c1*T);B.face=B.vx>=0?1:-1;if(B.vy>0&&B.y>=fy-10){B.state=3;B.until=B.t+(rage?1:1.4);sfx('boom');shake=Math.max(shake,5);
+    const n=rage?7:5;for(let i=0;i<n;i++)mwSeed(B.x,fy-14,(i-(n-1)/2)*90,-360-Math.random()*80,{r:6,g:800,dmg:9,col:'#ffb8b0',msg:'Een glasscherf van de Glasworm trof je kever.'})}}
+  else if(B.state===3){B.y=lerp(B.y,fy-14,Math.min(1,dt*8));if(B.t>B.until)B.state=4}
+  else if(B.state===4){B.sub=Math.min(1,B.sub+dt*2);B.y=lerp(B.y,fy+20,Math.min(1,dt*5));if(B.sub>=1){B.state=0;B.cd=rage?1:1.5}}
+  else{B.sub=1;B.y=fy+20;const goal=clamp(tx,(A.c0+2)*T,(A.c1-1)*T);B.vx=lerp(B.vx,Math.sign(goal-B.x)*(rage?220:170),Math.min(1,dt*2));B.x+=B.vx*dt;B.face=B.vx>=0?1:-1;if(Math.random()<dt*8)dust(B.x,fy,1,'#d88a7a',40,30);
+   if(B.cd<=0){const r=Math.random();
+    if(r<.45){B.state=1;B.until=B.t+(rage?.5:.7);B.vx=0}
+    else{B.cd=rage?1.4:2.1;const n=rage?4:3;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*2*T;mwRoot(x,xwFloor(x,A),{warn:.75,w:20,h:64,dmg:10,msg:'Een glazen punt van de Glasworm schoot uit de vloer.'})}sfx('fill')}}}
+  if(B.sub>.6)d=0;return{d,m}},
+ pts(B){if(B.sub>.6)return[{x:B.x,y:B.y-30,r:8}];const o=[{x:B.x,y:B.y,r:20}],tr=B.tr||[];for(let i=1;i<=4;i++){const q=tr[Math.min(tr.length-1,i*10)];if(q)o.push({x:q[0],y:q[1],r:15})}return o}};
+NW_EXTRA.bliksemkwal={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);let d=12,m='De draden van de Bliksemkwal raakten je kever.';B.ang+=dt*(rage?1:.7);vwFly(B,clamp(tx+Math.sin(B.ang)*5*T,(A.c0+3)*T,(A.c1-2)*T),Math.max((A.r0+2)*T,ty-3.5*T)+Math.sin(B.ang*1.7)*T,rage?150:110,dt,A,1.5);B.face=tx>=B.x?1:-1;
+  if(B.cd<=0){const r=Math.random();
+   if(r<.4){B.cd=rage?1.7:2.4;const n=rage?4:3;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*2.6*T+(Math.random()-.5)*T;vwBolt(x,ty,{warn:.9,w:15,dmg:10,col:'#b8e0ff',msg:'Een bliksemdraad van de Bliksemkwal trof je kever.'})}try{tone(880,.3,'sine',.02,-300)}catch(e){}}
+   else if(r<.7){B.cd=rage?1.4:2;mwRing(B.x,B.y,{sp:rage?160:130,life:2.8,col:'#c8e8ff',dmg:9,msg:'Een schokgolf van de Bliksemkwal trof je kever.'})}
+   else{B.cd=rage?1.4:2;const n=rage?6:4;for(let i=0;i<n;i++){const a=Math.PI*.15+Math.PI*.7*i/(n-1);mwDart(B.x,B.y+20,Math.cos(a)*140,Math.sin(a)*140,{home:.4,life:3,r:6,col:'#e0f4ff',msg:'Een vonkje van de Bliksemkwal trof je kever.'})}sfx('poof')}}
+  return{d,m}},
+ pts(B){return[{x:B.x,y:B.y,r:28},{x:B.x,y:B.y+34,r:14}]}};
+NW_EXTRA.hagelreus={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);const fy=xwFloor(B.x,A)-50;let d=15,m='De Hagelreus duwde je kever weg.';B.arm=Math.max(0,(B.arm||0)-dt*1.4);
+  if(B.state===1){B.arm=1;if(B.t>B.until){B.state=0;B.cd=rage?1.3:1.9;shake=Math.max(shake,6);sfx('boom');dust(B.x,fy+50,14,'#e8eef8',150,30);mwRing(B.x,fy+40,{sp:rage?170:140,life:2.6,col:'#e0ecff',dmg:10,msg:'Een golf van hagel trof je kever.'})}}
+  else{const goal=clamp(tx,(A.c0+3)*T,(A.c1-2)*T);B.vx=Math.sign(goal-B.x)*(rage?65:48)*(Math.abs(goal-B.x)>T*2?1:0);B.x+=B.vx*dt;B.face=tx>=B.x?1:-1;
+   if(B.cd<=0){const r=Math.random();
+    if(r<.3){B.state=1;B.until=B.t+.7;try{tone(70,.5,'triangle',.05,-6)}catch(e){}}
+    else if(r<.7){B.cd=rage?1.5:2.2;B.arm=1;const n=rage?7:5;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*1.6*T+(Math.random()-.5)*T;mwDart(x,xwCeil(x,A)+4,0,150+Math.random()*40,{life:3,r:7,col:'#f0f6ff',msg:'Een hagelsteen van de Hagelreus trof je kever.'})}sfx('poof')}
+    else{B.cd=rage?1.5:2.2;B.arm=1;const n=rage?2:1;for(let i=0;i<n;i++)mwSeed(B.x+B.face*30,B.y-40,(tx-B.x)/1.2+(i?70:0),-460,{r:12,g:800,dmg:11,col:'#d8e4f4',msg:'Een ijsbrok van de Hagelreus trof je kever.'});sfx('poof')}}}
+  B.y=lerp(B.y,fy,Math.min(1,dt*8));return{d,m}},
+ pts(B){return[{x:B.x,y:B.y-4,r:40},{x:B.x,y:B.y-50,r:20},{x:B.x+(B.face||1)*40,y:B.y-10,r:16}]}};
+NW_EXTRA.regenboogslang={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);let d=14,m='De Regenboogslang sloeg om je kever.';B.tr=B.tr||[];const l0=B.tr[0];if(!l0||Math.hypot(l0[0]-B.x,l0[1]-B.y)>3){B.tr.unshift([B.x,B.y]);if(B.tr.length>110)B.tr.length=110}
+  if(B.state===1){B.vx*=.88;B.vy*=.88;B.x+=B.vx*dt;B.y+=B.vy*dt;if(B.t>B.until){B.state=2;const a=Math.atan2(B.ly-B.y,B.lx-B.x);B.vx=Math.cos(a)*(rage?450:380);B.vy=Math.sin(a)*(rage?450:380);sfx('screech')}}
+  else if(B.state===2){d=18;m='De Regenboogslang beet naar je kever.';B.x+=B.vx*dt;B.y+=B.vy*dt;if(Math.hypot(B.lx-B.x,B.ly-B.y)<30||B.x<(A.c0+1.5)*T||B.x>(A.c1-.5)*T||B.y>(A.r1-.5)*T||B.y<(A.r0+1)*T){B.state=0;B.cd=rage?1:1.5;B.vx*=.2;B.vy*=.2}}
+  else{B.ang+=dt*(rage?1.3:1);vwFly(B,(A.cx+.5)*T+Math.cos(B.ang)*(A.c1-A.c0)*T*.38,(A.cy+.5)*T+Math.sin(B.ang*2)*(A.r1-A.r0)*T*.3,rage?230:180,dt,A,2.4);B.face=B.vx>=0?1:-1;
+   if(B.cd<=0){const r=Math.random();
+    if(r<.33){B.state=1;B.until=B.t+(rage?.5:.7);B.lx=tx;B.ly=ty;sfx('fill')}
+    else if(r<.7){B.cd=rage?1.4:2;const tr=B.tr,n=rage?7:5,C=['#ff9a9a','#ffc88a','#fff08a','#a8f0a0','#9ad8ff','#b8a8ff','#f0a8ff'];for(let i=1;i<=n;i++){const q=tr[Math.min(tr.length-1,i*14)];if(!q)continue;const a=Math.atan2(ty-q[1],tx-q[0]);mwDart(q[0],q[1],Math.cos(a)*135,Math.sin(a)*135,{life:2.8,r:6,col:C[i%7],msg:'Een kleurschub van de Regenboogslang trof je kever.'})}sfx('poof')}
+    else{B.cd=rage?1.6:2.3;nwLine(ty,(A.c0)*T,(A.c1+1)*T,{warn:1,h:12,dmg:10,col:'#fff0b0',msg:'Een regenboogstraal sneed langs je kever.'})}}}
+  return{d,m}},
+ pts(B){const o=[{x:B.x,y:B.y,r:20}],tr=B.tr||[];for(let i=1;i<=5;i++){const q=tr[Math.min(tr.length-1,i*12)];if(q)o.push({x:q[0],y:q[1],r:14})}return o}};
+NW_EXTRA.longblaas={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);const p=G.p;B.pt-=dt;B.y=(A.cy-.5)*T+Math.sin(B.t*.6)*5;
+  if(B.phase==='in'){// inademen: alles wordt naar de blaas toe gezogen
+   B.br=Math.min(1,B.br+dt*.45);const dx=B.x-tx,dy=B.y-ty,dd=Math.hypot(dx,dy)||1,R=13*T;if(dd<R&&p.inv<=0){const k=(1-dd/R)*(rage?260:200);p.vx+=dx/dd*k*dt*2;p.vy+=dy/dd*k*dt}
+   if(Math.random()<dt*20){const a=Math.random()*6.283,r=160+Math.random()*120;P({x:B.x+Math.cos(a)*r,y:B.y+Math.sin(a)*r,vx:-Math.cos(a)*220,vy:-Math.sin(a)*220,life:.7,col:'rgba(255,210,210,.5)',s:3,g:false})}
+   if(B.pt<=0){B.phase='uit';B.pt=.5;sfx('boom');nwGust(B.x,B.y,9*T,560);const n=rage?10:8;for(let i=0;i<n;i++){const a=i/n*6.283+B.t;mwSpore(B.x+Math.cos(a)*60,B.y+Math.sin(a)*60,Math.cos(a)*150,Math.sin(a)*150,{life:3,r:11,dmg:9,col:'#ffb0b8',msg:'Een spore uit de Longblaas trof je kever.'})}}}
+  else if(B.phase==='uit'){B.br=Math.max(0,B.br-dt*3);if(B.pt<=0){B.phase='rust';B.state=2;B.pt=rage?2.6:3.2}}
+  else{B.br=Math.max(0,B.br-dt);if(B.cd<=0){B.cd=rage?1.5:2.1;const n=rage?5:4;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*1.8*T;vrmSpike(x,xwFloor(x,A),{warn:.6+i*.06,dmg:10,msg:'Een botpunt schoot uit de vloer van de Longblaas.'})}}
+   if(B.pt<=0){B.phase='in';B.state=0;B.pt=rage?2.4:2.8}}
+  return{d:15,m:'De Longblaas duwde je kever weg.'}},
+ pts(B){const R=46+(B.br||0)*16;return[{x:B.x,y:B.y,r:R}]}};
+NW_EXTRA.kaakwachter={
+ // de grot zelf is een mond: kaken liggen tegen plafond en vloer, klappen dicht naar het midden (eerst een zachte waarschuwing),
+ // en daarna gaat het oog in het midden even open. Alleen dan is hij te raken.
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);const gm=Math.max(40,(A.r1-A.r0)*T*.5-30);B.gm=gm;B.gap=B.gap==null?gm:B.gap;B.eye=B.eye||0;
+  if(B.state===1){B.gap=lerp(B.gap,gm-8,Math.min(1,dt*4));if(B.t>B.until){B.state=3;B.until=B.t+.5;sfx('fill')}}
+  else if(B.state===3){B.gap=Math.max(14,B.gap-dt*gm*5);if(B.gap<=14&&!B.hit){B.hit=1;shake=Math.max(shake,7);sfx('boom');if(Math.abs(ty-B.y)<1.6*T&&G.p.inv<=0){G.p.inv=.8;hurt(16,'De kaak van de Kaakwachter beet op je kever.')}}
+   if(B.t>B.until){B.state=4;B.hit=0;B.until=B.t+(rage?2:2.6)}}
+  else if(B.state===4){B.gap=lerp(B.gap,gm,Math.min(1,dt*3));B.eye=Math.min(1,B.eye+dt*3);if(B.t>B.until){B.state=0;B.cd=rage?.9:1.3}}
+  else{B.gap=lerp(B.gap,gm,Math.min(1,dt*3));B.eye=Math.max(0,B.eye-dt*3);if(B.cd<=0){const r=Math.random();
+    if(r<.4){B.state=1;B.until=B.t+(rage?.7:.9)}
+    else if(r<.72){B.cd=rage?1.4:2;const n=rage?6:4;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*1.7*T+(Math.random()-.5)*T*.6;vrmSpike(x,xwFloor(x,A),{warn:.6+i*.05,dmg:10,msg:'Een tand van de Kaakwachter schoot uit de vloer.'})}}
+    else{B.cd=rage?1.4:2;const n=rage?5:4;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*2*T;mwDart(x,B.y-B.gap+30,0,190,{life:2.6,r:7,col:'#fff4e8',msg:'Een tand van de Kaakwachter viel op je kever.'})}sfx('poof')}}}
+  return{d:0,m:'De Kaakwachter beet je kever.'}},
+ pts(B){return B.eye>.4?[{x:B.x,y:B.y,r:24}]:[{x:B.x,y:B.y,r:1}]}};
+NW_EXTRA.galbloem={
+ upd(dt,B,A,rage,tx,ty){xwUpd(dt);B.pt-=dt;B.y=xwFloor(B.x,A)-60;
+  if(B.phase==='open'){B.open=Math.min(1,B.open+dt*2);B.state=2;if(B.pt<=0){B.phase='dicht';B.state=0;B.pt=rage?2.4:3}
+   if(B.cd<=0){B.cd=rage?1.3:1.8;const n=rage?3:2;for(let i=0;i<n;i++){const a=Math.atan2(ty-B.y,tx-B.x)+(i-(n-1)/2)*.5;mwSpore(B.x,B.y-30,Math.cos(a)*110,Math.sin(a)*110,{home:.8,life:3.6,r:12,dmg:9,col:'#d8f070',msg:'Een galbel van de Galbloem trof je kever.'})}}}
+  else{B.open=Math.max(0,B.open-dt*2.5);B.state=0;if(B.pt<=0){B.phase='open';B.pt=rage?2.6:3.2;try{tone(392,.5,'sine',.04,-30)}catch(e){}}
+   else if(B.cd<=0){const r=Math.random();
+    if(r<.5){B.cd=rage?1.4:2;const n=rage?6:4;for(let i=0;i<n;i++){const x=tx+(i-(n-1)/2)*1.9*T+(Math.random()-.5)*T*.5;mwRoot(x,xwFloor(x,A),{warn:.7+i*.05,w:22,h:70,dmg:10,msg:'Een wortel van de Galbloem schoot uit de grond.'})}}
+    else{B.cd=rage?1.5:2.1;const n=rage?4:3;for(let i=0;i<n;i++)mwSeed(B.x,B.y-40,(tx-B.x)/1.1+(i-(n-1)/2)*70,-440,{r:8,g:780,bounce:1,dmg:9,col:'#b8d040',msg:'Een zure zaaddoos van de Galbloem trof je kever.'});sfx('poof')}}}
+  return{d:14,m:'De bladeren van de Galbloem sloegen je kever.'}},
+ pts(B){return[{x:B.x,y:B.y-20,r:30},{x:B.x-40,y:B.y+20,r:16},{x:B.x+40,y:B.y+20,r:16}]}};
+
+// ---- tekeningen (verlopen, randlicht, zachte gloed; een treffer kleurt zacht op)
+nwDraw.kristalspin=function(B,t,fl){const rage=B.hp<B.max/2,f=B.face||1;
+ // draad naar het plafond
+ ctx.strokeStyle='rgba(255,220,230,.5)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,(B.th||B.y-200)-B.y);ctx.stroke();ctx.scale(1.45,1.45);
+ nwSoftGlow(0,0,60,rage?'#ff9ab0':'#ffc8d8',.14);
+ // poten van glas
+ ctx.lineCap='round';for(let i=0;i<4;i++)for(const s of[-1,1]){const k=Math.sin(t*6+i+(s>0?1:0))*3,a=(i-1.5)*.35;ctx.strokeStyle=nwC(fl,i%2?'#ffb8c8':'#ff9ab0');ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s*8,0);ctx.quadraticCurveTo(s*22,-14+i*6+k,s*(28+i*2),6+i*5+a*10);ctx.stroke()}ctx.lineCap='butt';
+ // lijf: achterlijf en kop van rood kristal met facetten
+ const ab=new Path2D();ab.moveTo(0,-30);ab.lineTo(13,-20);ab.lineTo(11,-6);ab.lineTo(0,0);ab.lineTo(-11,-6);ab.lineTo(-13,-20);ab.closePath();
+ const g=ctx.createLinearGradient(-13,-30,13,0);g.addColorStop(0,nwC(fl,'#ffd8e0'));g.addColorStop(.5,nwC(fl,'#e8506a'));g.addColorStop(1,'#7a1a30');ctx.fillStyle=g;ctx.fill(ab);nwRim(ab,'#fff0f4',.5);
+ ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(13,-20);ctx.lineTo(0,-14);ctx.closePath();ctx.fill();
+ const hp=new Path2D();hp.ellipse(0,6,10,8,0,0,6.283);const hg=ctx.createRadialGradient(-3,3,1,0,6,10);hg.addColorStop(0,nwC(fl,'#ffb0c0'));hg.addColorStop(1,'#8a2038');ctx.fillStyle=hg;ctx.fill(hp);nwRim(hp,'#ffe0e8',.35);
+ const ec=rage?'#fff0a0':'#ffe8ee';for(let i=0;i<4;i++){const ex=(i-1.5)*3.6+f*1,ey=6+Math.abs(i-1.5)*.8;ctx.fillStyle=ec;ctx.beginPath();ctx.arc(ex,ey,1.4,0,6.283);ctx.fill()}nwSoftGlow(0,7,10,ec,.3)};
+nwDraw.glasworm=function(B,t,fl){const tr=B.tr||[],rage=B.hp<B.max/2,sub=B.sub||0;
+ if(sub>.6){const fy=xwFloor(B.x,G.arenas.glasworm)-B.y;ctx.save();ctx.translate(0,fy);ctx.fillStyle='rgba(255,170,160,.5)';for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse((i-2.5)*6,-2-Math.abs(Math.sin(t*7+i))*4,3,4,0,0,6.283);ctx.fill()}nwSoftGlow(0,-4,20,'#ffb0a0',.25);ctx.restore();return}
+ ctx.save();ctx.translate(-B.x,-B.y);const seg=[[B.x,B.y]];{let acc=0,need=16,px=B.x,py=B.y;for(const q of tr){acc+=Math.hypot(q[0]-px,q[1]-py);px=q[0];py=q[1];if(acc>=need){seg.push(q);need+=17;if(seg.length>8)break}}while(seg.length<9){const l=seg[seg.length-1];seg.push([l[0],l[1]+16])}}
+ for(let i=8;i>=0;i--){const q=seg[i],r=i?16-i*1.1:18;ctx.save();ctx.translate(q[0],q[1]);const sp=new Path2D();for(let k=0;k<6;k++){const a=k/6*6.283+i*.3;k?sp.lineTo(Math.cos(a)*r,Math.sin(a)*r):sp.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sp.closePath();
+  const g=ctx.createRadialGradient(-r*.3,-r*.4,1,0,0,r);g.addColorStop(0,nwC(fl,'#ffe0dc'));g.addColorStop(.55,nwC(fl,'#e86a6a'));g.addColorStop(1,'#7a1e24');ctx.globalAlpha=.92;ctx.fillStyle=g;ctx.fill(sp);ctx.globalAlpha=1;nwRim(sp,'#fff0ec',.45);
+  if(!i){const ec=rage?'#fff0a0':'#ffffff';nwSoftGlow(r*.3,-4,9,ec,.45);ctx.fillStyle=ec;ctx.beginPath();ctx.arc(r*.3,-4,2.4,0,6.283);ctx.fill();if(B.state===2||B.state===3){ctx.fillStyle='#3a0a10';ctx.beginPath();ctx.ellipse(r*.55,5,5,3,0,0,6.283);ctx.fill()}}
+  ctx.restore()}ctx.restore()};
+nwDraw.bliksemkwal=function(B,t,fl){const rage=B.hp<B.max/2,pul=Math.sin(t*2.2);
+ nwSoftGlow(0,0,90,rage?'#e0d0ff':'#b8e0ff',.18);
+ // lange zoemende draden
+ ctx.lineCap='round';for(let i=0;i<7;i++){const x0=(i-3)*7;ctx.strokeStyle=i%2?'rgba(200,230,255,.55)':'rgba(170,210,255,.45)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,14);for(let k=1;k<=6;k++){ctx.lineTo(x0+Math.sin(t*3+i+k*.8)*5,14+k*10)}ctx.stroke()}ctx.lineCap='butt';
+ // hoed
+ const hp=new Path2D();hp.moveTo(-30,14);hp.quadraticCurveTo(-32-pul*2,-26,0,-28-pul*3);hp.quadraticCurveTo(32+pul*2,-26,30,14);for(let i=5;i>=-5;i--)hp.quadraticCurveTo(i*6+3,18,i*6,14);hp.closePath();
+ const g=ctx.createRadialGradient(-8,-14,3,0,-4,34);g.addColorStop(0,nwC(fl,'#ffffff'));g.addColorStop(.5,nwC(fl,'#c8e4ff'));g.addColorStop(1,'rgba(120,150,230,.8)');ctx.globalAlpha=.88;ctx.fillStyle=g;ctx.fill(hp);ctx.globalAlpha=1;nwRim(hp,'#ffffff',.5);
+ // lichtende kern met een zacht zoemend hart
+ ctx.save();ctx.clip(hp);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*pul;ctx.drawImage(glow(rage?'#f0e0ff':'#e0f4ff'),-20,-24,40,34);ctx.restore();
+ ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.2;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,8,10+i*5,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}};
+nwDraw.hagelreus=function(B,t,fl){const f=B.face||1,arm=B.arm||0,rage=B.hp<B.max/2;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,50,44,5,0,0,6.283);ctx.fill();ctx.scale(f,1);
+ const puff=(x,y,r,c)=>{const g=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);g.addColorStop(0,nwC(fl,'#ffffff'));g.addColorStop(.6,nwC(fl,c));g.addColorStop(1,'#7a8498');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()};
+ // benen en romp van wolken
+ puff(-12,38,12,'#b8c2d4');puff(12,38,12,'#b8c2d4');for(const [x,y,r] of[[-16,8,20],[14,6,20],[0,-14,22],[-6,22,18],[10,22,18]])puff(x,y,r,'#c8d2e2');
+ // armen met ijsbrokken
+ ctx.save();ctx.translate(26,-6);ctx.rotate(-.2-arm*1.1);puff(0,0,11,'#c0cadc');puff(12,0,10,'#c0cadc');ctx.fillStyle=nwC(fl,'#e8f4ff');ctx.beginPath();ctx.moveTo(18,-10);ctx.lineTo(30,-4);ctx.lineTo(26,10);ctx.lineTo(14,8);ctx.closePath();ctx.fill();nwRim(new Path2D('M18 -10 L30 -4 L26 10 L14 8 Z'),'#ffffff',.6);ctx.restore();
+ puff(-26,0,11,'#c0cadc');puff(-32,10,9,'#c0cadc');
+ // kop met twee ijsblauwe ogen
+ puff(2,-42,15,'#d8e0ee');const ec=rage?'#9ad8ff':'#c8ecff';for(const s of[-1,1]){nwSoftGlow(4+s*6,-44,8,ec,.5);ctx.fillStyle=ec;ctx.beginPath();ctx.ellipse(4+s*6,-44,2.6,2,0,0,6.283);ctx.fill()}
+ ctx.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++){const a=t*.8+i*1.3;ctx.beginPath();ctx.arc(Math.cos(a)*34,-10+Math.sin(a)*30,1.6,0,6.283);ctx.fill()}};
+nwDraw.regenboogslang=function(B,t,fl){const tr=B.tr||[],rage=B.hp<B.max/2,C=['#ff9a9a','#ffc88a','#fff08a','#a8f0a0','#9ad8ff','#b8a8ff','#f0a8ff'];
+ ctx.save();ctx.translate(-B.x,-B.y);const seg=[[B.x,B.y]];{let acc=0,need=16,px=B.x,py=B.y;for(const q of tr){acc+=Math.hypot(q[0]-px,q[1]-py);px=q[0];py=q[1];if(acc>=need){seg.push(q);need+=17;if(seg.length>11)break}}while(seg.length<12){const l=seg[seg.length-1];seg.push([l[0]-(B.face||1)*16,l[1]])}}
+ for(let i=11;i>=0;i--){const q=seg[i],r=i?15-i*.7:17,c=C[i%7];ctx.save();ctx.translate(q[0],q[1]);const sp=new Path2D();sp.arc(0,0,r,0,6.283);const g=ctx.createRadialGradient(-r*.35,-r*.4,1,0,0,r);g.addColorStop(0,nwC(fl,'#ffffff'));g.addColorStop(.55,nwC(fl,c));g.addColorStop(1,mix(c,'#3a3a5a',.5));ctx.fillStyle=g;ctx.fill(sp);nwRim(sp,'#ffffff',.35);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18;ctx.drawImage(glow(c),-r*1.6,-r*1.6,r*3.2,r*3.2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(!i){const a=Math.atan2(B.vy||0,B.vx||1);ctx.rotate(a);const ec=rage?'#3a1a4a':'#2a2a4a';ctx.fillStyle='#ffffff';for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(r*.5,s*6,3.4,2.8,0,0,6.283);ctx.fill();ctx.fillStyle=ec;ctx.beginPath();ctx.arc(r*.6,s*6,1.6,0,6.283);ctx.fill();ctx.fillStyle='#ffffff'}
+   ctx.strokeStyle='#ff8aa8';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(r+8,0);ctx.lineTo(r+11,-3);ctx.moveTo(r+8,0);ctx.lineTo(r+11,3);ctx.stroke()}
+  ctx.restore()}ctx.restore()};
+nwDraw.longblaas=function(B,t,fl){const br=B.br||0,rage=B.hp<B.max/2,R=46+br*16;
+ nwSoftGlow(0,0,R*2.4,'#ffb0b8',.12+br*.08);
+ // vaten naar de wanden
+ ctx.lineCap='round';for(let i=0;i<8;i++){const a=i/8*6.283+.2,L=R+50+hash(i,1,1301)*40;ctx.strokeStyle=nwC(fl,i%2?'#a8405a':'#c0586e');ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);ctx.quadraticCurveTo(Math.cos(a+.3)*L*.7,Math.sin(a+.3)*L*.7,Math.cos(a)*L,Math.sin(a)*L);ctx.stroke()}ctx.lineCap='butt';
+ const bp=new Path2D();for(let i=0;i<=30;i++){const a=i/30*6.283,r=R+Math.sin(a*5+t*2)*2.5;i?bp.lineTo(Math.cos(a)*r,Math.sin(a)*r*.9):bp.moveTo(Math.cos(a)*r,Math.sin(a)*r*.9)}bp.closePath();
+ const g=ctx.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R);g.addColorStop(0,nwC(fl,'#fff0f0'));g.addColorStop(.6,nwC(fl,'#f0a0b0'));g.addColorStop(1,'#a84860');ctx.fillStyle=g;ctx.fill(bp);nwRim(bp,'#fff4f4',.45);
+ // aderpatroon en kleine longblaasjes
+ ctx.save();ctx.clip(bp);ctx.strokeStyle='rgba(170,60,90,.35)';ctx.lineWidth=1.4;for(let i=0;i<6;i++){let x=0,y=R*.2;ctx.beginPath();ctx.moveTo(x,y);for(let k=0;k<4;k++){x+=Math.cos(i*1.05+k*.4)*R*.22;y+=Math.sin(i*1.05+k*.4)*R*.22;ctx.lineTo(x,y)}ctx.stroke()}
+ ctx.fillStyle='rgba(255,220,225,.35)';for(let i=0;i<12;i++){const a=hash(i,1,1311)*6.283,r=hash(i,2,1312)*R*.8;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,3+hash(i,3,1313)*4,0,6.283);ctx.fill()}ctx.restore();
+ const ec=rage?'#ffe090':'#ffffff';nwSoftGlow(0,-R*.15,14,ec,.35+.2*(1-br));ctx.fillStyle=ec;ctx.beginPath();ctx.ellipse(0,-R*.15,5,3.5,0,0,6.283);ctx.fill()};
+nwDraw.kaakwachter=function(B,t,fl){const rage=B.hp<B.max/2,A=G.arenas.kaakwachter,W2=(A.c1-A.c0+1)*T*.5,gap=B.gap==null?60:B.gap,gm=B.gm||gap,eye=B.eye||0;
+ if(B.state===1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25;ctx.fillStyle='#ffb0b8';ctx.fillRect(-W2,-1.6*T,W2*2,3.2*T);ctx.restore()}
+ for(const s of[-1,1]){const y=s*gap,ext=gm+80;ctx.save();ctx.translate(0,y);const jp=new Path2D();jp.rect(-W2,0,W2*2,s*ext);
+  const g=ctx.createLinearGradient(0,0,0,s*ext);g.addColorStop(0,nwC(fl,'#c8506a'));g.addColorStop(.25,'#8a2a40');g.addColorStop(1,'#3a0a18');ctx.fillStyle=g;ctx.fill(jp);
+  ctx.fillStyle='rgba(255,190,200,.25)';ctx.fillRect(-W2,s>0?0:-3,W2*2,3);
+  const n=Math.floor(W2*2/26);for(let i=0;i<n;i++){const x=-W2+13+i*26+(s>0?13:0),tp=new Path2D();tp.moveTo(x-10,0);tp.quadraticCurveTo(x-6,-s*16,x,-s*24);tp.quadraticCurveTo(x+6,-s*16,x+10,0);tp.closePath();const tg=ctx.createLinearGradient(x-10,0,x+10,0);tg.addColorStop(0,'#c8b894');tg.addColorStop(.5,nwC(fl,'#fffaf0'));tg.addColorStop(1,'#b8a888');ctx.fillStyle=tg;ctx.fill(tp);nwRim(tp,'#ffffff',.3)}
+  ctx.restore()}
+ // het oog in het midden: het lid gaat alleen open na een beet
+ const ep=new Path2D();ep.ellipse(0,0,24,16,0,0,6.283);nwSoftGlow(0,0,40,rage?'#ffd090':'#ffe0e0',.12+eye*.3);
+ ctx.fillStyle='#7a2a3a';ctx.fill(ep);if(eye>.05){ctx.save();ctx.clip(ep);ctx.scale(1,eye);const eg=ctx.createRadialGradient(-6,-5,2,0,0,24);eg.addColorStop(0,'#ffffff');eg.addColorStop(1,'#e8c8c8');ctx.fillStyle=eg;ctx.fillRect(-24,-16,48,32);
+  const px=clamp((G.p.x-B.x)/40,-8,8);ctx.fillStyle=rage?'#e08a3a':'#a84a6a';ctx.beginPath();ctx.arc(px,0,9,0,6.283);ctx.fill();ctx.fillStyle='#2a0a14';ctx.beginPath();ctx.arc(px,0,4,0,6.283);ctx.fill();ctx.restore()}
+ nwRim(ep,'#ffd0d8',.5);ctx.strokeStyle='rgba(60,10,20,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,24,16*Math.max(.05,eye),0,Math.PI,6.283);ctx.stroke()};
+nwDraw.galbloem=function(B,t,fl){const op=B.open||0,rage=B.hp<B.max/2;
+ // steel en grote bladeren
+ ctx.strokeStyle=nwC(fl,'#5a8a2a');ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,60);ctx.quadraticCurveTo(Math.sin(t*.8)*6,20,0,-10);ctx.stroke();ctx.lineCap='butt';
+ for(const s of[-1,1]){const lp=new Path2D();lp.moveTo(0,36);lp.quadraticCurveTo(s*40,10+Math.sin(t+s)*4,s*62,30);lp.quadraticCurveTo(s*38,46,0,40);lp.closePath();const lg=ctx.createLinearGradient(0,30,s*60,30);lg.addColorStop(0,nwC(fl,'#4a7a24'));lg.addColorStop(1,nwC(fl,'#9ad040'));ctx.fillStyle=lg;ctx.fill(lp);nwRim(lp,'#e0ffb0',.3)}
+ // bloemblaadjes die opengaan
+ for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*(.32+op*.16);ctx.save();ctx.translate(0,-20);ctx.rotate(a+Math.PI/2);const pp=new Path2D();pp.moveTo(0,0);pp.quadraticCurveTo(-14,-24-op*10,0,-50-op*12);pp.quadraticCurveTo(14,-24-op*10,0,0);
+  const g=ctx.createLinearGradient(0,0,0,-60);g.addColorStop(0,nwC(fl,'#6a9a2a'));g.addColorStop(1,nwC(fl,'#d8f080'));ctx.fillStyle=g;ctx.fill(pp);nwRim(pp,'#f8ffd0',.35);ctx.restore()}
+ // hart: gloeit zacht geel als de bloem open is
+ nwSoftGlow(0,-24,30+op*20,rage?'#ffd070':'#f0ff90',.15+op*.35);ctx.fillStyle=nwC(fl,op>.5?'#fff4a0':'#a8c040');ctx.beginPath();ctx.arc(0,-24,10+op*4,0,6.283);ctx.fill();
+ ctx.fillStyle='rgba(90,110,20,.5)';for(let i=0;i<6;i++){const a=i/6*6.283+t*.3;ctx.beginPath();ctx.arc(Math.cos(a)*6,-24+Math.sin(a)*6,1.4,0,6.283);ctx.fill()}};
+
+// ===== einde XW =====
 // ===== v46: pittigere bazen, schokgranaat in balans, bronnen in de arena
 // Roelant 6 dec: bazen op Aarde te makkelijk, op andere werelden mogen gevechten langer duren dan je lucht/warmte/licht
 // zolang je die in het gevecht kunt bijvullen; schokgranaten veel te sterk.
@@ -14494,7 +14728,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   return res}}
 
 // --- HD voor de nieuwe bazen: materiaal per planeet, donkere contour, zachte gloed (alle wachters behalve de 8 oude HD-bazen)
-{const OLD=new Set(['stofduivel','zandhaai','aasgier','basaltreus','glasschorpioen','stofkern','koningin','fladder','klont','rog','worm','kolos','zandworm','spin','veenreus','zeeslang']);
+{const OLD=new Set(['kristalspin','glasworm','bliksemkwal','hagelreus','regenboogslang','longblaas','kaakwachter','galbloem','stofduivel','zandhaai','aasgier','basaltreus','glasschorpioen','stofkern','koningin','fladder','klont','rog','worm','kolos','zandworm','spin','veenreus','zeeslang']);
  const fam=t=>{try{if(VW[t]||t==='galm'||t==='tweeling')return 'kristal';if(TW[t]||t==='inktvis'||t==='paling')return 'schub';if(isFW(t))return 'metaal';if(typeof BW!=='undefined'&&(BW[t]||t==='winterkern'||t==='vorstreus'||(typeof BX!=='undefined'&&BX[t])))return 'ijs';if(typeof isVW8!=='undefined'&&(isVW8(t)||t==='naadwachter'))return 'vlees';if(isNW(t))return 'veer';if((typeof isMW!=='undefined'&&isMW(t))||t==='lichtvreter'||(typeof MX!=='undefined'&&MX[t]))return 'zwam'}catch(e){}return 'kristal'};
  const GLOW={vlees:.045,kristal:.035,schub:.03,metaal:0,ijs:.04,veer:.04,zwam:.05};
  let BC=null,BG2=null,QC=null,QG=null;const TEX={};
