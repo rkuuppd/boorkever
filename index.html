@@ -10105,7 +10105,7 @@ const SG_W=[
  {k:'stormoog',n:'Nimbus',walk:'Hagelkruipers',fly:'Stormvogels',g:'Donderwolk',c1:'#4a5a8a',c2:'#c8d8ff',e:'#fff080'},
  {k:'winterkern',n:'Borea',walk:'IJsklauwen',fly:'Sneeuwuilen',g:'Vorstreus',c1:'#5a8aa8',c2:'#e8f6ff',e:'#40a0ff'},
  {k:'oerwortel',n:'Mycora',walk:'Sporenkruipers',fly:'Zwamvliegen',g:'Wortelbeest',c1:'#5a3a7a',c2:'#c8a0ff',e:'#80ffb0'}];
-function sgS(){if(!G.sg||typeof G.sg!=='object')G.sg={};const s=G.sg;for(const k of ['won','tries','brk'])if(!s[k]||typeof s[k]!=='object')s[k]={};return s}
+function sgS(){if(!G.sg||typeof G.sg!=='object')G.sg={};const s=G.sg;for(const k of ['won','tries','brk','ann'])if(!s[k]||typeof s[k]!=='object')s[k]={};return s}
 function sgPend(){if(!G||!G.build||!G.bosses)return null;const s=sgS();return SG_W.find(w=>G.bosses[w.k]&&!s.won[w.k])||null}
 const sgCap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function sgIdx(w){return SG_W.indexOf(w)}
@@ -10136,8 +10136,10 @@ function sgEnd(win,why){const w=SG.w,i=SG.i,s=sgS(),leak=SG.leak;sgMobs=[];sgBrk
  if(win){s.won[w.k]=1;const cash=5000+3000*i;G.cash+=cash;G.stats.earned=(G.stats.earned||0)+cash;const got=giveBlk({staaf:6+i,metal:6+i,glass:6,brick:20,banier:1});sfx('mission');
   toast('Je stad heeft het beleg van '+w.n+' doorstaan! '+fmt(cash)+' van de stadskas en een kist met '+got+'. De stad krijgt er stadspunten bij.'+bt,'good')}
  else toast((why||'Het beleg is mislukt.')+' Volgende nacht komen ze terug.'+bt,why&&why.startsWith('Het beleg is uitgesteld')?'':'danger');try{save()}catch(e){}}
+let sgAnnT=0;
 function sgTick(dt){if(!G||!G.build)return;
- if(!SG){if(sgPend()&&isNight()&&sgCan()&&sgS().day!==dayN()){sgWarn+=dt;if(sgWarn>2&&sgWarn-dt<=2)toast('Het is onrustig aan de rand van de stad. Er komt iets aan…','danger');if(sgWarn>10){sgWarn=0;sgStart()}}else sgWarn=0;return}
+ if(!SG){const w=sgPend(),s=sgS();if(w&&!s.ann[w.k]&&!boss&&!ride){sgAnnT=(sgAnnT||0)+dt;if(sgAnnT>4){sgAnnT=0;s.ann[w.k]=1;toast(sgCap(w.n)+' wil wraak op je stad. '+w.walk+', '+w.fly+' en de '+w.g+' vallen aan op een nacht dat je in de stad bent. Zet eerst muren, spijkervallen en wachttorens neer. Op het stadsbord zie je wat er komt en kun je het beleg ook zelf starten.','danger');try{save()}catch(e){}}}else sgAnnT=0;
+  if(w&&s.ann[w.k]&&isNight()&&sgCan()&&s.day!==dayN()){sgWarn+=dt;if(sgWarn>2&&sgWarn-dt<=2)toast('Het is onrustig aan de rand van de stad. Over een halve minuut vallen ze aan. Ga snel op je plek staan.','danger');if(sgWarn>32){sgWarn=0;sgStart()}}else sgWarn=0;return}
  const p=G.p;if(CURPL!==0){sgEnd(false,'Het beleg is uitgesteld: je was niet op Aarde.');return}
  const [a,b]=cityBounds(),pc=(p.x+PW/2)/T;if(pc<a-60||pc>b+60||p.y>(S+30)*T){SG.away+=dt;if(SG.away>25){sgEnd(false,'Het beleg is uitgesteld: je liet de stad alleen.');return}}else SG.away=0;
  // golven
