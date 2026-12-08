@@ -13036,6 +13036,78 @@ nwDraw.galbloem=function(B,t,fl){const op=B.open||0,rage=B.hp<B.max/2;
  nwSoftGlow(0,-24,30+op*20,rage?'#ffd070':'#f0ff90',.15+op*.35);ctx.fillStyle=nwC(fl,op>.5?'#fff4a0':'#a8c040');ctx.beginPath();ctx.arc(0,-24,10+op*4,0,6.283);ctx.fill();
  ctx.fillStyle='rgba(90,110,20,.5)';for(let i=0;i<6;i++){const a=i/6*6.283+t*.3;ctx.beginPath();ctx.arc(Math.cos(a)*6,-24+Math.sin(a)*6,1.4,0,6.283);ctx.fill()}};
 
+// ===== Kerkers met een eigen draai op Nimbus, Borea, Mycora, Vorm en Braakland (Roelant, 8 dec) =====
+// De kerkers (v39) stonden al op elke planeet, maar vanaf planeet 5 met de stenen en relieken van Aarde.
+// Nu krijgt elke planeet eigen kleuren, eigen relieken en een eigen regel in de lichtvloer en de spiegelzaal:
+//  Nimbus    wind:   een plaat schakelt de lampen twee plekken verderop (niet de buren)
+//  Borea     ijs:    een plaat schakelt zichzelf en de twee rechts ervan; een paar spiegels zitten vast in het ijs
+//  Mycora    sporen: een plaat schakelt de buren en de lamp aan de overkant van de rij
+//  Vorm      hart:   een plaat schakelt twee links en één rechts; twee spiegels kloppen vanzelf om (wacht op het goede moment)
+//  Braakland roest:  een plaat schakelt de buren en de derde rechts; een paar spiegels zijn vastgeroest
+// Bestaande kerkers: wat je al opgelost hebt blijft opgelost; alleen nog niet opgeloste zalen krijgen de nieuwe regel.
+Object.assign(KK_REL,{
+ wolkveer:{n:'Wolkveer',d:'Je tank is 10% groter.',c:'#e8f0ff',pl:4},
+ donderkern:{n:'Donderkern',d:'Je kever krijgt 10% minder schade.',c:'#b8c8ff',pl:4},
+ ijshart:{n:'IJshart',d:'Je romp kan 10% meer hebben.',c:'#c8f0ff',pl:5},
+ poolster:{n:'Poolster',d:'Je lamp schijnt 20% verder.',c:'#a0ffe8',pl:5},
+ sporenlamp:{n:'Sporenlamp',d:'Je lamp schijnt 20% verder.',c:'#9affd0',pl:6},
+ zwamhuid:{n:'Zwamhuid',d:'Je kever krijgt 10% minder schade.',c:'#c8a8ff',pl:6},
+ hartklep:{n:'Hartklep',d:'Je romp kan 12% meer hebben.',c:'#ffb0b8',pl:7},
+ zenuwdraad:{n:'Zenuwdraad',d:'Je verbruikt 10% minder brandstof.',c:'#a8e8ff',pl:7},
+ kompasnaald:{n:'Kompasnaald',d:'Je tank is 12% groter.',c:'#ffc070',pl:8},
+ stofzeef:{n:'Stofzeef',d:'Je vrachtruim heeft 2 plekken meer.',c:'#e8c890',pl:8}});
+KK_PLREL[4]=['wolkveer','donderkern'];KK_PLREL[5]=['ijshart','poolster'];KK_PLREL[6]=['sporenlamp','zwamhuid'];KK_PLREL[7]=['hartklep','zenuwdraad'];KK_PLREL[8]=['kompasnaald','stofzeef'];
+KK_PAL[4]={st:'#6a7488',dk:'#262c3a',hi:'#b0bcd4',ru:'#c8e0ff'};KK_PAL[5]={st:'#5a7486',dk:'#1a2834',hi:'#a8d0e4',ru:'#a0fff0'};KK_PAL[6]={st:'#4a3e62',dk:'#160f24',hi:'#8a78b0',ru:'#9affd0'};
+KK_PAL[7]={st:'#7a4a54',dk:'#2e1218',hi:'#c88a94',ru:'#ffb8c0'};KK_PAL[8]={st:'#7a5e44',dk:'#2e2014',hi:'#c8a478',ru:'#ffc070'};
+{const _k=KKB;KKB=function(k){let v=_k(k);if(!G||!G.kkR)return v;const R=G.kkR;
+ if(k==='tank')v*=(R.wolkveer?1.1:1)*(R.kompasnaald?1.12:1);if(k==='hull')v*=(R.ijshart?1.1:1)*(R.hartklep?1.12:1);if(k==='lamp')v*=(R.poolster?1.2:1)*(R.sporenlamp?1.2:1);
+ if(k==='fuel')v*=R.zenuwdraad?.9:1;if(k==='dmg')v*=(R.donderkern?.9:1)*(R.zwamhuid?.9:1);return v}}
+{const _a=KKA;KKA=function(k){return _a(k)+(k==='cargo'&&kkHas('stofzeef')?2:0)}}
+const KK_TW={4:{off:[-2,0,2],n:'wind',tip:'Op Nimbus waait het in de kerker: een plaat schakelt de lampen twee plekken verderop om, en zichzelf.'},
+ 5:{off:[0,1,2],frz:3,n:'ijs',tip:'Op Borea glijdt alles naar rechts: een plaat schakelt zichzelf en de twee lampen rechts ervan. In de spiegelzaal zitten een paar spiegels vast in het ijs.'},
+ 6:{off:[-1,0,1],far:1,n:'sporen',tip:'Op Mycora reizen de sporen mee: een plaat schakelt zijn buren én de lamp aan de overkant van de rij.'},
+ 7:{off:[-2,0,1],pulse:2,n:'hart',tip:'Vorm klopt ook hier: een plaat schakelt twee lampen links en één rechts. In de spiegelzaal kloppen twee spiegels vanzelf om. Wacht op het goede moment.'},
+ 8:{off:[-1,0,1,3],frz:2,n:'roest',tip:'Op Braakland schakelt een plaat zijn buren en de derde lamp rechts. In de spiegelzaal zijn een paar spiegels vastgeroest.'}};
+{const _p=kkPress;kkPress=function(k,i){const tw=k&&k.tw&&KK_TW[k.pl];if(!tw)return _p(k,i);const n=k.n,t=new Set();for(const o of tw.off)t.add(i+o);if(tw.far)t.add(n-1-i);if(k.deep&&!tw.far)t.add(n-1-i);
+ const S2=new Set();for(const j of t)if(j>=0&&j<n){if(S2.has(j))continue;S2.add(j);k.st[j]^=1}}}
+// spiegelzaal met vaste of kloppende spiegels
+function kk2Trace(M,deep){let x=17,y=1,dx=0,dy=1;const used=new Set(),seen=new Set();
+ for(let s=0;s<200;s++){const si=M.findIndex(q=>q.x===x&&q.y===y);if(si>=0){used.add(si);const key=si+','+dx+','+dy;if(seen.has(key))return null;seen.add(key);if(M[si].o===0){const t=dx;dx=-dy;dy=-t}else{const t=dx;dx=dy;dy=t}}
+  x+=dx;y+=dy;if(x<=KK_GA||x>=KK_GB||y<=0||y>=KK_H-1)return{x,y,used}}return null}
+function kk2MirrorGen(deep,tw){const SL=[];for(const y of[2,4,6])for(const x of[17,20,23,26,29])SL.push({x,y,o:0});const need=deep?7:5;
+ for(let a=0;a<6000;a++){const M=SL.map(q=>({x:q.x,y:q.y,o:Math.random()<.5?0:1}));const fz=new Set();while(fz.size<(tw.frz||0))fz.add(Math.floor(Math.random()*M.length));
+  const r=kk2Trace(M,deep);if(!r||r.x!==KK_GB||r.y<1||r.y>6||r.used.size<(a<4000?need:need-1))continue;if(tw.frz&&![...fz].some(i=>r.used.has(i)))continue;
+  const free=[...r.used].filter(i=>!fz.has(i));const pu=new Set();if(tw.pulse){const f2=free.slice().sort(()=>Math.random()-.5);for(const i of f2.slice(0,tw.pulse))pu.add(i);if(pu.size<tw.pulse)continue}
+  const tgt={x:KK_GB,y:r.y};
+  for(let b=0;b<80;b++){const s=M.map(q=>({...q}));let fl=0;free.forEach(i=>{if(!pu.has(i)&&Math.random()<.6){s[i].o^=1;fl++}});s.forEach((q,i)=>{if(!r.used.has(i)&&!fz.has(i)&&Math.random()<.5)q.o^=1});if(fl<(deep?4:3))continue;
+   const hits=o=>{const r2=kk2Trace(o,deep);return r2&&r2.x===tgt.x&&r2.y===tgt.y};if(hits(s))continue;if(pu.size){const s2=s.map((q,i)=>pu.has(i)?{...q,o:q.o^1}:q);if(hits(s2))continue}
+   const mir=[],fzL=[];s.forEach((q,i)=>{if(fz.has(i))fzL.push({x:q.x,y:q.y,o:q.o,fz:1});else mir.push(pu.has(i)?{x:q.x,y:q.y,o:q.o^(Math.random()<.5?1:0),p:1}:{x:q.x,y:q.y,o:q.o})});
+   return{mir,fz:fzL,tgt}}}
+ return null}
+{const _b=kkBeam;kkBeam=function(k){if(!k.fz||!k.fz.length)return _b(k);const m0=k.mir;k.mir=m0.concat(k.fz);try{return _b(k)}finally{k.mir=m0}}}
+// nieuwe regel toepassen op kerkers van planeet 5 tot en met 9 (ook in bestaande opslag, alleen op wat nog niet is opgelost)
+function kk2Fix(){if(!G||!G.kerk||CURPL<4)return;const L=G.kerk[CURPL];if(!L)return;const tw=KK_TW[CURPL];if(!tw)return;
+ for(const k of L){if(k.tw)continue;k.tw=1;k.pl=CURPL;if(!k.got)k.relic=(KK_PLREL[CURPL]||KK_PLREL[0])[k.deep?1:0];
+  if(!k.a)kkLightGen(k);if(!k.b){const M=kk2MirrorGen(k.deep,tw);if(M){k.mir=M.mir;k.fz=M.fz;k.tgt=M.tgt}}}}
+{const _e=kkEnsure;kkEnsure=function(){_e.apply(this,arguments);try{kk2Fix()}catch(e){}}}
+let KK2P=0;
+{const _u=update;update=function(dt){_u(dt);try{if(!G||launch||CURPL<4)return;const L=kkList();if(!L)return;const p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T);KK2P+=dt;
+ for(const k of L){if(!k.tw)continue;const lx=pc-k.c0,ly=pr-k.r0,inside=lx>=0&&lx<KK_W&&ly>=0&&ly<KK_H;
+  if(inside&&k.seen&&!k.tip2){k.tip2=1;setTimeout(()=>{try{toast(KK_TW[CURPL].tip,'good')}catch(e){}},3500)}
+  // kloppende spiegels (Vorm): elke 3 seconden om; de straal wordt steeds opnieuw bekeken
+  if(k.a&&!k.b&&k.mir.some(m=>m.p)){k.pt=(k.pt||0)+dt;if(k.pt>=3){k.pt=0;for(const m of k.mir)if(m.p)m.o^=1;if(inside)try{tone(110,.25,'sine',.04,-20)}catch(e){}}
+   if(kkBeam(k).hit){k.b=1;kkOpenGate(k,KK_GB);sfx('mission');toast('Het kristal vangt het licht. De schatkamer is open!','good')}}
+  // een vaste spiegel aanraken: zeg dat hij vastzit
+  if(inside&&k.a&&!k.b&&k.fz){const q=k.fz.find(m=>m.x===lx&&m.y===ly);if(q&&!k.fzT){k.fzT=1;toastOnce('kkfz'+CURPL,CURPL===5?'Deze spiegel zit vast in het ijs. Zoek een weg eromheen.':'Deze spiegel is vastgeroest. Zoek een weg eromheen.')}else if(!q)k.fzT=0}}}catch(e){}}}
+{const _md=kkMirrorDraw;kkMirrorDraw=function(k){_md(k);if(!k.tw)return;const P=KK_PAL[CURPL]||KK_PAL[0],X=k.c0*T,Y=k.r0*T,t=G.time;
+ for(const m of k.fz||[]){const x=X+(m.x+.5)*T,y=Y+(m.y+.5)*T;ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(0,0,T*.42,0,6.283);ctx.fill();ctx.rotate(m.o===0?-Math.PI/4:Math.PI/4);
+  const L=T*.46,ice=CURPL===5;ctx.fillStyle=ice?'#8ab0c8':'#6a3e22';kkRR(ctx,-L-2,-5,L*2+4,10,4);ctx.fill();
+  const g=ctx.createLinearGradient(0,-4,0,4);g.addColorStop(0,ice?'#f4ffff':'#d8a878');g.addColorStop(.5,ice?'#b8e4f4':'#a8603a');g.addColorStop(1,ice?'#6aa0b8':'#5a2e18');ctx.fillStyle=g;kkRR(ctx,-L,-3,L*2,6,3);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);if(ice){ctx.fillStyle='rgba(220,248,255,.45)';ctx.beginPath();for(let i=0;i<7;i++){const a=i/7*6.283,r=T*(.36+.08*Math.sin(i*2.3));i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.stroke()}
+  else{ctx.fillStyle='rgba(150,80,40,.55)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(Math.cos(i*1.1)*T*.22,Math.sin(i*1.7)*T*.18,2.2+i%3,0,6.283);ctx.fill()}}ctx.restore()}
+ for(const m of k.mir)if(m.p&&!k.b){const x=X+(m.x+.5)*T,y=Y+(m.y+.5)*T,ph=(k.pt||0)/3;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.15+.3*ph;ctx.drawImage(glow(P.ru),x-T*.8,y-T*.8,T*1.6,T*1.6);ctx.restore();
+  ctx.save();ctx.strokeStyle=P.ru;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,T*.46,-Math.PI/2,-Math.PI/2+ph*6.283);ctx.stroke();ctx.restore()}}}
+
 // ===== einde XW =====
 // ===== v46: pittigere bazen, schokgranaat in balans, bronnen in de arena
 // Roelant 6 dec: bazen op Aarde te makkelijk, op andere werelden mogen gevechten langer duren dan je lucht/warmte/licht
