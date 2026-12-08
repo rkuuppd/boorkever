@@ -1640,7 +1640,7 @@ function render(){
  const ctxX=view.w>=ww?(ww-view.w)/2:clamp(tx,0,ww-view.w),ctyY=clamp(ty,-2*T,H*T-view.h);
  const cf=ride||launch?.6:.15;cam.x=lerp(cam.x,ctxX,cf);cam.y=lerp(cam.y,ctyY,cf);
  const shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;
- ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
  drawSky(nt);
  const sc=dpr*Z;ctx.setTransform(sc,0,0,sc,Math.round((-cam.x+shx)*sc),Math.round((-cam.y+shy)*sc));
  if(cam.y<S*T){drawClouds(nt);drawBirds(nt);drawHills(nt);hdPass(()=>{drawTrees(nt);drawBuildings(nt);drawOutposts(nt);drawDuiker(nt);drawFolk(nt);drawHeadframes()},hdSceneOpts())}
