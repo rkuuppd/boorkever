@@ -13848,7 +13848,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   return out}
  const curveP=(p,s,move)=>{const {x0,d,ru,w}=s,y0=ru*T,y1=(ru+1)*T;if(move)p.moveTo(x0-d*w,y0);p.bezierCurveTo(x0-d*w*.15,y0,x0+d*w*.15,y1,x0+d*w,y1)};
  const on=()=>HD&&CURPL!==2&&typeof SURF!=='undefined'&&cam.y<S*T+T*4;
- const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:['#5f9a2e','#2e4a14']};
+ const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:CURPL===7?['#d88a90','#8a4a56']:['#5f9a2e','#2e4a14']};
  const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=steps()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
   ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
   if(window.hdSlopeHoles)hdSlopeHoles(ctx,L);else for(const s of L){const {x0,d,ru,w}=s,y0=ru*T;curveP(ctx,s,true);ctx.lineTo(x0+d*w,y0-T*1.5);ctx.lineTo(x0-d*w,y0-T*1.5);ctx.closePath()}
@@ -13939,7 +13939,7 @@ function ferLip(g,x,y,R){g.fillStyle='rgba(30,14,8,.55)';g.beginPath();g.moveTo(
   return out}
  const arcP=(p,k)=>{const {x0,y0,d,r}=k;p.moveTo(x0-d*r,y0);p.quadraticCurveTo(x0,y0,x0,y0+r)};
  const on=()=>okPl()&&cam.y<S*T+T*4;
- const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:['#5f9a2e','#2e4a14']};
+ const grassC=b=>{const B=BIOMES[b]||{};return CURPL===3?['#6a4630','#3a2418']:B.n==='Toendra'?['#eef6ff','#9ab4c8']:CURPL===1?['#9a6ab0','#4a2a5a']:CURPL===4?['#7d9a58','#3e4e2a']:CURPL===5?['#eef6ff','#9ab4c8']:CURPL===6?['#6a5aa8','#3a2e60']:CURPL===7?['#d88a90','#8a4a56']:['#5f9a2e','#2e4a14']};
  const _dt=drawTiles;drawTiles=function(){if(!on())return _dt.apply(this,arguments);let L;try{L=corners()}catch(e){L=[]}if(!L.length)return _dt.apply(this,arguments);
   ctx.save();ctx.beginPath();ctx.rect(cam.x-400,cam.y-400,view.w+800,view.h+800);
   for(const k of L){arcP(ctx,k);ctx.lineTo(k.x0+k.d*1,k.y0+k.r);ctx.lineTo(k.x0+k.d*1,k.y0-1);ctx.closePath()}
