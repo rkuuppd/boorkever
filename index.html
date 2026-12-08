@@ -10083,7 +10083,7 @@ function P2(x,y){try{P({x,y,vx:(Math.random()-.5)*320,vy:-Math.random()*320,life
 {const _pc=placeCheck;placeCheck=function(c,r,k){const v=_pc(c,r,k);if(v)return v;if((k==='altaar'||k==='echob')&&!solid(c,r+1))return'ground';return v}}
 
 // ===== bouw14: stadsbeleg en verdediging (grote bouwupdate 2, stap 5) =====
-// Na elke uitgespeelde wereld neemt die wereld wraak: op een nacht valt hij je stad op Aarde aan, in drie golven en met een belegeringswachter.
+// Na elke uitgespeelde wereld neemt die wereld wraak: op een nacht valt hij je stad op Aarde aan, in vier golven en met een belegeringswachter.
 // Lopers klimmen over muren en breken door versterkte muren (alleen voor even). Vliegers vliegen erover. Wat de stad bereikt, lekt.
 // Verdedig met versterkte muren, spijkervallen, wachttorens (met stroom uit een generator) en je Nageltorens. Je bewoners gooien mee.
 // Verliezen kost niets wat je bouwde: bij veel lekken raken werkkamers beschadigd en werken ze niet tot je ze herstelt.
@@ -10114,28 +10114,33 @@ function sgCx(){return X0+32}
 // ---------- het beleg zelf ----------
 let SG=null,sgMobs=[],sgBrk=new Set(),sgWarn=0;
 const mSolid=(c,r)=>solid(c,r)&&!sgBrk.has(r*W+c);
-function sgCan(){const p=G.p;if(!G||!G.build||CURPL!==0||boss||ride||!sgPend())return false;const [a,b]=cityBounds(),pc=(p.x+PW/2)/T;return pc>=a-10&&pc<=b+10&&p.y<(S+3)*T}
-function sgStart(){const w=sgPend();if(!w||SG)return;const s=sgS();s.day=dayN();s.tries[w.k]=(s.tries[w.k]||0)+1;
- SG={w,i:sgIdx(w),wave:0,t:4,left:[],leak:0,max:12,kills:0,gd:null,rest:0,away:0};sgMobs=[];sgBrk=new Set();sfx('roar');shake=Math.max(shake,6);
+function sgCan(re){const p=G.p;if(!G||!G.build||CURPL!==0||boss||ride||(!re&&!sgPend()))return false;const [a,b]=cityBounds(),pc=(p.x+PW/2)/T;return pc>=a-10&&pc<=b+10&&p.y<(S+3)*T}
+function sgStart(rk){const w=rk?SG_W.find(x=>x.k===rk):sgPend();if(!w||SG)return;const s=sgS();s.day=dayN();s.tries[w.k]=(s.tries[w.k]||0)+1;
+ SG={re:!!rk,w,i:sgIdx(w),wave:0,t:4,left:[],leak:0,max:8,kills:0,gd:null,rest:0,away:0};sgMobs=[];sgBrk=new Set();sfx('roar');shake=Math.max(shake,6);
  toast(sgCap(w.n)+' neemt wraak! '+w.walk+' en '+w.fly+' komen van beide kanten op je stad af. Houd ze tegen voordat ze het plein bereiken.','danger');sgHud()}
-function sgWaveList(n){const i=SG.i,L=[];const nw=4+2*n+i,nf=2+n+Math.floor(i/2);for(let k=0;k<nw;k++)L.push('w');for(let k=0;k<nf;k++)L.push('f');
+// moeilijker (8 dec, Roelant: veel te makkelijk): meer wezens, vier golven, taaiere wezens die meegroeien met je kanon en je voortgang
+function sgPow(){const w=(typeof WDMG!=='undefined'&&WDMG[(G.up&&G.up.wapen)||0])||1,b=1+.15*((G.smd&&G.smd.brek)||0);return w*b*(1+.15*worldsDone())}
+const SG_WAVES=4;
+function sgWaveList(n){const i=SG.i,L=[];const nw=6+3*n+i,nf=3+2*n+i,na=n>=3?2+Math.floor(i/2)+n-3:n>=2?1:0;for(let k=0;k<nw;k++)L.push('w');for(let k=0;k<nf;k++)L.push('f');for(let k=0;k<na;k++)L.push('a');
  for(let k=L.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[L[k],L[j]]=[L[j],L[k]]}return L}
 // ze verschijnen net buiten je buitenste bouwwerk (zo hoeven ze niet de hele lege stadsgrond over te lopen)
 function sgEdges(){const [a,b]=cityBounds(),cx=sgCx(),top=Math.max(1,S-bwHigh()-2),own=c=>{for(let r=top;r<S;r++){const t=G.tiles[r*W+c];if(t&&ownBlk(t))return true}return false};
  let L=cx-40,R=cx+40;for(let c=Math.max(2,a);c<cx-40;c++)if(own(c)){L=c;break}for(let c=Math.min(W-3,b);c>cx+40;c--)if(own(c)){R=c;break}return[Math.max(3,L-10),Math.min(W-4,R+10)]}
 function sgSpawn(kind){const E=SG.edges||(SG.edges=sgEdges()),side=Math.random()<.5?-1:1,c=side<0?E[0]:E[1],i=SG.i;
  let r=S-1;while(r>S-40&&solid(c,r))r--;const m={k:kind,dir:-side,t:Math.random()*9,hitT:0,bt:0,vy:0,cd:0};
- if(kind==='f'){m.x=(c+.5)*T;m.y=(S-8-Math.random()*6)*T;m.hp=m.max=2+i*.7;m.sp=95+i*4}
- else if(kind==='g'){m.x=(c+.5)*T;m.y=(r+1)*T;m.hp=m.max=40+16*i;m.sp=34;m.big=1}
- else{m.x=(c+.5)*T;m.y=(r+1)*T;m.hp=m.max=3+i;m.sp=62+i*3}
+  const pw=sgPow();if(kind==='f'){m.x=(c+.5)*T;m.y=(S-8-Math.random()*6)*T;m.hp=m.max=(3.5+i)*pw;m.sp=105+i*4}
+ else if(kind==='g'){m.x=(c+.5)*T;m.y=(r+1)*T;m.hp=m.max=(110+35*i)*pw;m.sp=40;m.big=1;m.sum=6}
+ else if(kind==='a'){m.k='w';m.tough=1;m.x=(c+.5)*T;m.y=(r+1)*T;m.hp=m.max=(14+4*i)*pw;m.sp=48+i*2}
+ else{m.x=(c+.5)*T;m.y=(r+1)*T;m.hp=m.max=(5+1.5*i)*pw;m.sp=70+i*3}
  sgMobs.push(m);return m}
-function sgEnd(win,why){const w=SG.w,i=SG.i,s=sgS(),leak=SG.leak;sgMobs=[];sgBrk=new Set();SG=null;sgHud();
+function sgEnd(win,why){const w=SG.w,i=SG.i,s=sgS(),leak=SG.leak,re=SG.re;sgMobs=[];sgBrk=new Set();SG=null;sgHud();
  // lekken beschadigen werkkamers op Aarde (niet het gebouwde zelf)
  const broke=[];if(leak>3){const ids=Object.keys((G.wk&&G.wk['0'])||{}).filter(id=>!s.brk[id]);for(let n=Math.floor((leak-1)/3);n>0&&ids.length;n--){const id=ids.splice(Math.floor(Math.random()*ids.length),1)[0];s.brk[id]=1;broke.push(WKI[id].n.toLowerCase())}}
  const bt=broke.length?' Beschadigd: '+broke.join(', ')+'. Herstel '+(broke.length>1?'ze':'hem')+' in de kamer zelf.':'';
- if(win){s.won[w.k]=1;const cash=5000+3000*i;G.cash+=cash;G.stats.earned=(G.stats.earned||0)+cash;const got=giveBlk({staaf:6+i,metal:6+i,glass:6,brick:20,banier:1});sfx('mission');
+ if(win&&re){const cash=Math.round((2500+1500*i)*(1+.15*worldsDone())/100)*100;G.cash+=cash;G.stats.earned=(G.stats.earned||0)+cash;const got=giveBlk({staaf:3+i,metal:3+i,brick:10});sfx('mission');toast('Je stad heeft het beleg van '+w.n+' opnieuw doorstaan! '+fmt(cash)+' en '+got+'.'+bt,'good')}
+ else if(win){s.won[w.k]=1;const cash=5000+3000*i;G.cash+=cash;G.stats.earned=(G.stats.earned||0)+cash;const got=giveBlk({staaf:6+i,metal:6+i,glass:6,brick:20,banier:1});sfx('mission');
   toast('Je stad heeft het beleg van '+w.n+' doorstaan! '+fmt(cash)+' van de stadskas en een kist met '+got+'. De stad krijgt er stadspunten bij.'+bt,'good')}
- else toast((why||'Het beleg is mislukt.')+' Volgende nacht komen ze terug.'+bt,why&&why.startsWith('Het beleg is uitgesteld')?'':'danger');try{save()}catch(e){}}
+ else toast((why||'Het beleg is mislukt.')+(re?'':' Volgende nacht komen ze terug.')+bt,why&&why.startsWith('Het beleg is uitgesteld')?'':'danger');try{save()}catch(e){}}
 let sgAnnT=0;
 function sgTick(dt){if(!G||!G.build)return;
  if(!SG){const w=sgPend(),s=sgS();if(w&&!s.ann[w.k]&&!boss&&!ride){sgAnnT=(sgAnnT||0)+dt;if(sgAnnT>4){sgAnnT=0;s.ann[w.k]=1;toast(sgCap(w.n)+' wil wraak op je stad. '+w.walk+', '+w.fly+' en de '+w.g+' vallen aan op een nacht dat je in de stad bent. Zet eerst muren, spijkervallen en wachttorens neer. Op het stadsbord zie je wat er komt en kun je het beleg ook zelf starten.','danger');try{save()}catch(e){}}}else sgAnnT=0;
@@ -10143,11 +10148,12 @@ function sgTick(dt){if(!G||!G.build)return;
  const p=G.p;if(CURPL!==0){sgEnd(false,'Het beleg is uitgesteld: je was niet op Aarde.');return}
  const [a,b]=cityBounds(),pc=(p.x+PW/2)/T;if(pc<a-60||pc>b+60||p.y>(S+30)*T){SG.away+=dt;if(SG.away>25){sgEnd(false,'Het beleg is uitgesteld: je liet de stad alleen.');return}}else SG.away=0;
  // golven
- if(SG.left.length){SG.t-=dt;if(SG.t<=0){SG.t=.9;sgSpawn(SG.left.shift())}}
- else if(!sgMobs.length){SG.rest-=dt;if(SG.rest<=0){if(SG.wave<3){SG.wave++;SG.left=sgWaveList(SG.wave);SG.t=1;SG.rest=5;toast('Golf '+SG.wave+' van 3: '+SG.left.length+' wezens.','')}
-  else if(!SG.gd){SG.gd=sgSpawn('g');for(let k=0;k<4;k++)SG.left.push('w');SG.rest=5;sfx('roar');shake=8;toast('De '+SG.w.g+' komt eraan! Versla hem en je stad is gered.','danger')}
+ if(SG.left.length){SG.t-=dt;if(SG.t<=0){SG.t=.55;sgSpawn(SG.left.shift());if(SG.left.length&&Math.random()<.35)sgSpawn(SG.left.shift())}}
+ if(SG.gd&&SG.gd.hp>0){SG.gd.sum-=dt;if(SG.gd.sum<=0){SG.gd.sum=7;for(let k=0;k<2;k++)SG.left.push(Math.random()<.5?'w':'f');floatText(SG.gd.x,SG.gd.y-70,'Roept versterking','#ffb4a0')}}
+ else if(!sgMobs.length){SG.rest-=dt;if(SG.rest<=0){if(SG.wave<SG_WAVES){SG.wave++;SG.left=sgWaveList(SG.wave);SG.t=1;SG.rest=4;toast('Golf '+SG.wave+' van '+SG_WAVES+': '+SG.left.length+' wezens.'+(SG.wave===2?' Er lopen gepantserde wezens tussen.':''),'')}
+  else if(!SG.gd){SG.gd=sgSpawn('g');for(let k=0;k<6+SG.i;k++)SG.left.push(k%3?'w':'a');SG.rest=5;sfx('roar');shake=8;toast('De '+SG.w.g+' komt eraan! Versla hem en je stad is gered.','danger')}
   else{sgEnd(true);return}}}
- const cx=sgCx(),px=p.x+PW/2,py=p.y+PH/2,dmgM=1+SG.i*.15;
+ const cx=sgCx(),px=p.x+PW/2,py=p.y+PH/2,dmgM=(1+SG.i*.15)*(1+.1*worldsDone());
  for(let n=sgMobs.length-1;n>=0;n--){const m=sgMobs[n];m.t+=dt;m.hitT-=dt;m.cd-=dt;
   if(m.k==='f'){const tx=cx*T,ty=(S-5)*T+Math.sin(m.t*1.7)*20,dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy)||1;m.x+=dx/d*m.sp*dt;m.y+=dy/d*m.sp*dt+Math.sin(m.t*5)*14*dt;m.dir=dx>=0?1:-1}
   else{const c=Math.floor(m.x/T),r=Math.floor((m.y-2)/T),d=m.x<cx*T?1:-1;m.dir=d;
@@ -10157,13 +10163,13 @@ function sgTick(dt){if(!G||!G.build)return;
     else if(!mSolid(nc,r-1)&&!mSolid(c,r-1)){m.y-=T;m.x+=d*4;m.climb=0}
     else{const hard=tileAt(nc,r)===BK_VMUUR||tileAt(nc,r-1)===BK_VMUUR;
      if(!hard&&!mSolid(c,r-1)){m.climb=1;m.y-=(m.big?.6:.9)*T*dt;if(m.y<(r+.5)*T&&!mSolid(nc,r-1))m.y=r*T}
-     else{m.climb=0;m.bt+=dt;const need=(hard?10:6)*(m.big?.5:1);if(Math.random()<dt*2)sparks((nc+.5-d*.5)*T,m.y-T*.5,2,'#cfc0a8',d>0?Math.PI:0,1.2,120);
+     else{m.climb=0;m.bt+=dt;const need=(hard?10:4)*(m.big?.5:m.tough?.7:1);if(Math.random()<dt*2)sparks((nc+.5-d*.5)*T,m.y-T*.5,2,'#cfc0a8',d>0?Math.PI:0,1.2,120);
       if(m.bt>=need){m.bt=0;for(const rr of [r,r-1])if(solid(nc,rr))sgBrk.add(rr*W+nc);shake=Math.max(shake,2);sfx('clank');dust((nc+.5)*T,(r+.5)*T,8,'#a89880',90,20)}}}}
    // spijkers
    const tt=tileAt(Math.floor(m.x/T),Math.floor((m.y-2)/T));if(tt===BK_SPIJK&&m.cd<=0){m.cd=.5;sgHit(m,m.big?1.5:1,'#ffb4a0')}}
   if(m.hp<=0){sgMobs.splice(n,1);continue}
   // de stad bereikt
-  if(Math.abs(m.x-cx*T)<T*1.4&&(m.k==='f'||Math.abs(m.y-S*T)<T*3)){sgMobs.splice(n,1);SG.leak+=m.big?4:1;burst(m.x,m.y-10,'#ff8060',12,140,false);sfx('poof');floatText(m.x,m.y-30,'Lek!','#ff9a80');
+  if(Math.abs(m.x-cx*T)<T*1.4&&(m.k==='f'||Math.abs(m.y-S*T)<T*3)){sgMobs.splice(n,1);SG.leak+=m.big?4:m.tough?2:1;burst(m.x,m.y-10,'#ff8060',12,140,false);sfx('poof');floatText(m.x,m.y-30,'Lek!','#ff9a80');
    if(m.big){sgEnd(false,'De '+SG.w.g+' bereikte het plein. Het beleg van '+SG.w.n+' is verloren.');return}if(SG.leak>=SG.max){sgEnd(false,'Te veel wezens bereikten het plein. Het beleg van '+SG.w.n+' is verloren.');return}continue}
   // je kever raken
   const my=m.k==='f'?m.y:m.y-(m.big?T:T*.45),rr2=m.big?34:18;if(Math.hypot(px-m.x,py-my)<rr2&&p.inv<=0){p.inv=.6;hurt((m.big?14:m.k==='f'?5:6)*dmgM,SG.w.g+' en zijn leger raken je kever.')}}
@@ -10194,34 +10200,37 @@ function sgFixCost(){return{stone:10,staaf:3+worldsDone(),cash:1000*(1+worldsDon
  const i=h.indexOf('<div class="rows">');h=i>=0?h.slice(0,i+18)+row+h.slice(i+18):h+row}}catch(e){}return h}}
 {const _bx=bxAct;bxAct=function(a){const q=a.split(':');if(q[0]!=='bx'||q[1]!=='sg')return _bx(a);const s=sgS();
  if(q[2]==='fix'){const id=q[3];if(!s.brk[id])return;const c=sgFixCost(),inv=blkInv();if(G.cash<c.cash||(inv.stone||0)<c.stone||(inv.staaf||0)<c.staaf)return;G.cash-=c.cash;inv.stone-=c.stone;inv.staaf-=c.staaf;delete s.brk[id];sfx('buy');toast(WKI[id].n+' is hersteld en werkt weer.','good');renderPanel();updateHUD()}
- else if(q[2]==='go'){if(SG||!isNight()||!sgCan()||s.day===dayN())return;closePanel();sgStart()}}}
+ else if(q[2]==='go'){if(SG||!isNight()||!sgCan()||s.day===dayN())return;closePanel();sgStart()}
+ else if(q[2]==='re'){const k=q[3];if(SG||!s.won[k]||!isNight()||!sgCan(1)||s.day===dayN())return;closePanel();sgStart(k)}}}
 // gewonnen belegen tellen mee voor de stad
 {const _tp=townPts;townPts=function(){return _tp()+3*Object.keys((G&&G.sg&&G.sg.won)||{}).length}}
 
 // ---------- het stadsbord ----------
 {const _sp=stbPanel;stbPanel=function(){let h=_sp();try{if(!G.build)return h;const s=sgS(),w=sgPend(),won=SG_W.filter(x=>s.won[x.k]);let x='<h3>Stadsbeleg</h3><div class="rows">';
- if(SG)x+=`<div class="row" style="border-color:#ff9a80"><div><b style="color:#ffb0a0">Het beleg van ${SG.w.n} is bezig!</b><small>Golf ${SG.wave} van 3. Lekken: ${SG.leak} van ${SG.max}.</small></div></div>`;
+ if(SG)x+=`<div class="row" style="border-color:#ff9a80"><div><b style="color:#ffb0a0">Het beleg van ${SG.w.n} is bezig!</b><small>Golf ${SG.wave} van ${SG_WAVES}. Lekken: ${SG.leak} van ${SG.max}.</small></div></div>`;
  else if(w){const night=isNight(),today=s.day===dayN();x+=`<div class="row" style="border-color:#ff9a80"><div><b>${sgCap(w.n)} wil wraak</b><small>${w.walk}, ${w.fly} en de ${w.g} vallen 's nachts je stad aan zodra je in de stad bent. Bouw muren, spijkervallen en wachttorens met een generator.${today?' Vannacht niet meer: morgen weer.':''}</small></div><button class="btn" data-act="bx:sg:go" ${night&&!today&&sgCan()?'':'disabled'}>${night?'Laat ze komen':'Pas \'s nachts'}</button></div>`}
  else x+=`<div class="row"><div><b>Rustig</b><small>${won.length?'Je stad heeft elk beleg doorstaan.':'Speel een wereld uit, dan komt die wereld ooit wraak nemen op je stad.'}</small></div></div>`;
- if(won.length)x+=`<div class="row"><div><b>Doorstaan: ${won.length}</b><small>${won.map(v=>v.n).join(', ')}. Elk gewonnen beleg geeft 3 stadspunten.</small></div></div>`;
+ if(won.length){x+=`<div class="row"><div><b>Doorstaan: ${won.length}</b><small>${won.map(v=>v.n).join(', ')}. Elk gewonnen beleg geeft 3 stadspunten.</small></div></div>`;
+  if(!SG&&!w){const night=isNight(),today=s.day===dayN(),ok=night&&!today&&sgCan(1),L=won.slice();x+=`<div class="row"><div><b>Nog een keer</b><small>Daag een wereld opnieuw uit voor de helft van de beloning. Eén beleg per nacht.${today?' Vannacht niet meer.':''}</small></div><div class="actions" style="flex-wrap:wrap;justify-content:flex-end">${L.map(v=>`<button class="btn alt sm" data-act="bx:sg:re:${v.k}" ${ok?'':'disabled'}>${v.n}</button>`).join('')}</div></div>`}}
  const br=Object.keys(s.brk).filter(id=>WKI[id]);if(br.length)x+=`<div class="row"><div><b style="color:#ffb0a0">Beschadigd</b><small>${br.map(id=>WKI[id].n).join(', ')}. Herstel ze in de kamer zelf.</small></div></div>`;
  x+='</div>';const i=h.indexOf('<h3>Basisnet');const j=i>=0?i:h.indexOf('<h3>Vakmensen');h=j>=0?h.slice(0,j)+x+h.slice(j):h+x}catch(e){}return h}}
 
 // ---------- in beeld ----------
 let sgHudS='';function sgHud(){let el=document.getElementById('sgHud');const s=SG?SG.w.n+'|'+SG.wave+'|'+sgMobs.length+'|'+SG.leak+'|'+(SG.gd&&SG.gd.hp>0?Math.ceil(SG.gd.hp):''):'';if(s===sgHudS)return;sgHudS=s;
  if(!el){el=document.createElement('div');el.id='sgHud';document.getElementById('game').appendChild(el)}el.hidden=!SG;if(!SG)return;const g=SG.gd&&SG.gd.hp>0?SG.gd:null;
- el.innerHTML=`<b>Beleg van ${SG.w.n}</b><span>Golf ${Math.max(1,SG.wave)}/3 · ${sgMobs.length} ${sgMobs.length===1?'wezen':'wezens'} · lekken ${SG.leak}/${SG.max}</span>${g?`<div class="sgb"><i style="width:${Math.max(0,g.hp/g.max*100)}%"></i></div>`:''}`}
+ el.innerHTML=`<b>Beleg van ${SG.w.n}</b><span>Golf ${Math.max(1,SG.wave)}/${SG_WAVES} · ${sgMobs.length} ${sgMobs.length===1?'wezen':'wezens'} · lekken ${SG.leak}/${SG.max}</span>${g?`<div class="sgb"><i style="width:${Math.max(0,g.hp/g.max*100)}%"></i></div>`:''}`}
 {const st=document.createElement('style');st.textContent=`#sgHud{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 205px);pointer-events:none;z-index:2;background:rgba(30,12,9,.82);border:1px solid #6a2a1a;border-radius:10px;padding:5px 12px;text-align:center;color:#f3e6cf;min-width:210px}
 #sgHud b{display:block;font:700 13px var(--fd,var(--fb));color:#ffb0a0;letter-spacing:.04em}#sgHud span{font:600 12px var(--fb)}#sgHud .sgb{height:6px;background:#1a0a06;border-radius:3px;margin-top:4px;overflow:hidden}#sgHud .sgb i{display:block;height:100%;background:linear-gradient(90deg,#ff7a50,#ffb080)}
 body.touch #sgHud{top:calc(env(safe-area-inset-top,0px) + 232px)}`;document.head.appendChild(st)}
 function sgDraw(){if(!SG||CURPL!==0)return;const W2=SG.w,tm=G.time;
  for(const i of sgBrk){const c=i%W,r=(i/W)|0;if(!solid(c,r))continue;const x=c*T,y=r*T;ctx.strokeStyle='rgba(30,20,10,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+8,y+4);ctx.lineTo(x+20,y+18);ctx.lineTo(x+14,y+28);ctx.lineTo(x+30,y+36);ctx.stroke()}
- for(const m of sgMobs){const s=m.big?2.3:1;if(m.x<cam.x-80||m.x>cam.x+view.w+80)continue;ctx.save();ctx.translate(m.x,m.y);ctx.scale(m.dir*s,s);if(m.hitT>0)ctx.globalAlpha=.75;
+ for(const m of sgMobs){const s=m.big?2.3:m.tough?1.4:1;if(m.x<cam.x-80||m.x>cam.x+view.w+80)continue;ctx.save();ctx.translate(m.x,m.y);ctx.scale(m.dir*s,s);if(m.hitT>0)ctx.globalAlpha=.75;
   if(m.k==='f'){const fl=Math.sin(m.t*14)*6;ctx.fillStyle=W2.c2;ctx.globalAlpha*=.85;ctx.beginPath();ctx.ellipse(-6,-4+fl*.3,9,4+fl*.4,-.5,0,6.283);ctx.ellipse(6,-4+fl*.3,9,4+fl*.4,.5,0,6.283);ctx.fill();ctx.globalAlpha=m.hitT>0?.75:1;
    ctx.fillStyle=W2.c1;ctx.beginPath();ctx.ellipse(0,0,7,5,0,0,6.283);ctx.fill();ctx.fillStyle=W2.e;ctx.beginPath();ctx.arc(4,-1,1.6,0,6.283);ctx.fill()}
   else{const st=Math.sin(m.t*10)*2.5;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,10,2.5,0,0,6.283);ctx.fill();ctx.strokeStyle=W2.c1;ctx.lineWidth=2;ctx.beginPath();
    for(const lx of [-6,-1,4]){ctx.moveTo(lx,-7);ctx.lineTo(lx-3+st*(lx%2?1:-1),0)}ctx.stroke();ctx.fillStyle=W2.c1;ctx.beginPath();ctx.ellipse(0,-11,11,7,0,0,6.283);ctx.fill();
    ctx.fillStyle=W2.c2;ctx.beginPath();ctx.ellipse(-2,-14,7,3,0,0,6.283);ctx.fill();ctx.fillStyle=W2.e;ctx.beginPath();ctx.arc(7,-12,1.8,0,6.283);ctx.arc(3,-12,1.4,0,6.283);ctx.fill();
+   if(m.tough){ctx.fillStyle='#8a8e98';ctx.strokeStyle='#2a2a30';ctx.lineWidth=1;for(const [px,pw] of [[-9,6],[-3,6],[3,6]]){ctx.beginPath();ctx.roundRect(px,-18,pw,7,2);ctx.fill();ctx.stroke()}}
    if(m.big){ctx.fillStyle=W2.c2;ctx.beginPath();ctx.moveTo(-6,-17);ctx.lineTo(-2,-25);ctx.lineTo(1,-17);ctx.moveTo(2,-17);ctx.lineTo(6,-24);ctx.lineTo(8,-16);ctx.fill()}}
   ctx.restore();if(!m.big&&m.hp<m.max){const B=sgBody(m);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(B.x-10,B.y-20,20,3);ctx.fillStyle='#ff9a70';ctx.fillRect(B.x-10,B.y-20,20*Math.max(0,m.hp/m.max),3)}
   if(m.big){ctx.globalAlpha=.2+.06*Math.sin(tm*2);ctx.drawImage(glow(W2.e),m.x-40,m.y-70,80,70);ctx.globalAlpha=1}}}
