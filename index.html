@@ -13677,7 +13677,7 @@ body.touch #buildUI.bOff .bt{width:var(--bw,62px)!important;min-width:0;min-heig
  const _rb4=renderBuildUI;renderBuildUI=function(){const r=_rb4.apply(this,arguments);const el=document.getElementById('buildUI');if(el){el.classList.toggle('bOff',!buildMode);place()}return r};
  addEventListener('resize',()=>setTimeout(place,60));setInterval(place,500)}
 // ===== v51: tijdens een baasgevecht op smalle schermen de opdrachtenlijst zacht verbergen =====
-{const st=document.createElement('style');st.textContent='#missions{transition:opacity .4s}@media (max-width:820px){body.bossOn #missions{opacity:0}}';document.head.appendChild(st);
+{const st=document.createElement('style');st.textContent='#missions{transition:opacity .4s}@media (max-width:820px){body.bossOn #missions{opacity:0}}body.touch.bossOn #radio{top:calc(env(safe-area-inset-top,0px) + 178px)}@media (max-width:820px){body.touch.bossOn #toast{top:calc(env(safe-area-inset-top,0px) + 300px)}}';document.head.appendChild(st);
  let bOn=false;const _u=update;update=function(dt){_u(dt);try{const on=!!boss;if(on!==bOn){bOn=on;document.body.classList.toggle('bossOn',on)}}catch(e){}}}
 
 
