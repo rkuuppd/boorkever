@@ -14250,6 +14250,14 @@ Object.assign(nwDraw,{
   ctx.strokeStyle='rgba(255,240,200,.5)';ctx.lineWidth=1.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,12+i*6,rot*2+i,rot*2+i+2.2);ctx.stroke()}}});
 
 // ===== DIEP-EIND =====
+// ===== V55-BEGIN: vrachtruim vol voelen (zacht gloeiende meter, eenmalige uitleg) =====
+{let full=false,prev=-1;const st=document.createElement('style');st.textContent='.bar.cargo-full{animation:cgGlow 2.6s ease-in-out infinite}@keyframes cgGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,190,90,.35),0 0 5px rgba(255,170,60,.2)}50%{box-shadow:0 0 0 1px rgba(255,200,110,.65),0 0 12px rgba(255,170,60,.45)}}.num.cargo-full{color:#ffc46a}';document.head.appendChild(st);
+ const _u=updateHUD;updateHUD=function(){_u.apply(this,arguments);try{if(!G||!G.p)return;const mc=maxCargo(),cu=cargoUsed(),f=mc>0&&cu>=mc,b=document.getElementById('cargoBar'),tx=document.getElementById('cargoTxt');if(!b)return;
+  if(f!==full){full=f;b.parentElement.classList.toggle('cargo-full',f);if(tx)tx.classList.toggle('cargo-full',f);
+   if(f&&prev>=0&&prev<mc&&!launch){try{floatText(G.p.x+PW/2,G.p.y-18,'Vrachtruim vol','#ffc46a')}catch(e){}try{tone(520,.1,'triangle',.035);tone(780,.14,'triangle',.03,0,.11)}catch(e){}
+    if(G.stats&&!G.stats.fullTip){G.stats.fullTip=1;radioQ.push({id:'full1',txt:'Je vrachtruim zit vol. Wat je nu nog vindt, blijft liggen. Breng je lading naar de Ertshandel. Daarna kun je in de Werkplaats een groter vrachtruim kopen.'})}}}
+  prev=cu}catch(e){}}}
+// ===== V55-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
