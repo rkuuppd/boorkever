@@ -13851,7 +13851,7 @@ function dzHzUpd(dt){const D=dzS(),p=G.p,c=Math.floor((p.x+PW/2)/T),r=Math.floor
  if(!L){D.hz=Math.min(1,D.hz+dt*.15);DPHZ=null;return}
  const sf=dzSafe(c,r);DPHZ={L,sf};
  if(sf===2)D.hz=Math.min(1,D.hz+dt*.3);else if(sf===1)D.hz=Math.min(1,D.hz+dt*.05);
- else D.hz=Math.max(0,D.hz-dt/(DL[L].dur*(boss?1.6:1)*(L===2&&!pWet?1.25:1)));
+ else D.hz=Math.max(0,D.hz-dt/(DL[L].dur*(boss?1.6:1)*(L===2&&(!pWet||G.dive&&G.dive.pak)?1.25:1)));
  if(D.hz<=0){p.hull-=dt*maxHull()*.07;if((DPHT-=dt)<=0){DPHT=2.5;toast(DL[L].hz+' op! Ga terug naar je Diepbasis of een baken.','danger')}if(p.hull<=0)rescue(DL[L].hzm+' Bouw een Diepbasis en bakens, dan vult je meter weer bij.')}}
 {const _u=update;update=function(dt){_u(dt);if(!G||launch||!ov.hidden)return;try{dzHzUpd(dt)}catch(e){}}}
 // HUD: een eigen balk onder de andere
@@ -13928,6 +13928,8 @@ function dzPanel(){const P=panelArg||{},L=dlOf(P.r)||1,D=DL[L],w=dzS(),f=bwFind(
  sfx('clank');sfx('mission');toast(msg,'good');renderPanel();save()}}
 function dzArenas(L){try{if(typeof dzArenasB==='function')dzArenasB(L)}catch(e){}}
 {const _fz=fishZone;fishZone=function(){if(CURPL===0&&G&&G.p&&G.p.y/T>H0-6)return null;return _fz()}}
+// in de diepe lagen telt alleen de eigen Luchtmeter; de gewone duiklucht van de zee loopt daar niet apart leeg
+{const _uw=updateWater;updateWater=function(dt){_uw(dt);if(CURPL===0&&G&&G.p&&(G.p.y/T)>=H0-3)G.p.air=20}}
 
 // ===== v54b: Diepe Aarde tekenen (HD: verlopen, randlicht, zachte gloed; niets flitst) =====
 {const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(t!==DSCH&&t!==DKERN&&t!==DBAKEN)return _d5(g,t,x,y,c,r,ic);const tm=ic?0:(G?G.time:0);g.save();g.translate(x,y);const ln='#14100c';
