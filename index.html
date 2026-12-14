@@ -692,9 +692,9 @@ function buyHint(k){const pr=hintPrice(),a=bossArena(k,CURPL);if(!a||G.cash<pr||
 // ================= v8.2: bigger village, buildable plots =================
 const LOTS={herberg:{cost:2500,d:'Een plek om uit te rusten. Slaap de nacht door en je romp is weer heel.'},kas:{cost:6000,d:'Een broeikas. Elke ochtend kweekt Fenna hier een reparatiekit voor je.'},bank:{cost:12000,d:'Elke ochtend krijg je 2% rente over je geld, tot $2.000 per dag.'},uitkijk:{cost:4000,d:'Een hoge toren. Vanaf hier zie je de hele horizon en alle buitenposten.'}};
 function lookout(){G.outp=G.outp||{};const m=(G.outp[CURPL]=G.outp[CURPL]||{});for(let i=0;i<OUTP.length;i++)m[i]=1;for(let c=0;c<W;c++)for(let r=Math.max(0,SURF[c]-8);r<=S+3;r++)G.seenMap[r*W+c]=1}
-function villageMorning(){let msg='';if(G.built.kas){if(G.items.rep<ITEM_MAX){G.items.rep++;msg+=' De kas leverde een reparatiekit.'}}
- if(G.built.bank){const r=Math.min(2000,Math.floor(G.cash*.02));if(r>0){G.cash+=r;G.stats.earned+=r;msg+=' De bank keerde '+fmt(r)+' rente uit.'}}return msg}
-function lotPanel(B){const L=LOTS[B.id];return head('Bouwkavel','Een leeg stuk grond in het dorp. Hier kun je laten bouwen.')+`<div class="rows"><div class="row"><div><b>${B.n}</b><small>${L.d}</small></div><button class="btn" data-act="buildlot" ${G.cash>=L.cost?'':'disabled'}>Bouwen · ${fmt(L.cost)}</button></div></div>`}
+function villageMorning(){let msg='';if(bltAny('kas')){if(G.items.rep<ITEM_MAX){G.items.rep++;msg+=' De kas leverde een reparatiekit.'}}
+ if(bltAny('bank')){const r=Math.min(2000,Math.floor(G.cash*.02));if(r>0){G.cash+=r;G.stats.earned+=r;msg+=' De bank keerde '+fmt(r)+' rente uit.'}}return msg}
+function lotPanel(B){const L={cost:lotC(B),d:lotD(B)};return head('Bouwkavel','Een leeg stuk grond in het dorp. Hier kun je laten bouwen.')+`<div class="rows"><div class="row"><div><b>${B.n}</b><small>${L.d}</small></div><button class="btn" data-act="buildlot" ${G.cash>=L.cost?'':'disabled'}>Bouwen · ${fmt(L.cost)}</button></div></div>`}
 function lotBuiltPanel(id){const B=BLD.find(b=>b.id===id),L=LOTS[id];let h=head(B.n,L.d);
  if(id==='herberg'){const nt=isNight();h+=`<div class="rows"><div class="row"><div><b>Slapen tot de ochtend</b><small>${nt?'Je romp wordt hersteld en je wordt wakker bij zonsopgang.':'Overdag kun je hier alleen je romp laten nakijken.'}</small></div><button class="btn" data-act="sleep" ${G.cash>=25?'':'disabled'}>${nt?'Slapen':'Uitrusten'} · $25</button></div></div>`}
  else if(id==='kas')h+=`<p class="sub">Er groeit van alles. Fenna zet elke ochtend een reparatiekit voor je klaar, zolang je er minder dan ${ITEM_MAX} hebt. Je hebt er nu ${G.items.rep}.</p>`;
@@ -1460,7 +1460,7 @@ function tileColor(c,r){const t=G.tiles[r*W+c];if(r<S&&t===AIR)return'#3f6aa0';i
  return BIOMES[biomeOf(c,r)].dark}
 function drawMini(){const cv2=$('mini'),g=cv2.getContext('2d'),N=cv2.width,sc=4,n=N/sc,p=G.p,pc=Math.floor((p.x+PW/2)/T),pr=Math.floor((p.y+PH/2)/T),c0=pc-Math.floor(n/2),r0=pr-Math.floor(n/2);
  g.fillStyle='#000';g.fillRect(0,0,N,N);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=c0+x,r=r0+y;if(c<0||c>=W||r<0||r>=H)continue;if(!G.seenMap[r*W+c])continue;g.fillStyle=tileColor(c,r);g.fillRect(x*sc,y*sc,sc,sc)}
- if(pr<S+6)for(const B of BLD)if(G.built[B.id]){const x=(B.c0-c0)*sc,y=(S-1-r0)*sc;g.fillStyle='#e9d8b8';g.fillRect(x,y,(B.c1-B.c0)*sc-2,sc)}
+ if(pr<S+6)for(const B of BLD)if(bltOn(B.id)){const x=(B.c0-c0)*sc,y=(S-1-r0)*sc;g.fillStyle='#e9d8b8';g.fillRect(x,y,(B.c1-B.c0)*sc-2,sc)}
  for(const o of G.posts){g.fillStyle='#74dc96';g.fillRect((o.c-c0)*sc-1,(o.r-r0)*sc-1,sc+2,sc+2)}
  g.fillStyle=HD?hdMiniCol():(Math.floor(G.time*3)%2)?'#ffb432':'#fff';g.fillRect((pc-c0)*sc-1,(pr-r0)*sc-1,sc+2,sc+2)}
 function drawBigMap(){const c=$('bigmap');if(!c)return;c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),D=im.data;
@@ -1518,7 +1518,7 @@ function roofTri(x,y,w,h,c0,c1){ctx.fillStyle=vgrad(y-h,y,c0,c1);ctx.beginPath()
 function drawBuildings(nt){const gy=S*T,lit=nt>.3;
  for(const B of BLD){const x=B.c0*T,w=(B.c1-B.c0)*T,cx=x+w/2;
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(cx,gy,w/2,6,0,0,6.283);ctx.fill();
-  if(!G.built[B.id]){ctx.fillStyle='#5a3a1a';ctx.fillRect(cx-3,gy-48,6,48);sign(cx,gy-70,B.buy?'BOUWKAVEL':'GERESERVEERD',B.buy?100:124);if(B.buy){ctx.fillStyle='#ffd24a';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(fmt(LOTS[B.id].cost),cx,gy-76)};ctx.strokeStyle='rgba(255,220,120,.5)';ctx.setLineDash([6,5]);ctx.strokeRect(x+10,gy-4,w-20,4);ctx.setLineDash([]);continue}
+  if(!bltOn(B.id)){ctx.fillStyle='#5a3a1a';ctx.fillRect(cx-3,gy-48,6,48);sign(cx,gy-70,lotBuy(B)?'BOUWKAVEL':'GERESERVEERD',lotBuy(B)?100:124);if(lotBuy(B)){ctx.fillStyle='#ffd24a';ctx.font='700 12px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.fillText(fmt(lotC(B)),cx,gy-76)};ctx.strokeStyle='rgba(255,220,120,.5)';ctx.setLineDash([6,5]);ctx.strokeRect(x+10,gy-4,w-20,4);ctx.setLineDash([]);continue}
   if(drawFancyB(B,x,w,cx,gy,nt))continue;
   if(B.id==='raket'){drawPad(B,x,w,cx,gy,nt);continue}
   if(B.id==='station'){drawStation(B,x,w,cx,gy,nt);continue}
@@ -1742,7 +1742,7 @@ function placePost(){const p=G.p,c=Math.floor((p.x+PW/2)/T),r=Math.floor((p.y+PH
  const x=(c+.5)*T,y=(r+1)*T;dust(x,y,10,'#9a8a7a',140,30);sparks(x,y-10,14,'#fff3c0',-Math.PI/2,1.6,260);ring(x,y-16,40,'#ffd24a',.4);shake=Math.max(shake,3);sfx('clank');sfx('mission');
  toast('Tankpost gebouwd op '+fmtM((r-S)*M_PER)+'. Hier kun je tanken en repareren.','good');zoneAuto='post'+c+'_'+r;return true}
 function findZone(){const p=G.p,cc=Math.floor((p.x+PW/2)/T);{const fz=fishZone();if(fz)return fz}
- if(p.y+PH>(S-1)*T&&p.y+PH<=S*T+1){if(G.sea&&CURPL===0&&cc>=DUIK_C0&&cc<DUIK_C1)return{id:'duiker',n:'Duikershuis',key:'duiker'};{const o=G.posts.find(o=>o.lift&&o.hc===cc);if(o)return{id:'lift',n:'Lift naar '+fmtM((o.r-S)*M_PER),key:'lift'+o.c+'_'+o.r,post:o}}const B=BLD.find(B=>cc>=B.c0&&cc<B.c1&&G.built[B.id]);if(B)return{id:B.id,n:B.n,key:B.id};const KB=BLD.find(B=>B.buy&&cc>=B.c0&&cc<B.c1&&!G.built[B.id]);if(KB)return{id:'kavel',n:'Bouwkavel',key:'kavel'+KB.id,post:KB};const oi=outpostAt(cc);if(oi>=0){if(!outKnown(oi)){(G.outp[CURPL]=G.outp[CURPL]||{})[oi]=1;sfx('mission');toast('Buitenpost ontdekt: '+outName(oi)+'. Hier kun je tanken, verkopen en met de spoorkar reizen.','good')}return{id:'buiten',n:outName(oi),key:'out'+oi,post:{i:oi}}}
+ if(p.y+PH>(S-1)*T&&p.y+PH<=S*T+1){if(G.sea&&CURPL===0&&cc>=DUIK_C0&&cc<DUIK_C1)return{id:'duiker',n:'Duikershuis',key:'duiker'};{const o=G.posts.find(o=>o.lift&&o.hc===cc);if(o)return{id:'lift',n:'Lift naar '+fmtM((o.r-S)*M_PER),key:'lift'+o.c+'_'+o.r,post:o}}const B=BLD.find(B=>cc>=B.c0&&cc<B.c1&&bltOn(B.id));if(B)return{id:B.id,n:B.n,key:B.id};const KB=BLD.find(B=>lotBuy(B)&&cc>=B.c0&&cc<B.c1&&!bltOn(B.id));if(KB)return{id:'kavel',n:'Bouwkavel',key:'kavel'+KB.id,post:KB};const oi=outpostAt(cc);if(oi>=0){if(!outKnown(oi)){(G.outp[CURPL]=G.outp[CURPL]||{})[oi]=1;sfx('mission');toast('Buitenpost ontdekt: '+outName(oi)+'. Hier kun je tanken, verkopen en met de spoorkar reizen.','good')}return{id:'buiten',n:outName(oi),key:'out'+oi,post:{i:oi}}}
   const o=G.posts.find(o=>o.lift&&o.hc===cc);return o?{id:'lift',n:'Lift naar '+fmtM((o.r-S)*M_PER),key:'lift'+o.c+'_'+o.r,post:o}:null}
  const pr=Math.floor((p.y+PH-2)/T),o=postAt(cc,pr);return o&&Math.abs(p.vy)<5?{id:'post',n:'Tankpost',key:'post'+o.c+'_'+o.r,post:o}:null}
 function startRide(o,dir){const p=G.p,top={x:o.hc*T+(T-PW)/2,y:S*T-PH-.01},bot={x:o.c*T+(T-PW)/2,y:o.r*T+T-PH-.01};
@@ -2506,7 +2506,7 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||
    if(cargoUsed()>cap)toast('Verkoop eerst je lading, die past niet in de '+v.n+'.','danger');else{const fr=p.fuel/maxFuel(),hr=p.hull/maxHull();G.veh=k;trimSlots();p.fuel=fr*maxFuel();p.hull=hr*maxHull();sfx('buy');toast('Je stapt in de '+v.n+'.','good')}}}
  else if(a==='pfill'){const PF=postFuelP(panelArg),need=maxFuel()-p.fuel,L=Math.min(need,G.cash/PF);p.fuel+=L;G.cash=Math.max(0,G.cash-Math.ceil(L*PF));sfx('fill')}
  else if(a==='prepair'){const PR=postRepP(panelArg),miss=maxHull()-p.hull,hp=Math.min(miss,G.cash/PR);p.hull+=hp;G.cash=Math.max(0,G.cash-Math.ceil(hp*PR));sfx('fill')}
- else if(a==='buildlot'){const B=panelArg,L=LOTS[B.id];if(G.cash>=L.cost&&!G.built[B.id]){G.cash-=L.cost;G.built[B.id]=1;G.stats.lots=(G.stats.lots||0)+1;sfx('mission');burst((B.c0+B.c1)/2*T,S*T-40,'#ffd24a',30,200,false);toast(B.n+' gebouwd!','good');if(B.id==='uitkijk'){lookout();toast('Vanaf de uitkijktoren zie je alle buitenposten. Ze staan nu op je kaart.','good')}openPanel(B.id);save();updateHUD();return}}
+ else if(a==='buildlot'){const B=panelArg,L={cost:lotC(B)};if(G.cash>=L.cost&&!bltOn(B.id)){G.cash-=L.cost;bltSet(B.id);G.stats.lots=(G.stats.lots||0)+1;sfx('mission');burst((B.c0+B.c1)/2*T,S*T-40,'#ffd24a',30,200,false);toast(B.n+' gebouwd!','good');if(B.id==='uitkijk'){lookout();toast('Vanaf de uitkijktoren zie je alle buitenposten. Ze staan nu op je kaart.','good')}openPanel(B.id);save();updateHUD();return}}
  else if(a==='sleep'){if(G.cash>=25){G.cash-=25;G.p.hull=maxHull();if(isNight()){G.time=Math.ceil(G.time/DAY)*DAY+5}sfx('mission');toast(isNight()?'Je slaapt de nacht door.':'Je kever is weer helemaal heel.','good')}}
  else if(a.startsWith('qgive:')||a.startsWith('qskip:')){gildeAct(a)}
  else if(a.startsWith('hint:')){buyHint(a.slice(5))}
@@ -7407,10 +7407,10 @@ LOTS.bank.d='Zet geld op je spaarrekening. Elke ochtend krijg je rente over wat 
 LOTS.kas.d='Een broeikas. Fenna kweekt hier elke ochtend iets voor je.';
 LOTS.herberg.d='Uitrusten, een warme maaltijd en de laatste geruchten.';
 villageMorning=function(){let msg='';try{
- if(G.built.kas){const K=kasS();let got=[],cash=0;for(const c of K.beds){const C=CROPS[c]||CROPS.rep;if(C.cash){cash+=Math.round((250+(G.stats.maxDepthM||0)*.6)/10)*10;continue}
+ if(bltAny('kas')){const K=kasS();let got=[],cash=0;for(const c of K.beds){const C=CROPS[c]||CROPS.rep;if(C.cash){cash+=Math.round((250+(G.stats.maxDepthM||0)*.6)/10)*10;continue}
    const it=ITEMS.find(q=>q.k===C.it);if(G.items[C.it]<ITEM_MAX){G.items[C.it]++;got.push('een '+it.n.toLowerCase())}else cash+=Math.round(it.p*.5)}
   if(cash){G.cash+=cash;G.stats.earned+=cash}if(got.length||cash)msg+=' De kas leverde '+[got.length?got.join(' en '):'',cash?fmt(cash)+' aan verkochte oogst':''].filter(Boolean).join(' plus ')+'.';try{updateItemBar()}catch(e){}}
- if(G.built.bank){const r=bankRente();if(r>0){bankS().bal+=r;G.stats.earned+=r;msg+=' De bank schreef '+fmt(r)+' rente bij op je spaarrekening.'}}}catch(e){}return msg};
+ if(bltAny('bank')){const r=bankRente();if(r>0){bankS().bal+=r;G.stats.earned+=r;msg+=' De bank schreef '+fmt(r)+' rente bij op je spaarrekening.'}}}catch(e){}return msg};
 function bankHTML(){const b=bankS(),L=BANKL[b.lv],nx=BANKL[b.lv+1],r=bankRente(),cash=G.cash,full=Math.ceil(L.cap/L.r);
  const bt=(act,txt,ok)=>`<button class="btn sm ${act.includes('op')?'alt':''}" data-act="v42:${act}" ${ok?'':'disabled'}>${txt}</button>`;
  let h=`<div class="stkpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px">${[[fmt(b.bal),'op je rekening'],[fmt(r),'rente morgenochtend'],[(L.r*100).toFixed(0)+'%','rente per dag, tot '+fmt(L.cap)]].map(([v,l])=>`<div style="background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:9px;padding:8px 10px"><b style="display:block;font:700 19px var(--fp);color:var(--amber)">${v}</b><small style="color:var(--muted);font-size:12px">${l}</small></div>`).join('')}</div>`;
@@ -10576,6 +10576,22 @@ window.brkOnBoss=function(k){if(!G)return;const B=brkS();B.won=B.won||{};if(B.wo
 // Oorzaak (vermoedelijk): elk klein icoontje had een eigen CSS-filter (drop-shadow); met tientallen tegelijk raakt de GPU-laag
 // op sommige telefoons vol en vallen tekstregels weg. De icoontjes hebben al eigen schaduw in de tekening, dus de filter mag weg.
 {const st=document.createElement('style');st.textContent=`#ov img.hdic,#ov img.hdic2{filter:none!important}#ov .row{isolation:auto}`;document.head.appendChild(st)}
+
+// bouw21: gebouwen per planeet opnieuw kopen (12 dec). Op Aarde blijft G.built gelden; op andere planeten staan
+// herberg, kas, bank, uitkijk, smidse, archeoloog en gilde in G.bpl[CURPL] en moet je ze daar opnieuw laten bouwen.
+var PLB_IDS={herberg:2500,kas:6000,bank:12000,uitkijk:4000,smidse:5000,archeo:3000,gilde:8000};
+var PLB_D={smidse:'Brecht opent hier graag een tweede smidse. Dan kun je ook op deze planeet smeden.',archeo:'Ilse zet hier een tweede tent op, zodat je vondsten ook hier kunt laten bekijken.',gilde:'Een post van het Avonturiersgilde. Hier lever je opdrachten in en haal je nieuwe.'};
+function plbOn(){return typeof CURPL!=='undefined'&&CURPL!==0}
+function bpl(){if(!G.bpl||typeof G.bpl!=='object')G.bpl={};const k=String(CURPL);if(!G.bpl[k]||typeof G.bpl[k]!=='object')G.bpl[k]={};return G.bpl[k]}
+function bltOn(id){if(!G||!G.built)return false;if(!plbOn()||!(id in PLB_IDS))return !!G.built[id];return !!bpl()[id]}
+function bltAny(id){if(!G||!G.built)return false;if(G.built[id])return true;if(G.bpl)for(const k in G.bpl)if(G.bpl[k]&&G.bpl[k][id])return true;return false}
+function bltSet(id){if(!plbOn()||!(id in PLB_IDS)){G.built[id]=1;return}bpl()[id]=1;const B=BLD.find(b=>b.id===id);if(id==='gilde'){try{if(B)paveLot(B);ensureQuests()}catch(e){}}}
+function lotBuy(B){if(!plbOn())return !!B.buy;return (B.id in PLB_IDS)&&(!!B.buy||!!G.built[B.id])}
+function lotC(B){const b=PLB_IDS[B.id]||(LOTS[B.id]&&LOTS[B.id].cost)||5000;if(!plbOn())return (LOTS[B.id]&&LOTS[B.id].cost)||b;return Math.round(b*(1+.6*CURPL)/100)*100}
+function lotD(B){return (LOTS[B.id]&&LOTS[B.id].d)||PLB_D[B.id]||''}
+// eenmalige melding per planeet
+setInterval(()=>{try{if(!G||!G.built||!plbOn()||CURPL===8)return;const m=bpl();if(m._seen)return;m._seen=1;
+ if(Object.keys(PLB_IDS).some(id=>G.built[id]))toast('Nieuwe planeet, nieuw dorp: je gebouwen van Aarde staan hier niet. Laat ze op de bouwkavels opnieuw bouwen.')}catch(e){}},1500);
 
 // ===== bouw-blok einde =====
 // ===== v44: wereldwonderen (een eigen groot event per planeet, zoals de meteoriet en het noorderlicht)
