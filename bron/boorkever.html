@@ -14042,7 +14042,7 @@ const DME1=ENEMY.length;ENEMY.push(
  {n:'Sintelmot',w:'#ffd890',b:'#8a4a14',e:'#ffffff',dmg:14,sp:120,glow:'#ffc060',beh:1});
 for(let L=1;L<=DL_N;L++)ENEMY_BY_BIOME[DB0+L-1]=DME1+(L-1)*2;
 // de helft van de wezens in een laag is de tweede soort
-{const _sc=spawnCreatures;spawnCreatures=function(d){if(CURPL===0&&boss&&d>=H0-S)return;const n0=enemies.length;_sc(d);if(CURPL!==0||enemies.length<=n0)return;const e=enemies[enemies.length-1];if(d>=H0-S-3){const ec=Math.floor(e.x/T),er=Math.floor(e.y/T);for(let r=er-5;r<=er+5;r++)for(let c=ec-6;c<=ec+6;c++)if(tileAt(c,r)===DBAKEN||tileAt(c,r)===DKERN){enemies.pop();return}}if(e.type<DME1||e.type>=DME1+16||(e.type-DME1)%2)return;
+{const _sc=spawnCreatures;spawnCreatures=function(d){if(CURPL===0&&boss&&d>=H0-S)return;const n0=enemies.length;_sc(d);if(CURPL!==0||enemies.length<=n0)return;const e=enemies[enemies.length-1];if(d>=H0-S-3){const ec=Math.floor(e.x/T),er=Math.floor(e.y/T);for(let r=er-5;r<=er+5;r++)for(let c=ec-6;c<=ec+6;c++)if(tileAt(c,r)===DBAKEN||tileAt(c,r)===DKERN){enemies.pop();return}const eL=dlOf(er);if(eL&&Math.abs(ec-DCOL)<=22&&er<DL_TOP(eL)+14){enemies.pop();return}}if(e.type<DME1||e.type>=DME1+16||(e.type-DME1)%2)return;
  if(Math.random()<.5){const t2=e.type+1,E2=ENEMY[t2];e.type=t2;e.st=E2.beh===0?'hunt':'fly';if(E2.beh===0)e.cd=4}
  // dieper is ook taaier
  const L=dlOf(Math.floor(e.y/T));if(L&&e.mhp){e.mhp=e.hp=Math.round(e.mhp*(1+L*.15))}}}
