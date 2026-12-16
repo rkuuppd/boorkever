@@ -13936,6 +13936,12 @@ function dzArenas(L){try{if(typeof dzArenasB==='function')dzArenasB(L)}catch(e){
 {const _fz=fishZone;fishZone=function(){if(CURPL===0&&G&&G.p&&G.p.y/T>H0-6)return null;return _fz()}}
 // in de diepe lagen telt alleen de eigen Luchtmeter; de gewone duiklucht van de zee loopt daar niet apart leeg
 {const _uw=updateWater;updateWater=function(dt){_uw(dt);if(CURPL===0&&G&&G.p&&(G.p.y/T)>=H0-3)G.p.air=20}}
+// waarschuwing als de meter laag wordt (eenmalig per keer), en een zacht teken als hij weer bijvult
+{let warned=false,wasSafe=0;const _hz=dzHzUpd;dzHzUpd=function(dt){_hz(dt);try{const D=dzS();if(!DPHZ){warned=false;wasSafe=0;return}const sf=DPHZ.sf,Dl=DL[DPHZ.L];
+ if(!sf&&D.hz<.3&&!warned&&!launch){warned=true;toast(Dl.hz+' raakt op. Zoek je Diepbasis of zet een baken neer.','danger');try{tone(440,.1,'triangle',.03);tone(330,.16,'triangle',.03,0,.12)}catch(e){}}
+ if(D.hz>.6)warned=false;
+ if(sf&&!wasSafe&&D.hz<.95){try{tone(520,.08,'sine',.025);tone(660,.12,'sine',.022,0,.09)}catch(e){}try{floatText(G.p.x+PW/2,G.p.y-14,Dl.hz+' vult bij',Dl.hzc)}catch(e){}}
+ wasSafe=sf}catch(e){}}}
 
 // ===== v54b: Diepe Aarde tekenen (HD: verlopen, randlicht, zachte gloed; niets flitst) =====
 {const _d5=bk5Draw;bk5Draw=function(g,t,x,y,c,r,ic){if(t!==DSCH&&t!==DKERN&&t!==DBAKEN)return _d5(g,t,x,y,c,r,ic);const tm=ic?0:(G?G.time:0);g.save();g.translate(x,y);const ln='#14100c';
