@@ -14296,6 +14296,12 @@ Object.assign(nwDraw,{
 {const st=document.createElement('style');st.textContent="@media (max-width:440px){\n html body .hud{padding-left:8px !important;padding-right:8px !important;gap:6px !important}\n html body .gauges{grid-template-columns:auto 50px auto !important;padding:7px 8px !important;gap:5px 6px !important}\n html body .gauges .lbl{font-size:9.5px !important}\n html body .gauges .num{min-width:38px !important;font-size:12px !important}\n html body .hudR{gap:5px !important}\n html body .readout{padding:6px 7px !important;gap:5px !important}\n html body .readout .txt{font-size:13px !important}\n html body #coordXY,html body #clock,html body #gauge{display:none !important}\n html body #depth{font-size:13px !important}\n html body #biome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px;font-size:11px !important}\n html body #mini{width:46px !important;height:46px !important}\n html body #mapBtn{font-size:9px !important;padding:2px 4px !important;letter-spacing:.04em}\n html body #radio{box-sizing:border-box !important}\n html body .coopCol button.plate{width:38px !important;height:38px !important}\n}\n@media (max-width:380px){\n html body .gauges{grid-template-columns:auto 42px auto !important}\n html body #mini{width:40px !important;height:40px !important}\n}\n";document.head.appendChild(st);const mq=matchMedia('(max-width:440px)'),mq2=matchMedia('(max-width:380px)');
  const _u=updateHUD;updateHUD=function(){_u.apply(this,arguments);try{const e=document.getElementById('cash');if(!e)return;const n=e.textContent.length,s=mq.matches?(mq2.matches?(n>=10?11:n>=8?12.5:14):(n>=10?12:n>=8?13.5:15)):0,v=s?s+'px':'';if(e.style.fontSize!==v)e.style.fontSize=v}catch(x){}}}
 // ===== V56-EIND =====
+// ===== V57-BEGIN: radiovenster schuift onder de baasbalk als die er anders overheen valt =====
+setInterval(()=>{try{const rd=document.getElementById('radio'),bb=document.getElementById('bossbar');if(!rd)return;
+ if(!bb||bb.hidden||bb.offsetParent===null||rd.hidden){if(rd.style.top)rd.style.top='';return}
+ rd.style.top='';const a=bb.getBoundingClientRect(),q=rd.getBoundingClientRect();
+ if(q.width&&a.right>q.left&&a.left<q.right&&a.bottom>q.top&&a.top<q.bottom){const pr=rd.offsetParent?rd.offsetParent.getBoundingClientRect():{top:0};rd.style.top=(a.bottom-pr.top+8)+'px'}}catch(e){}},400);
+// ===== V57-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
@@ -15210,7 +15216,7 @@ window.hdPanelDecor=function(){const card=document.getElementById('card');if(!ca
 {const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);if(HD)try{hdPanelDecor()}catch(e){}return r}}
 // ===== baasbalk niet over de bovenpanelen op smalle schermen =====
 setInterval(()=>{try{const bb=document.getElementById('bossbar');if(!bb||bb.hidden||bb.offsetParent===null)return;bb.style.top='';const r=bb.getBoundingClientRect();let low=0;
- for(const el of document.querySelectorAll('.hud .plate.gauges,.hud .plate.readout')){const q=el.getBoundingClientRect();if(q.width&&q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)low=Math.max(low,q.bottom)}
+ for(const el of document.querySelectorAll('.hud .plate.gauges,.hud .plate.readout,#menuBtn,#coopBtn')/*v57*/){const q=el.getBoundingClientRect();if(q.width&&q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)low=Math.max(low,q.bottom)}
  if(low){const pr=bb.offsetParent.getBoundingClientRect();bb.style.top=(low-pr.top+6)+'px'}}catch(e){}},400);
 // ===== ertsen en schatten opvallender: donkere omlijning, vaste gloed, rustige glinstering =====
 const POPC={},PM=9;
