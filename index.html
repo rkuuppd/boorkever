@@ -14302,6 +14302,9 @@ setInterval(()=>{try{const rd=document.getElementById('radio'),bb=document.getEl
  rd.style.top='';const a=bb.getBoundingClientRect(),q=rd.getBoundingClientRect();
  if(q.width&&a.right>q.left&&a.left<q.right&&a.bottom>q.top&&a.top<q.bottom){const pr=rd.offsetParent?rd.offsetParent.getBoundingClientRect():{top:0};rd.style.top=(a.bottom-pr.top+8)+'px'}}catch(e){}},400);
 // ===== V57-EIND =====
+// ===== V58-BEGIN: radiovenster op liggende telefoons tussen de stuurknoppen in =====
+{const st=document.createElement('style');st.textContent="@media (max-height:500px) and (orientation:landscape){\n body.touch #radio{left:calc(env(safe-area-inset-left,0px) + 176px) !important;width:min(420px,calc(100vw - 376px)) !important;box-sizing:border-box !important;padding:9px !important;gap:10px !important}\n body.touch #radio canvas{width:44px !important;height:44px !important}\n}\n";document.head.appendChild(st)}
+// ===== V58-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
