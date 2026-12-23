@@ -14295,6 +14295,9 @@ setInterval(()=>{try{const rd=document.getElementById('radio'),bb=document.getEl
 // ===== V58-BEGIN: radiovenster op liggende telefoons tussen de stuurknoppen in =====
 {const st=document.createElement('style');st.textContent="@media (max-height:500px) and (orientation:landscape){\n body.touch #radio{left:calc(env(safe-area-inset-left,0px) + 176px) !important;width:min(420px,calc(100vw - 376px)) !important;box-sizing:border-box !important;padding:9px !important;gap:10px !important}\n body.touch #radio canvas{width:44px !important;height:44px !important}\n}\n@media (max-height:420px) and (orientation:landscape){\n body.touch.bossOn #radio canvas{display:none !important}\n body.touch.bossOn #radio{padding:7px 10px !important}\n body.touch.bossOn #radio *{font-size:12.5px !important;line-height:1.3 !important}\n}\n";document.head.appendChild(st)}
 // ===== V58-EIND =====
+// ===== V59-BEGIN: geld- en kaartvak compact op lage liggende schermen (niet over vuur- en vliegknop) =====
+{const st=document.createElement('style');st.textContent="@media (max-height:440px) and (orientation:landscape){\n html body .readout{padding:6px 8px !important;gap:6px !important}\n html body #coordXY,html body #clock,html body #gauge{display:none !important}\n html body #mini{width:64px !important;height:64px !important}\n html body #mapBtn{font-size:9px !important;padding:2px 5px !important}\n html body #biome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}\n}\n";document.head.appendChild(st)}
+// ===== V59-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
