@@ -14310,6 +14310,20 @@ setInterval(()=>{try{const rd=document.getElementById('radio');if(!rd)return;
  let low=0;for(const el of [document.getElementById('bossbar'),document.querySelector('.hud .plate.gauges')]){if(!el||el.hidden||el.offsetParent===null)continue;const a=el.getBoundingClientRect();if(a.right>q.left&&a.left<q.right&&a.bottom>q.top&&a.top<q.bottom)low=Math.max(low,a.bottom)}
  if(low&&low+8+q.height<=innerHeight-60){const pr=rd.offsetParent?rd.offsetParent.getBoundingClientRect():{top:0};rd.style.top=(low-pr.top+8)+'px'}}catch(e){}},400);
 // ===== V57-EIND =====
+// ===== V61-BEGIN: melding schuift naar een vrije plek =====
+(function(){let busy=0;function place(){try{const t=document.getElementById('toast');if(!t||busy)return;
+ if(t.offsetParent===null||+getComputedStyle(t).opacity<.05){if(t.style.top)t.style.removeProperty('top');t.style.removeProperty('z-index');return}
+ busy=1;t.style.removeProperty('top');t.style.removeProperty('z-index');const r0=t.getBoundingClientRect();busy=0;if(!r0.width)return;
+ const obs=[];const add=e=>{if(!e||e===t||e.hidden||e.offsetParent===null)return;const q=e.getBoundingClientRect();if(q.width&&q.height)obs.push(q)};
+ ['radio','bossbar','menuBtn','coopBtn'].forEach(i=>add(document.getElementById(i)));document.querySelectorAll('.hud .plate,#touch button').forEach(add);
+ const it=document.getElementById('items');const lim=it&&it.offsetParent?it.getBoundingClientRect().top-6:innerHeight-6;
+ const hit=y=>obs.some(q=>r0.left<q.right&&q.left<r0.right&&y<q.bottom&&q.top<y+r0.height);
+ if(!hit(r0.top))return;const pr=t.offsetParent?t.offsetParent.getBoundingClientRect().top:0;
+ const cand=obs.map(q=>q.bottom+8).concat(obs.map(q=>q.top-8-r0.height)).filter(y=>y>=4&&y+r0.height<=lim).sort((a,b)=>Math.abs(a-r0.top)-Math.abs(b-r0.top));
+ for(const y of cand)if(!hit(y)){t.style.setProperty('top',(y-pr)+'px','important');return}
+ const rd=document.getElementById('radio');t.style.setProperty('z-index',String((+getComputedStyle(rd||t).zIndex||20)+5),'important')}catch(e){busy=0}}
+ setInterval(place,120);})();
+// ===== V61-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
