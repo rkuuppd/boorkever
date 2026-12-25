@@ -14490,11 +14490,14 @@ function rimPaint(g,fills,segs,glow,mid){
  hdMoss(g,segs,glow);g.restore()}
 // chunk cache: geometry + a baked canvas per 16x16 tiles, rebuilt only when the ground changes
 const CH=16,MG=48,RIMC=new Map(),RIM_MAX=28;
+let MCL=null;function rimVs(cx,cy){const N=CH+3,a=new Uint8Array(N*N);let i=0;for(let r=cy*CH-1;r<=cy*CH+CH+1;r++)for(let c=cx*CH-1;c<=cx*CH+CH+1;c++)a[i++]=vsol(c,r)+1;return a}
 function rimSig(cx,cy){let h=2166136261^(CURPL*7919);for(let r=cy*CH-1;r<=cy*CH+CH+1;r++)for(let c=cx*CH-1;c<=cx*CH+CH+1;c++){h=Math.imul(h^(vsol(c,r)+1),16777619)}return h>>>0}
 let RIMB=0;function rimChunk(cx,cy){const key=CURPL+'|'+cx+'|'+cy,sig=rimSig(cx,cy);let e=RIMC.get(key);if(e&&e.sig===sig){RIMC.delete(key);RIMC.set(key,e);return e}
- if(e&&RIMB>=2&&(e.skip=(e.skip||0)+1)<8){const P=G.p,pc=Math.floor((P.x+PW/2)/T),pr=Math.floor((P.y+PH/2)/T);if(!(pc>=cx*CH-1&&pc<=cx*CH+CH&&pr>=cy*CH-1&&pr<=cy*CH+CH))return e}RIMB++;const oldCv=e&&e.cv;
- const c0=cx*CH,r0=cy*CH,d=msCells(c0,c0+CH,r0,r0+CH);e={sig,carve:d.carve.length?polyPath(d.carve):null,carveL:d.carveL.length?polyPath(d.carveL):null,cv:null,glow:[],x:c0*T-MG,y:r0*T-MG};
- {const sz=CH*T+MG*2,cvs=oldCv&&oldCv.width===sz&&oldCv.height===sz?oldCv:mkc(sz,sz),g=cvs.getContext('2d');if(cvs===oldCv){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowColor='rgba(0,0,0,0)';g.clearRect(0,0,sz,sz)}g.translate(-e.x,-e.y);let drew=d.fills.length||d.segs.length;rimPaint(g,d.fills,d.segs,e.glow,()=>{if(matPaint(g,c0,r0,e,d.fills)!==false)drew=1});if(drew)e.cv=cvs}
+ if(e&&RIMB>=2&&(e.skip=(e.skip||0)+1)<8){const P=G.p,pc=Math.floor((P.x+PW/2)/T),pr=Math.floor((P.y+PH/2)/T);if(!(pc>=cx*CH-1&&pc<=cx*CH+CH&&pr>=cy*CH-1&&pr<=cy*CH+CH))return e}RIMB++;const oldCv=e&&e.cv,oldVs=e&&e.vs,vs=rimVs(cx,cy);let PR=null;
+ if(oldCv&&oldVs&&oldVs.length===vs.length){const N=CH+3;let a=1e9,b=-1,u=1e9,w=-1;for(let i=0;i<vs.length;i++)if(vs[i]!==oldVs[i]){const x=i%N,y=(i/N)|0;if(x<a)a=x;if(x>b)b=x;if(y<u)u=y;if(y>w)w=y}
+  if(b>=0&&b-a<8&&w-u<8){const m=3*T,X0=(cx*CH-1+a)*T-m,Y0=(cy*CH-1+u)*T-m,X1=(cx*CH+b)*T+m,Y1=(cy*CH+w)*T+m,ex=cx*CH*T-MG,ey=cy*CH*T-MG;PR=[X0-ex,Y0-ey,X1-X0,Y1-Y0]}}
+ const c0=cx*CH,r0=cy*CH,d=msCells(c0,c0+CH,r0,r0+CH);e={vs,sig,carve:d.carve.length?polyPath(d.carve):null,carveL:d.carveL.length?polyPath(d.carveL):null,cv:null,glow:[],x:c0*T-MG,y:r0*T-MG};
+ {const sz=CH*T+MG*2,cvs=oldCv&&oldCv.width===sz&&oldCv.height===sz?oldCv:mkc(sz,sz),g=cvs.getContext('2d');if(cvs!==oldCv)PR=null;if(cvs===oldCv){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.shadowColor='rgba(0,0,0,0)';if(PR){g.save();g.clearRect(PR[0],PR[1],PR[2],PR[3]);g.beginPath();g.rect(PR[0],PR[1],PR[2],PR[3]);g.clip()}else g.clearRect(0,0,sz,sz)}g.translate(-e.x,-e.y);let drew=d.fills.length||d.segs.length;MCL=PR;try{rimPaint(g,d.fills,d.segs,e.glow,()=>{if(matPaint(g,c0,r0,e,d.fills)!==false)drew=1})}finally{MCL=null;if(PR)g.restore()}if(drew)e.cv=cvs}
  RIMC.set(key,e);while(RIMC.size>RIM_MAX)RIMC.delete(RIMC.keys().next().value);return e}
 window.hdRim=function(c0,c1,r0,r1){RIMB=0;r0=Math.max(r0,CURPL===2?0:S-1);if(CURPL!==2)r0=Math.max(0,S-24,Math.min(r0,Math.floor(cam.y/T)-1));const list=[];
  for(let cy=Math.floor(r0/CH);cy<=Math.floor(r1/CH);cy++)for(let cx=Math.floor(c0/CH);cx<=Math.floor(c1/CH);cx++)list.push(rimChunk(cx,cy));
@@ -14678,12 +14681,15 @@ function fossil(g,x,y,R,pl){const s=9+R()*7;g.save();g.translate(x,y);g.rotate(R
   g.fillStyle=bone;g.beginPath();g.moveTo(s,-s*.35);g.lineTo(s*1.55,0);g.lineTo(s,s*.35);g.closePath();g.fill();g.fillStyle=dk;g.beginPath();g.arc(s*1.15,-s*.08,1.3,0,6.283);g.fill();
   g.strokeStyle=bone;g.lineWidth=1;g.beginPath();g.moveTo(-s*1.2,0);g.lineTo(-s*1.6,-s*.4);g.moveTo(-s*1.2,0);g.lineTo(-s*1.6,s*.4);g.stroke()}
  g.restore();g.globalAlpha=1}
-function matPaint(g,c0,r0,e,fills){const base=baseFor(CURPL,G.seed),tiles=G.tiles,bt=(c,r)=>(c<0||c>=W||r<0||r>=H)?-1:(base?base[r*W+c]:tiles[r*W+c]);
+const MATC=new Map();function matPaint(g,c0,r0,e,fills){const base=baseFor(CURPL,G.seed),tiles=G.tiles,bt=(c,r)=>(c<0||c>=W||r<0||r>=H)?-1:(base?base[r*W+c]:tiles[r*W+c]);
  const sz=g.canvas.width,[M,mg2,L,lg2]=matScratch(sz);let any=0;
- mg2.setTransform(1,0,0,1,0,0);mg2.globalCompositeOperation='source-over';mg2.clearRect(0,0,sz,sz);mg2.translate(-e.x,-e.y);mg2.fillStyle='#fff';
+ mg2.setTransform(1,0,0,1,0,0);mg2.globalCompositeOperation='source-over';if(MCL){mg2.save();mg2.beginPath();mg2.rect(MCL[0],MCL[1],MCL[2],MCL[3]);mg2.clip();mg2.clearRect(MCL[0],MCL[1],MCL[2],MCL[3])}else mg2.clearRect(0,0,sz,sz);mg2.translate(-e.x,-e.y);mg2.fillStyle='#fff';
  for(let r=r0;r<r0+CH;r++)for(let c=c0;c<c0+CH;c++){if(c<0||c>=W||r<0)continue;const t=tiles[r*W+c];if(!NAT(t)||t===LOOSE&&!(solid(c-1,r)&&solid(c+1,r)&&solid(c,r-1)&&solid(c,r+1))||t===SKYDIRT||t===SKYGRASS||r<SURF[c])continue;mg2.fillRect(c*T,r*T,T,T);any=1}
- if(!any)return false;const fp=[];for(const [poly] of fills)fp.push(poly);if(fp.length)mg2.fill(polyPath(fp));
+ if(!any){if(MCL)mg2.restore();return false}const fp=[];for(const [poly] of fills)fp.push(poly);if(fp.length)mg2.fill(polyPath(fp));
  const dd=msCells(c0-1,c0+CH+1,r0-1,r0+CH+1);if(dd.carve.length){mg2.globalCompositeOperation='destination-out';mg2.fill(polyPath(dd.carve));mg2.globalCompositeOperation='source-over'}
+ const mk=CURPL+'|'+G.seed+'|'+c0+'|'+r0;let mc=MATC.get(mk);
+ if(mc&&mc.width===sz&&mc.height===sz){MATC.delete(mk);MATC.set(mk,mc);lg2.setTransform(1,0,0,1,0,0);if(MCL){const q=MCL,x=Math.max(0,Math.floor(q[0])),y=Math.max(0,Math.floor(q[1])),w=Math.min(sz,Math.ceil(q[0]+q[2]))-x,h=Math.min(sz,Math.ceil(q[1]+q[3]))-y;lg2.globalCompositeOperation='source-over';lg2.clearRect(x,y,w,h);if(w>0&&h>0)lg2.drawImage(mc,x,y,w,h,x,y,w,h)}else{lg2.globalCompositeOperation='copy';lg2.drawImage(mc,0,0)}lg2.globalCompositeOperation='source-over'}
+ else{
  lg2.setTransform(1,0,0,1,0,0);lg2.globalCompositeOperation='source-over';lg2.clearRect(0,0,sz,sz);lg2.translate(-e.x,-e.y);lg2.imageSmoothingEnabled=true;
  lg2.drawImage(toneCanvas(c0-1,r0-1,CH+2),(c0-1)*T,(r0-1)*T,(CH+2)*T,(CH+2)*T);
  for(let r=r0-3;r<r0+CH+3;r++)for(let c=c0-3;c<c0+CH+3;c++){if(r<=0||c<0||c>=W||r<=SURF[c])continue;const t=bt(c,r);if(t<0)continue;const B=BIOMES[biomeOf(Math.max(0,Math.min(W-1,c)),r)];
@@ -14694,7 +14700,9 @@ function matPaint(g,c0,r0,e,fills){const base=baseFor(CURPL,G.seed),tiles=G.tile
    else if(CURPL===3&&r>S+2&&hash(c,r,713)<.014)ferScrap(lg2,c*T+T/2,r*T+T/2,rng(c*577+r*233))
    else if(CURPL===5&&window.borFrozen&&r>S+2&&hash(c,r,713)<.02)borFrozen(lg2,c*T+T/2,r*T+T/2,rng(c*577+r*233))
    else if(r>S+10&&hash(c,r,711)<.006)fossil(lg2,c*T+T/2,r*T+T/2,rng(c*977+r*131),CURPL)}}
- lg2.setTransform(1,0,0,1,0,0);lg2.globalCompositeOperation='destination-in';lg2.drawImage(M,0,0);lg2.globalCompositeOperation='source-over';
+ if(!mc||mc.width!==sz||mc.height!==sz){if(MATC.size>=10){const ok=MATC.keys().next().value;mc=MATC.get(ok);MATC.delete(ok);if(mc.width!==sz||mc.height!==sz){mc.width=sz;mc.height=sz}}else mc=mkc(sz,sz)}
+ {const q=mc.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='copy';q.drawImage(L,0,0);q.globalCompositeOperation='source-over'}MATC.set(mk,mc)}
+ if(MCL)mg2.restore();lg2.setTransform(1,0,0,1,0,0);if(MCL){lg2.save();lg2.beginPath();lg2.rect(MCL[0],MCL[1],MCL[2],MCL[3]);lg2.clip()}lg2.globalCompositeOperation='destination-in';lg2.drawImage(M,0,0);lg2.globalCompositeOperation='source-over';if(MCL)lg2.restore();
  g.drawImage(L,e.x,e.y);return true}
 // LOOSE: echte losse kei in plaats van tegelpatroon
 const LOOSEC={};window.hdLoose=function(b,bare,dv){dv=dv|0;const dd=(TX.dirt[b]||TX.dirt[0])[dv];if(dd&&!dd.__bid)dd.__bid=++BAREID;const k=CURPL+'|'+b+(bare?'|b':'|'+dv+'|'+(dd?dd.__bid:0));if(LOOSEC[k])return LOOSEC[k];const B=BIOMES[b],src=TX.loose[b],c=mkc(src.width),g=c.getContext('2d'),s=src.width/T;
