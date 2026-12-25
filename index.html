@@ -3841,8 +3841,8 @@ function stepAmb(){const t=G.time,dt=clamp(t-ambT,0,.05);ambT=t;const d=depthRow
  for(const q of AMB){q.life-=dt;q.x+=(q.vx+Math.sin(t*1.5+q.ph)*(q.k==='fly'?14:5))*dt;q.y+=(q.vy+(q.k==='fly'?Math.cos(t*1.9+q.ph)*10:0))*dt;if(solid(Math.floor(q.x/T),Math.floor(q.y/T)))q.life=Math.min(q.life,.3)}
  AMB=AMB.filter(q=>q.life>0)}
 {const _eg3=drawEventGlows;drawEventGlows=function(){_eg3();stepAmb();const t=G.time;
- for(const q of AMB){const f=Math.sin(clamp(q.life/q.max,0,1)*Math.PI);let a=f,s=1.6;if(q.k==='fly'){a*=.5+.5*Math.sin(t*5+q.ph);s=2}else if(q.k==='spark'){a*=Math.abs(Math.sin(t*4+q.ph));s=1.4}else if(q.k==='dust'){a*=.35;s=1.2}else if(q.k==='snow'){a*=.6;s=1.8}
-  ctx.globalAlpha=a;ctx.fillStyle=q.col;ctx.fillRect(q.x-s/2,q.y-s/2,s,s);if(q.k!=='dust'&&q.k!=='snow'){ctx.globalAlpha=a*.5;ctx.drawImage(glow(q.col),q.x-8,q.y-8,16,16)}}
+ for(const q of AMB){const f=Math.sin(clamp(q.life/q.max,0,1)*Math.PI);let a=f,s=1.6;if(q.k==='fly'){a*=.7+.3*Math.sin(t*1.5+q.ph);s=2}else if(q.k==='spark'){a*=.6+.4*Math.sin(t*1.3+q.ph);s=1.4}else if(q.k==='dust'){a*=.35;s=1.2}else if(q.k==='snow'){a*=.6;s=1.8}
+  ctx.globalAlpha=a;ctx.fillStyle=q.col;ctx.fillRect(q.x-s/2,q.y-s/2,s,s);if(q.k!=='dust'&&q.k!=='snow'){ctx.globalAlpha=a*.6;ctx.drawImage(glow(q.col),q.x-12,q.y-12,24,24)}}
  for(const [x,y,col] of MOSSL){ctx.globalAlpha=.35+.15*Math.sin(t*2+x);ctx.drawImage(glow(col),x-22,y-12,44,24)}
  for(const [c,r] of LAVAT){ctx.globalAlpha=.25;ctx.drawImage(glow(CURPL&&CURPL<3?'#90e030':'#ff8a2a'),c*T-10,r*T-24,T+20,40)}
  ctx.globalAlpha=1}}
@@ -16639,6 +16639,37 @@ try{const m=/[#&]samen=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){C.role='gue
 addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'})}catch(e){}});
 })();
 // ===== einde COOP =====
+// --- HD nachtlucht per wereld: eigen linten, een nevelband, sterrenbeelden en ademende sterren in de kleuren van die wereld (zoals de lucht van Fabula). De lucht wordt vier keer per seconde op een eigen doek op halve grootte getekend en daarna alleen nog geplakt.
+{const SKY={0:{band:['120,150,255','255,200,160'],rib:['110,255,190','90,200,255'],star:'#fff6e0',n:170,con:1},
+  1:{band:['230,120,255','120,220,255'],rib:['255,140,230','170,120,255'],star:'#ffe0ff',n:170,con:1},
+  3:{band:['255,150,60','200,90,40'],rib:null,star:'#ffd8b0',n:60,smog:'255,130,50'},
+  4:{band:['200,210,255','255,230,200'],rib:['200,220,255','255,240,220'],star:'#ffffff',n:150,con:1},
+  5:{band:['140,200,255','200,240,255'],rib:['90,255,170','80,180,255'],star:'#e8f6ff',n:190,con:1},
+  6:{band:['120,255,190','190,120,255'],rib:['90,255,170','200,120,255'],star:'#d0ffe8',n:140,con:1},
+  7:{band:['255,120,160','255,190,140'],rib:['255,110,150','255,170,120'],star:'#ffe0e8',n:130,con:1},
+  8:{band:['255,210,140','220,160,90'],rib:null,star:'#fff0d0',n:150,con:1}};
+ // sterrenbeelden per wereld (eenheden 0..1 binnen een kader): kever, kristal, wolk, sneeuwvlok, zwam, hart, zandloper
+ const CON={0:[[.1,.6],[.3,.4],[.5,.45],[.7,.35],[.9,.5],[.5,.45],[.55,.75]],1:[[.5,0],[.8,.4],[.5,1],[.2,.4],[.5,0]],4:[[.1,.7],[.3,.4],[.5,.5],[.7,.3],[.9,.6],[.1,.7]],5:[[.5,0],[.5,1],[.5,.5],[.1,.25],[.9,.75],[.5,.5],[.9,.25],[.1,.75]],6:[[.1,.5],[.5,.1],[.9,.5],[.1,.5],[.5,.5],[.5,1]],7:[[.5,1],[.1,.4],[.3,.1],[.5,.3],[.7,.1],[.9,.4],[.5,1]],8:[[.2,0],[.8,0],[.2,1],[.8,1],[.2,0]]};
+ let SC=null,SG=null,sKey='',sT=-9;
+ const paint=(K,w,h,t)=>{const g=SG;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);const R=rng(CURPL*977+13);
+  // nevelband: een brede, zachte diagonale baan met wolkjes stof
+  g.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const u=i/25,x=w*(-.1+u*1.2),y=h*(.62-u*.5)+Math.sin(u*9+CURPL)*h*.05,r=h*(.16+R()*.14),col=K.band[i%2],gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${.08+R()*.05})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  if(K.smog){const gr=g.createLinearGradient(0,h*.35,0,h);gr.addColorStop(0,`rgba(${K.smog},0)`);gr.addColorStop(1,`rgba(${K.smog},.22)`);g.fillStyle=gr;g.fillRect(0,0,w,h)}
+  // linten: twee langzaam golvende banen
+  if(K.rib)for(let b=0;b<2;b++){const col=K.rib[b],gr=g.createLinearGradient(0,h*.05,0,h*.55);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},.24)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();
+   for(let x=0;x<=w;x+=w/32){g.lineTo(x,h*(.1+b*.07)+Math.sin(x/w*6+t*.12+b*2+CURPL)*h*.06)}for(let x=w;x>=0;x-=w/32){g.lineTo(x,h*(.36+b*.05)+Math.sin(x/w*4.5+t*.1+b)*h*.05)}g.closePath();g.fill()}
+  // sterren: vaste plekken, heel langzaam ademend; een paar grote met een zacht kruisje
+  for(let i=0;i<K.n;i++){const x=R()*w,y=R()*h*.8,big=R()<.06,ph=R()*6.283,a=(.35+R()*.5)*(.8+.2*Math.sin(t*.5+ph));g.globalAlpha=a;g.fillStyle=K.star;const s=big?1.6:.5+R()*.7;g.fillRect(x-s/2,y-s/2,s,s);
+   if(big){g.globalAlpha=a*.45;g.fillRect(x-5,y-.3,10,.6);g.fillRect(x-.3,y-5,.6,10);g.globalAlpha=a*.5;g.drawImage(glow(K.star),x-7,y-7,14,14)}}
+  // sterrenbeeld: dunne lijntjes tussen een paar heldere sterren
+  const C=K.con&&CON[CURPL];if(C){const bx=w*.62,by=h*.12,bw=w*.16,bh=h*.2,br=.55+.2*Math.sin(t*.35);g.globalAlpha=.22*br;g.strokeStyle=K.star;g.lineWidth=.7;g.beginPath();C.forEach(([u,v],i)=>{const x=bx+u*bw,y=by+v*bh;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+   g.globalAlpha=.85*br;for(const [u,v] of C){const x=bx+u*bw,y=by+v*bh;g.fillStyle=K.star;g.fillRect(x-1,y-1,2,2);g.globalAlpha=.4*br;g.drawImage(glow(K.star),x-6,y-6,12,12);g.globalAlpha=.85*br}}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'};
+ const _sk=drawSky;drawSky=function(nt){_sk.apply(this,arguments);try{const K=SKY[CURPL];if(!HD||!K||!G||nt<.08||GFXLO)return;const cw=cv.width,ch=cv.height,hz=(S*T-cam.y)*Z*dpr;if(hz<=0)return;
+   const w=Math.max(2,cw>>1),h=Math.max(2,ch>>1);if(!SC||SC.width!==w||SC.height!==h){SC=mkc(w,h);SG=SC.getContext('2d');sKey=''}
+   const t=G.time,key=CURPL+'|'+w+'|'+h;if(key!==sKey||Math.abs(t-sT)>.25){sKey=key;sT=t;paint(K,w,h,t)}
+   const a=clamp((nt-.08)/.5,0,1);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;const bh=Math.min(ch*.8,hz+4);ctx.drawImage(SC,0,0,w,Math.ceil(bh/2),0,0,cw,bh);ctx.restore()}catch(e){}}}
+
 // --- HD magie boven de grond: elke wereld krijgt zwevende lichtjes en lichtslingers in het eigen thema (zoals in Luisterdal op Fabula). Alles ademt langzaam, niets knippert. Weinig tekenwerk: hooguit 40 lichtjes, een handvol plantjes en een paar slingers per beeld.
 {const MG={0:{k:'pollen',night:'#d8ff6a',day:'#fff2c8',bulbs:['#ffd27a','#ff9a7a','#8ad0ff','#b8ff9a'],wire:'#3a2a1c'},
   1:{k:'sparkle',night:'#f0b8ff',day:'#ffd8ff',bulbs:['#e8a0ff','#9af0ff','#ffc0f0'],wire:'#4a2a5a'},
