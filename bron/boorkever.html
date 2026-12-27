@@ -14406,7 +14406,7 @@ let mk=mkc(1,1),mg=mk.getContext('2d'),wc=mkc(1,1),wg=wc.getContext('2d');
 function biomeAtCam(){return biomeOf(Math.floor((cam.x+view.w/2)/T),Math.floor((cam.y+view.h/2)/T))}
 function drawBackLayers(bl,g,sc,cw,ch){const L=layers(bl);
  const put=(pat,par,s)=>{pat.setTransform(new DOMMatrix([sc*s,0,0,sc*s,-cam.x*par*sc,-cam.y*par*sc]));g.fillStyle=pat;g.fillRect(0,0,cw,ch)};
- put(L.pf,.2,1.5);put(L.pm,.45,1.3)}
+ if(window.hdBackW&&hdBackW(bl,g,sc,cw,ch,put,L))return;put(L.pf,.2,1.5);put(L.pm,.45,1.3)}
 window.hdBack=function(clipOnly){const sc=dpr*Z,cw=cv.width,ch=cv.height,gy=(S*T-cam.y)*sc;
  const hc0=Math.max(0,Math.floor(cam.x/T)-1),hc1=Math.min(W-1,Math.ceil((cam.x+view.w)/T)+1);let rTop=S;if(CURPL!==2)for(let c=hc0;c<=hc1;c++)if(SURF[c]<rTop)rTop=SURF[c];rTop=Math.max(0,rTop);if((rTop*T-cam.y)*sc>ch)return;
  if(clipOnly){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wc,0,0,cw,ch);ctx.restore();return}
@@ -14685,7 +14685,7 @@ const MATC=new Map();function matPaint(g,c0,r0,e,fills){const base=baseFor(CURPL
  if(mc&&mc.width===sz&&mc.height===sz){MATC.delete(mk);MATC.set(mk,mc);lg2.setTransform(1,0,0,1,0,0);if(MCL){const q=MCL,x=Math.max(0,Math.floor(q[0])),y=Math.max(0,Math.floor(q[1])),w=Math.min(sz,Math.ceil(q[0]+q[2]))-x,h=Math.min(sz,Math.ceil(q[1]+q[3]))-y;lg2.globalCompositeOperation='source-over';lg2.clearRect(x,y,w,h);if(w>0&&h>0)lg2.drawImage(mc,x,y,w,h,x,y,w,h)}else{lg2.globalCompositeOperation='copy';lg2.drawImage(mc,0,0)}lg2.globalCompositeOperation='source-over'}
  else{
  lg2.setTransform(1,0,0,1,0,0);lg2.globalCompositeOperation='source-over';lg2.clearRect(0,0,sz,sz);lg2.translate(-e.x,-e.y);lg2.imageSmoothingEnabled=true;
- lg2.drawImage(toneCanvas(c0-1,r0-1,CH+2),(c0-1)*T,(r0-1)*T,(CH+2)*T,(CH+2)*T);
+ lg2.drawImage(toneCanvas(c0-1,r0-1,CH+2),(c0-1)*T,(r0-1)*T,(CH+2)*T,(CH+2)*T);if(window.hdWashW)hdWashW(lg2,c0,r0,CH);
  for(let r=r0-3;r<r0+CH+3;r++)for(let c=c0-3;c<c0+CH+3;c++){if(r<=0||c<0||c>=W||r<=SURF[c])continue;const t=bt(c,r);if(t<0)continue;const B=BIOMES[biomeOf(Math.max(0,Math.min(W-1,c)),r)];
   if(isOre(t))vein(lg2,c,r,t);
   else if(false){const h=hash(c,r,702);bigStone(lg2,(c+1)*T+(h-.5)*10,(r+1)*T+(hash(c,r,704)-.5)*10,T*(.72+h*.38),T*(.6+hash(c,r,705)*.3),B,c*31+r*17)}
@@ -16641,6 +16641,53 @@ try{const m=/[#&]samen=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){C.role='gue
 addEventListener('pagehide',()=>{for(const L of C.links)try{L.conn.send({t:'bye'})}catch(e){}});
 })();
 // ===== einde COOP =====
+// --- HD ondergrond per wereld (zoals Fabula): een eigen grotachtergrond met twee lagen (ver en dichtbij) in het thema van elke wereld, en een zachte kleurwas over de grond die met de diepte verloopt. Alles wordt eenmalig gebakken: de achtergrond per wereld en laag, de kleurwas met het materiaal per stuk grond. Per beeld kost het niets extra en bij het boren ook niet.
+{const DW={0:{wash:[[0,'150,110,60'],[.18,'90,120,70'],[.4,'60,90,130'],[.62,'140,60,60'],[.8,'90,60,160'],[1,'130,40,90']],m:'wortel',glow:['#ffd890','#a8ffb0']},
+  1:{wash:[[0,'220,110,180'],[.5,'150,90,230'],[1,'80,160,230']],m:'kristal',glow:['#f0b0ff','#9af0ff']},
+  2:{wash:[[0,'40,150,150'],[.5,'40,90,170'],[1,'90,60,160']],m:'kelp',glow:['#7ff0e0','#ffb0c8']},
+  3:{wash:[[0,'190,100,50'],[.5,'150,110,70'],[1,'70,100,140']],m:'machine',glow:['#ffb040','#ff7a30']},
+  4:{wash:[[0,'200,180,240'],[.5,'120,160,230'],[1,'80,70,170']],m:'wolk',glow:['#ffffff','#c8d8ff']},
+  5:{wash:[[0,'130,200,240'],[.5,'70,130,220'],[1,'40,60,150']],m:'ijs',glow:['#c8f4ff','#ffffff']},
+  6:{wash:[[0,'130,80,200'],[.5,'50,150,150'],[1,'40,180,110']],m:'zwam',glow:['#7cffb8','#c08aff']},
+  7:{wash:[[0,'230,110,140'],[.5,'180,40,80'],[1,'110,40,130']],m:'vlees',glow:['#ff9ab8','#ffc8a0']},
+  8:{wash:[[0,'220,170,90'],[.5,'170,90,50'],[1,'100,60,110']],m:'stof',glow:['#ffd890','#ffb060']}};
+ const on=()=>HD&&!GFXLO&&G&&DW[CURPL];
+ const hRow=()=>CURPL===0&&typeof H0!=='undefined'?H0:H;
+ const washAt=(K,r)=>{const d=(r-S)/Math.max(1,hRow()-S);if(d>1.02)return null;const w=K.wash;let i=0;while(i<w.length-2&&w[i+1][0]<=d)i++;const a=w[i],b=w[i+1],k=clamp((d-a[0])/(b[0]-a[0]),0,1),A=a[1].split(',').map(Number),B=b[1].split(',').map(Number);return A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')};
+ // kleurwas: alleen afhankelijk van de rij, dus hij past bij de bewaarde materiaallaag; ertsen komen er later bovenop en houden hun eigen kleur
+ window.hdWashW=function(g,c0,r0,n){try{if(!on())return;const K=DW[CURPL],y0=Math.max((r0-1)*T,S*T),y1=(r0+n+1)*T;if(y1<=y0)return;const gr=g.createLinearGradient(0,y0,0,y1);let ok=false;
+   for(let i=0;i<=4;i++){const r=y0/T+(y1-y0)/T*i/4,c=washAt(K,r);if(c){ok=true;gr.addColorStop(i/4,`rgba(${c},.26)`)}else gr.addColorStop(i/4,'rgba(0,0,0,0)')}
+   if(!ok)return;g.save();g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect((c0-1)*T,y0,(n+2)*T,y1-y0);g.restore()}catch(e){}};
+ // grotachtergrond: twee herhalende doeken van 1024 px per wereld en laag, met de oude silhouetten eronder
+ const N=1024,BK={};
+ const hx=(a,b,k)=>{const p=x=>{x=x.replace('#','');if(x.length===3)x=x.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(x.slice(i,i+2),16))},A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+ const wrap=(g,x,y,m,f)=>{for(const i of[-N,0,N])for(const j of[-N,0,N]){if(x+i<-m||x+i>N+m||y+j<-m||y+j>N+m)continue;g.save();g.translate(x+i,y+j);f(g);g.restore()}};
+ const blob=(g,x,y,r,col,a)=>wrap(g,x,y,r,q=>{const gr=q.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,col);gr.addColorStop(1,col.length===7?col+'00':'rgba(0,0,0,0)');q.globalAlpha=a;q.fillStyle=gr;q.fillRect(-r,-r,r*2,r*2)});
+ const dot=(g,x,y,r,col,a)=>{blob(g,x,y,r*4,col,a*.5);wrap(g,x,y,r,q=>{q.globalAlpha=a;q.fillStyle=col;q.beginPath();q.arc(0,0,r,0,6.283);q.fill()})};
+ const motif=(g,m,R,col,lit,gl,near)=>{const k=near?1:.7,cnt=near?9:12;g.lineCap='round';g.lineJoin='round';
+  for(let i=0;i<cnt;i++){const x=R()*N,y=R()*N,s=(near?.8:.5)*(0.6+R()*.8);
+   wrap(g,x,y,320,q=>{q.fillStyle=col;q.strokeStyle=col;
+    if(m==='kristal'){const n=3+(R()*3|0);for(let j=0;j<n;j++){const a=-1.57+(R()-.5)*1.3,L=(90+R()*170)*s,w=(16+R()*22)*s;q.save();q.rotate(a+1.57);q.beginPath();q.moveTo(-w,0);q.lineTo(-w*.7,-L);q.lineTo(0,-L-w*1.4);q.lineTo(w*.7,-L);q.lineTo(w,0);q.closePath();q.fill();q.globalAlpha=.35;q.fillStyle=lit;q.beginPath();q.moveTo(-w*.6,-4);q.lineTo(-w*.45,-L);q.lineTo(0,-L-w*1.2);q.lineTo(-w*.1,-4);q.fill();q.globalAlpha=1;q.fillStyle=col;q.restore()}}
+    else if(m==='kelp'){for(let j=0;j<3;j++){const L=(260+R()*300)*s,w=(10+R()*12)*s,ph=R()*6;q.lineWidth=w;q.beginPath();q.moveTo(j*w*2,0);for(let t=0;t<=1;t+=.05)q.lineTo(j*w*2+Math.sin(t*7+ph)*30*s,-t*L);q.stroke();for(let t=.15;t<1;t+=.16){const yy=-t*L,xx=j*w*2+Math.sin(t*7+ph)*30*s;q.beginPath();q.ellipse(xx+w*1.4,yy,w*1.6,w*.6,-.5,0,6.283);q.fill()}}}
+    else if(m==='machine'){const w=(22+R()*20)*s,L=(200+R()*300)*s;q.fillRect(-w/2,-L/2,w,L);for(let t=-L/2;t<L/2;t+=w*1.6){q.beginPath();q.moveTo(-w/2,t);q.lineTo(w/2,t+w*1.6);q.lineWidth=3*s;q.stroke()}const gr=(40+R()*60)*s;q.beginPath();for(let a=0;a<6.283;a+=.2618){const rr=(Math.floor(a/.2618)%2)?gr:gr*.82;q.lineTo(Math.cos(a)*rr+w*2,Math.sin(a)*rr-L*.2)}q.closePath();q.fill();q.globalCompositeOperation='destination-out';q.beginPath();q.arc(w*2,-L*.2,gr*.32,0,6.283);q.fill();q.globalCompositeOperation='source-over'}
+    else if(m==='wolk'){for(let j=0;j<6;j++){const rr=(40+R()*70)*s;q.beginPath();q.arc((j-3)*rr*.8,Math.sin(j*1.3)*rr*.3,rr,0,6.283);q.fill()}q.globalAlpha=.25;q.fillStyle=lit;for(let j=0;j<6;j++){const rr=(30+R()*40)*s;q.beginPath();q.arc((j-3)*rr*.8,-rr*.4,rr*.8,0,6.283);q.fill()}q.globalAlpha=1}
+    else if(m==='ijs'){for(let j=0;j<5;j++){const w=(14+R()*22)*s,L=(120+R()*260)*s,xx=(j-2)*w*1.6;q.beginPath();q.moveTo(xx-w,0);q.lineTo(xx,L);q.lineTo(xx+w,0);q.closePath();q.fill();q.globalAlpha=.3;q.fillStyle=lit;q.beginPath();q.moveTo(xx-w*.6,0);q.lineTo(xx-w*.05,L*.9);q.lineTo(xx-w*.1,0);q.fill();q.globalAlpha=1;q.fillStyle=col}}
+    else if(m==='zwam'){const L=(160+R()*240)*s,w=(14+R()*14)*s,cap=(60+R()*80)*s;q.beginPath();q.moveTo(-w,0);q.quadraticCurveTo(-w*.4,-L*.5,-w*.6,-L);q.lineTo(w*.6,-L);q.quadraticCurveTo(w*.4,-L*.5,w,0);q.closePath();q.fill();q.beginPath();q.ellipse(0,-L,cap,cap*.5,0,Math.PI,0);q.fill();q.globalAlpha=.3;q.fillStyle=lit;q.beginPath();q.ellipse(0,-L-2,cap*.9,cap*.12,0,0,6.283);q.fill();q.globalAlpha=1}
+    else if(m==='vlees'){q.lineWidth=(18+R()*20)*s;q.beginPath();q.moveTo(-200*s,0);q.bezierCurveTo(-80*s,-200*s,80*s,200*s,220*s,-40*s);q.stroke();q.lineWidth=5*s;for(let j=0;j<4;j++){q.beginPath();q.moveTo(R()*80*s-40*s,0);q.bezierCurveTo(R()*200*s-100*s,R()*200*s-100*s,R()*240*s-120*s,R()*240*s-120*s,R()*300*s-150*s,R()*300*s-150*s);q.stroke()}}
+    else if(m==='stof'){const w=(40+R()*50)*s,L=(220+R()*300)*s;q.beginPath();q.moveTo(-w,0);q.bezierCurveTo(-w*.5,-L*.3,-w*1.1,-L*.6,-w*.6,-L);q.quadraticCurveTo(0,-L-w*.8,w*.7,-L);q.bezierCurveTo(w*1.1,-L*.6,w*.5,-L*.3,w,0);q.closePath();q.fill();q.globalAlpha=.25;q.fillStyle=lit;q.beginPath();q.ellipse(0,-L,w*.75,w*.3,0,0,6.283);q.fill();q.globalAlpha=1}
+    else{const L=(220+R()*340)*s,w=(12+R()*20)*s,sg=R()<.5?-1:1;q.lineWidth=w;q.beginPath();q.moveTo(0,0);q.bezierCurveTo(sg*60*s,L*.3,-sg*50*s,L*.6,sg*30*s,L);q.stroke();q.lineWidth=w*.4;for(let j=0;j<3;j++){const t=.3+j*.22;q.beginPath();q.moveTo(sg*10*s,L*t);q.quadraticCurveTo(sg*80*s,L*t+30*s,sg*110*s,L*t+80*s);q.stroke()}}})
+   {const up=m==='ijs'||m==='wortel'?1:-1,L=(m==='kelp'||m==='wortel'?260:m==='zwam'?200:m==='kristal'?180:m==='ijs'?200:80)*s;for(let a=0;a<(near?3:2);a++)dot(g,x+(R()-.5)*90*s,y+up*L*(.5+R()*.5),(near?2.4:1.6)+R()*1.6,gl[a%gl.length],near?.9:.6)}}
+  // gloeiende puntjes (sporen, lampjes, plankton) in het eigen licht van de wereld
+  for(let i=0;i<(near?34:56);i++)dot(g,R()*N,R()*N,(near?2.6:1.6)+R()*2.2,gl[i%gl.length],near?.85:.6)};
+ const mkBack=(bl,L)=>{const K=DW[CURPL],B=BIOMES[bl]||BIOMES[0],R=rng(CURPL*7919+bl*131+5),far=mkc(N),mid=mkc(N);
+  const base=hx(B.tun,B.base,.42),deep=hx(B.tun,B.dark,.3);
+  {const g=far.getContext('2d');if(L&&L.far){for(const i of[0,512])for(const j of[0,512])g.drawImage(L.far,i,j)}else{const gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,deep);gr.addColorStop(.5,base);gr.addColorStop(1,deep);g.fillStyle=gr;g.fillRect(0,0,N,N)}
+   const wc=washAt(K,S+(hRow()-S)*.5)||'120,120,160';for(let i=0;i<9;i++)blob(g,R()*N,R()*N,200+R()*260,`rgba(${wc},.9)`,.42);for(let i=0;i<4;i++)blob(g,R()*N,R()*N,140+R()*120,K.glow[i%2],.16);
+   g.globalAlpha=1;motif(g,K.m,R,hx(deep,base,.6),hx(B.rockL,'#ffffff',.3),K.glow,false)}
+  {const g=mid.getContext('2d');if(L&&L.mid){for(const i of[0,512])for(const j of[0,512])g.drawImage(L.mid,i,j)}motif(g,K.m,R,hx(hx(B.tun,B.dark,.15),K.glow[0],.12),hx(B.rockL,K.glow[0],.55),K.glow,true)}
+  return{pf:ctx.createPattern(far,'repeat'),pm:ctx.createPattern(mid,'repeat')}};
+ window.hdBackW=function(bl,g,sc,cw,ch,put,L){try{if(!on())return false;const k=CURPL+'|'+bl;if(!BK[k]){for(const q in BK)if(!q.startsWith(CURPL+'|'))delete BK[q];BK[k]=mkBack(bl,L)}put(BK[k].pf,.2,1.5);put(BK[k].pm,.45,1.3);return true}catch(e){return false}}}
+
 // --- HD nachtlucht per wereld: eigen linten, een nevelband, sterrenbeelden en ademende sterren in de kleuren van die wereld (zoals de lucht van Fabula). De lucht wordt vier keer per seconde op een eigen doek op halve grootte getekend en daarna alleen nog geplakt.
 {const SKY={0:{band:['120,150,255','255,200,160'],rib:['110,255,190','90,200,255'],star:'#fff6e0',n:170,con:1},
   1:{band:['230,120,255','120,220,255'],rib:['255,140,230','170,120,255'],star:'#ffe0ff',n:170,con:1},
