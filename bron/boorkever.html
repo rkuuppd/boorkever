@@ -14308,8 +14308,8 @@ setInterval(()=>{try{const rd=document.getElementById('radio');if(!rd)return;
 (function(){let busy=0;function place(id,extra){try{const t=document.getElementById(id);if(!t||busy)return;
  if(t.offsetParent===null||+getComputedStyle(t).opacity<.05){if(t.style.top)t.style.removeProperty('top');t.style.removeProperty('z-index');return}
  busy=1;t.style.removeProperty('top');t.style.removeProperty('z-index');const r0=t.getBoundingClientRect();busy=0;if(!r0.width)return;
- const obs=[];const add=e=>{if(!e||e===t||e.hidden||e.offsetParent===null)return;const q=e.getBoundingClientRect();if(q.width&&q.height)obs.push(q)};
- ['radio','bossbar','menuBtn','coopBtn'].concat(extra||[]).forEach(i=>add(document.getElementById(i)));document.querySelectorAll('.hud .plate,#touch button').forEach(add);
+ const obs=[];const add=e=>{if(!e||e===t||e.hidden||e.offsetParent===null)return;{const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.05)return}const q=e.getBoundingClientRect();if(q.width&&q.height)obs.push(q)};
+ ['radio','bossbar','menuBtn','coopBtn','missions','tut'].concat(extra||[]).forEach(i=>add(document.getElementById(i)));document.querySelectorAll('.hud .plate,#touch button').forEach(add);
  const it=document.getElementById('items');const lim=it&&it.offsetParent?it.getBoundingClientRect().top-6:innerHeight-6;
  const hit=y=>obs.some(q=>r0.left<q.right&&q.left<r0.right&&y<q.bottom&&q.top<y+r0.height);
  if(!hit(r0.top))return;const pr=t.offsetParent?t.offsetParent.getBoundingClientRect().top:0;
