@@ -17173,8 +17173,9 @@ setInterval(()=>{try{const rd=document.getElementById('radio');if(!rd)return;
  const px=v=>parseFloat(v)||0;const avail=o.clientHeight-px(os.paddingTop)-px(os.paddingBottom);
  const mh=Math.floor(avail-px(cs.paddingTop)-px(cs.paddingBottom)-px(cs.borderTopWidth)-px(cs.borderBottomWidth));
  if(mh>80){const v=mh+'px';if(c.style.maxHeight!==v)c.style.maxHeight=v}
- const aw=o.clientWidth-px(os.paddingLeft)-px(os.paddingRight),mw=Math.floor(aw-px(cs.paddingLeft)-px(cs.paddingRight)-px(cs.borderLeftWidth)-px(cs.borderRightWidth));
- if(mw>120){const v=mw+'px';if(c.style.maxWidth!==v)c.style.maxWidth=v}}catch(e){}}
+ // V68 (30 dec): breedte alleen begrenzen als de kaart echt buiten beeld valt (>6 px), en dan op de volle schermbreedte; anders past de Smidse-voorraadtabel niet op 390 px
+ const pv=c.style.maxWidth;c.style.removeProperty('max-width');const nat=c.getBoundingClientRect().width;
+ if(nat>o.clientWidth+6){const mw=Math.floor(o.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight)-px(cs.borderLeftWidth)-px(cs.borderRightWidth));if(mw>120)c.style.maxWidth=mw+'px';else if(pv)c.style.maxWidth=pv}}catch(e){}}
  setInterval(fit,150);addEventListener('resize',fit);})();
 // ===== V67-EIND =====
 // ================= boot =================
