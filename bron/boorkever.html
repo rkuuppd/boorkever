@@ -17157,6 +17157,16 @@ setInterval(()=>{try{const rd=document.getElementById('radio');if(!rd)return;
  const rd=document.getElementById('radio');t.style.setProperty('z-index',String((+getComputedStyle(rd||t).zIndex||20)+5),'important')}catch(e){busy=0}}
  setInterval(()=>{place('banner');place('toast',['banner'])},120);/*V63: ook de waarschuwingsbanner*/})();
 // ===== V61-EIND =====
+// ===== V67-BEGIN: paneelkaart past in de schermhoogte =====
+(function(){function fit(){try{const o=document.getElementById('overlay'),c=document.getElementById('card');if(!o||!c||o.hidden||c.offsetParent===null)return;if(o.classList.contains('titlebg')){c.style.removeProperty('max-height');c.style.removeProperty('max-width');return}
+ const os=getComputedStyle(o),cs=getComputedStyle(c);if(cs.boxSizing==='border-box'){if(c.style.maxHeight)c.style.removeProperty('max-height');return}
+ const px=v=>parseFloat(v)||0;const avail=o.clientHeight-px(os.paddingTop)-px(os.paddingBottom);
+ const mh=Math.floor(avail-px(cs.paddingTop)-px(cs.paddingBottom)-px(cs.borderTopWidth)-px(cs.borderBottomWidth));
+ if(mh>80){const v=mh+'px';if(c.style.maxHeight!==v)c.style.maxHeight=v}
+ const aw=o.clientWidth-px(os.paddingLeft)-px(os.paddingRight),mw=Math.floor(aw-px(cs.paddingLeft)-px(cs.paddingRight)-px(cs.borderLeftWidth)-px(cs.borderRightWidth));
+ if(mw>120){const v=mw+'px';if(c.style.maxWidth!==v)c.style.maxWidth=v}}catch(e){}}
+ setInterval(fit,150);addEventListener('resize',fit);})();
+// ===== V67-EIND =====
 // ================= boot =================
 buildTextures();buildSprites();resize();buildArt();addEventListener('resize',resize);
 if(!load())newGame();
